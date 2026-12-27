@@ -24,6 +24,6 @@
 
 • QR ਸਕੈਨਿੰਗ ਫ਼ੋਨ 'ਤੇ ਹੀ ਹੁੰਦੀ ਹੈ; ਕੈਮਰੇ ਦੀ ਤਸਵੀਰ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀ। “Open UPI app” ਭੁਗਤਾਨ ਲਿੰਕ ਤੁਹਾਡੀ UPI ਐਪ ਨੂੰ ਦੇਦਾ ਹੈ।
 
-• ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇਸ ਸਾਈਟ ਦਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਨਾਲ ਬੋਲੋ ਪੇ ਦਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਮਿਟ ਜਾਂਦਾ ਹੈ। ਸੋਰਸ ਕੋਡ: github.com/LogicIncZo/upiqr-blood.
+• ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇਸ ਸਾਈਟ ਦਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਨਾਲ ਬੋਲੋ ਪੇ ਦਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਮਿਟ ਜਾਂਦਾ ਹੈ। ਸੋਰਸ ਕੋਡ: github.com/LogicIncZo/bolopay.
 
-Open source (MIT): https://github.com/LogicIncZo/upiqr-blood
+Open source (MIT): https://github.com/LogicIncZo/bolopay

@@ -1,6 +1,7 @@
-const CACHE = "bolo-pay-v7";
+const CACHE = "bolo-pay-v8";
 const ASSETS = [
-  "./pay.html",
+  "./index.html",
+  "./encoder.html",
   "./pay-parse.js",
   "./info-i18n.js",
   "./privacy.html",
@@ -40,7 +41,7 @@ self.addEventListener("fetch", (e) => {
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
-      }).catch(() => caches.match("./pay.html"));
+      }).catch(() => caches.match("./index.html"));
     })
   );
 });

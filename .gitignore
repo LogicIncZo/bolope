@@ -1,4 +1,5 @@
 /upiqr
+/bolopay
 *.o
 node_modules/
 store/android.keystore

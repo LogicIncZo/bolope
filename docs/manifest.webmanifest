@@ -2,7 +2,7 @@
   "name": "Bolo Pay — offline transaction studio",
   "short_name": "Bolo Pay",
   "description": "Offline studio for merchants and consumers without a common language: speak the amount, show or scan a UPI QR, and hear it said in the other language.",
-  "start_url": "./pay.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -29,7 +29,7 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./pay.html",
+  "id": "./",
   "categories": [
     "finance",
     "utilities",

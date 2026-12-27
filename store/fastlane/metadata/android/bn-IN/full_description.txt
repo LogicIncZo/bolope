@@ -24,6 +24,6 @@
 
 • QR স্ক্যানিং ফোনেই হয়; ক্যামেরার ছবি বাইরে যায় না। “Open UPI app” পেমেন্ট লিঙ্ক আপনার UPI অ্যাপকে দেয়।
 
-• ব্রাউজারে এই সাইটের ডেটা মুছলে বোলো পে-এর রাখা সবকিছু মুছে যায়। সোর্স কোড: github.com/LogicIncZo/upiqr-blood.
+• ব্রাউজারে এই সাইটের ডেটা মুছলে বোলো পে-এর রাখা সবকিছু মুছে যায়। সোর্স কোড: github.com/LogicIncZo/bolopay.
 
-Open source (MIT): https://github.com/LogicIncZo/upiqr-blood
+Open source (MIT): https://github.com/LogicIncZo/bolopay

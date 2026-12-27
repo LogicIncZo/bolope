@@ -1,5 +1,5 @@
 Package {
-    name: "upiqr"
+    name: "bolopay"
     version: "0.1.0"
     entry: "upiqr.cli.main"
     ffi: Ffi { symbols: ["upiqr_encode", "upiqr_max_cells"] }

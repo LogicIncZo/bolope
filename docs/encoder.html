@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolo Pay · QR encoder demo (upiqr in Blood)</title>
+<meta name="description" content="UPI intent QR generator: bhar4t/upiqr rewritten in the Blood language and compiled to WebAssembly. Runs entirely offline in your browser.">
+<style>
+  :root {
+    --bg: #f6f4ef; --fg: #1c1a17; --muted: #5f5a52; --card: #ffffff;
+    --line: #ddd6c9; --accent: #14532d; --accent-fg: #ffffff; --ok: #166534; --err: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14130f; --fg: #f1ede4; --muted: #a7a094; --card: #1e1c17; --line: #35322a; --accent: #22c55e; --accent-fg: #06240f; --ok: #4ade80; --err: #f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+  header h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  header p { margin: 0; color: var(--muted); max-width: 70ch; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; margin-top: 22px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: var(--muted); }
+  label:first-child { margin-top: 0; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button { margin-top: 16px; width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font-size: 15px; font-weight: 700; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); margin-top: 10px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #msg { margin-top: 12px; font-size: 14px; min-height: 20px; }
+  #msg.err { color: var(--err); }
+  #msg.ok { color: var(--ok); }
+  .qrbox { display: flex; flex-direction: column; align-items: center; }
+  canvas { width: 100%; max-width: 320px; height: auto; border-radius: 8px; border: 1px solid var(--line); image-rendering: pixelated; background: #fff; }
+  #intent { margin-top: 12px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 8px; word-break: break-all; width: 100%; color: var(--muted); }
+  .meta { margin-top: 8px; font-size: 13px; color: var(--muted); text-align: center; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+  footer a, header a { color: inherit; }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 22px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .stat b { display: block; font-size: 20px; letter-spacing: -0.01em; }
+  .stat span { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Bolo Pay · QR encoder demo <span class="badge">upiqr · Blood · WebAssembly</span></h1>
+    <p><a href="https://github.com/bhar4t/upiqr">bhar4t/upiqr</a> — the zero-dependency UPI intent + QR generator — ported to the <strong>Blood</strong> language and compiled to a 40 KB WebAssembly module. The QR encoder runs entirely in your browser. Nothing leaves this page.</p>
+    <p style="margin-top:10px"><a href="./" style="display:inline-block;background:var(--accent);color:var(--accent-fg);padding:8px 14px;border-radius:999px;font-weight:700;text-decoration:none">▶ Open Bolo Pay Studio — Collect · Pay · Talk →</a></p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <label for="vpa">Payee UPI ID (VPA)</label>
+      <input id="vpa" value="bhar4t@upi" autocomplete="off" spellcheck="false">
+      <label for="name">Payee name</label>
+      <input id="name" value="Bharat Sahu" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="amount">Amount (optional)</label>
+          <input id="amount" inputmode="decimal" placeholder="499.00">
+        </div>
+        <div>
+          <label for="note">Note (optional)</label>
+          <input id="note" placeholder="Order 42">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="ecc">Error correction</label>
+          <select id="ecc">
+            <option value="0">L — low</option>
+            <option value="1" selected>M — medium</option>
+            <option value="2">Q — quartile</option>
+            <option value="3">H — high</option>
+          </select>
+        </div>
+        <div>
+          <label for="scale">Pixels per module</label>
+          <select id="scale">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="8">8</option>
+          </select>
+        </div>
+      </div>
+      <button id="gen">Generate UPI QR</button>
+      <div id="msg" role="status"></div>
+    </section>
+
+    <section class="card qrbox">
+      <canvas id="qr" width="320" height="320" aria-label="UPI QR code"></canvas>
+      <div id="intent"></div>
+      <div class="meta" id="meta">Waiting for wasm…</div>
+      <button class="secondary" id="dl" disabled>Download PNG</button>
+    </section>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>40 KB</b><span>wasm module · zero imports</span></div>
+    <div class="stat"><b>0 deps</b><span>no npm, no CDN, no network</span></div>
+    <div class="stat"><b>6.4×</b><span>faster than the JS original (native build)</span></div>
+    <div class="stat"><b>58/58</b><span>parity cases vs upstream TypeScript</span></div>
+  </div>
+
+  <footer>
+    Encoder: <code>upiqr_encode</code> exported from <code>src/wasm.blood</code> → <code>docs/upiqr.wasm</code> (<code>blood build --target wasm32-unknown-unknown --emit cdylib</code>). Intent links are built with the browser's own <code>URLSearchParams</code>, matching upstream. Port of <a href="https://github.com/bhar4t/upiqr">bhar4t/upiqr</a> (MIT). Source: <a href="https://github.com/LogicIncZo/bolopay">LogicIncZo/bolopay</a>.
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let wasm = null;
+
+function alloc(n) { return wasm.blood_alloc(n, 16) >>> 0; }
+function free(p, n) { wasm.blood_free(p, n); }
+
+async function init() {
+  try {
+    const res = await fetch("upiqr.wasm");
+    if (!res.ok) throw new Error("fetch failed: " + res.status);
+    const { instance } = await WebAssembly.instantiate(await res.arrayBuffer(), {});
+    wasm = instance.exports;
+    wasm.__wasm_call_ctors?.();
+    $("meta").textContent = "wasm ready — Blood encoder loaded";
+    generate();
+  } catch (e) {
+    $("meta").textContent = "wasm failed to load: " + e.message;
+    $("msg").textContent = "Could not load upiqr.wasm. Open this page over http(s), not file://.";
+    $("msg").className = "err";
+  }
+}
+
+function buildIntent() {
+  const params = { pa: $("vpa").value.trim(), pn: $("name").value.trim() };
+  const am = $("amount").value.trim();
+  const tn = $("note").value.trim();
+  if (!params.pa || !params.pn) return { error: "Virtual payee's address/name is compulsory" };
+  if (params.pa.length < 5 || params.pn.length < 4) return { error: "Virtual payee's address/name is too short." };
+  if (am) params.am = am;
+  if (tn) params.tn = tn;
+  return { intent: "upi://pay?" + new URLSearchParams(params).toString() };
+}
+
+function generate() {
+  if (!wasm) return;
+  const msg = $("msg");
+  msg.textContent = ""; msg.className = "";
+  const built = buildIntent();
+  if (built.error) {
+    msg.textContent = built.error; msg.className = "err";
+    $("intent").textContent = ""; $("dl").disabled = true;
+    return;
+  }
+  const intent = built.intent;
+  const enc = new TextEncoder().encode(intent);
+  const tp = alloc(enc.length);
+  const cap = wasm.upiqr_max_cells();
+  const op = alloc(cap);
+  new Uint8Array(wasm.memory.buffer).set(enc, tp);
+  const side = wasm.upiqr_encode(tp, enc.length, Number($("ecc").value), op, cap);
+  free(tp, enc.length);
+  if (side <= 0) {
+    free(op, cap);
+    const reasons = { "-1": "intent is not valid UTF-8", "-2": "bad error-correction code", "-3": "payload too long for QR versions 1–10" };
+    msg.textContent = reasons[String(side)] || ("encode failed: " + side);
+    msg.className = "err"; $("dl").disabled = true;
+    return;
+  }
+  const cells = new Uint8Array(wasm.memory.buffer).slice(op, op + side * side);
+  free(op, cap);
+
+  const scale = Number($("scale").value);
+  const margin = 4;
+  const size = (side + margin * 2) * scale;
+  const canvas = $("qr");
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < side; r++) {
+    for (let c = 0; c < side; c++) {
+      if (cells[r * side + c] === 1) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+    }
+  }
+  $("intent").textContent = intent;
+  $("meta").textContent = `version ${(side - 17) / 4} · ${side}×${side} modules · ${size}×${size} px · ${(size * size * 4 / 1024).toFixed(0)} KB RGBA`;
+  $("dl").disabled = false;
+  msg.textContent = "QR generated locally from the wasm encoder.";
+  msg.className = "ok";
+}
+
+$("gen").addEventListener("click", generate);
+for (const id of ["vpa", "name", "amount", "note"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") generate(); });
+$("ecc").addEventListener("change", generate);
+$("scale").addEventListener("change", generate);
+$("dl").addEventListener("click", () => {
+  $("qr").toBlob((blob) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "upi-qr.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, "image/png");
+});
+init();
+</script>
+</body>
+</html>

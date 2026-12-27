@@ -24,6 +24,6 @@
 
 • QR ସ୍କାନିଂ ଫୋନରେ ହୁଏ; କ୍ୟାମେରା ଛବି ବାହାରକୁ ଯାଏ ନାହିଁ। “Open UPI app” ପେମେଣ୍ଟ ଲିଙ୍କ ଆପଣଙ୍କ UPI ଆପକୁ ଦିଏ।
 
-• ବ୍ରାଉଜରରେ ଏହି ସାଇଟ ଡାଟା ଡିଲିଟ କଲେ ବୋଲୋ ପେ ରଖିଥିବା ସବୁ କିଛି ଚାଲିଯାଏ। ସୋର୍ସ କୋଡ: github.com/LogicIncZo/upiqr-blood.
+• ବ୍ରାଉଜରରେ ଏହି ସାଇଟ ଡାଟା ଡିଲିଟ କଲେ ବୋଲୋ ପେ ରଖିଥିବା ସବୁ କିଛି ଚାଲିଯାଏ। ସୋର୍ସ କୋଡ: github.com/LogicIncZo/bolopay.
 
-Open source (MIT): https://github.com/LogicIncZo/upiqr-blood
+Open source (MIT): https://github.com/LogicIncZo/bolopay

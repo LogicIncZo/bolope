@@ -24,6 +24,6 @@
 
 • QR ஸ்கேனிங் போனிலேயே நடக்கும்; கேமரா படம் வெளியே செல்லாது. “UPI ஆப் திற” பணம் செலுத்தும் இணைப்பை உங்கள் UPI ஆப்பிற்கு அளிக்கும்.
 
-• பிரவுசரில் இந்த தளத்தின் தரவை அழித்தால் போலோ பே சேமித்த அனைத்தும் அழியும். மூலக் குறியீடு: github.com/LogicIncZo/upiqr-blood.
+• பிரவுசரில் இந்த தளத்தின் தரவை அழித்தால் போலோ பே சேமித்த அனைத்தும் அழியும். மூலக் குறியீடு: github.com/LogicIncZo/bolopay.
 
-Open source (MIT): https://github.com/LogicIncZo/upiqr-blood
+Open source (MIT): https://github.com/LogicIncZo/bolopay

@@ -10,9 +10,9 @@ plus F-Droid metadata. Everything needed to produce both is in this folder.
 
 | File | Purpose |
 | --- | --- |
-| `twa-manifest.json` | Bubblewrap config for the TWA: package `io.github.logicinczo.bolopay`, host `logicinczo.github.io`, start URL `/upiqr-blood/pay.html`, version 1.0.0 (code 1) |
+| `twa-manifest.json` | Bubblewrap config for the TWA: package `io.github.logicinczo.bolopay`, host `logicinczo.github.io`, start URL `/bolopay/`, version 1.0.0 (code 1) |
 | `build-twa.sh` | One script: creates the signing key, scaffolds + builds the TWA with Bubblewrap, prints the SHA-256 fingerprint, copies `releases/bolo-pay-1.0.0.apk` |
-| `assetlinks.template.json` | Digital Asset Links entry to host at `https://logicinczo.github.io/.well-known/assetlinks.json` (root of the origin, not under `/upiqr-blood/`) |
+| `assetlinks.template.json` | Digital Asset Links entry to host at `https://logicinczo.github.io/.well-known/assetlinks.json` (root of the origin, not under `/bolopay/`) |
 | `fastlane/metadata/android/<locale>/` | `title.txt`, `short_description.txt`, `full_description.txt`, `changelogs/1.txt` for **11 locales** (en-US, hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa-IN, or-IN) + icon + 5 phone screenshots |
 | `listing.md` | Copy-paste listing fields (name, summary, category, anti-features, links) |
 | `releases/` | Created by `build-twa.sh` |
@@ -23,7 +23,7 @@ Requirements: Node 18+, JDK 17+, Android SDK (`platforms`, `build-tools`), keyto
 This box has `/opt/android-sdk` (platforms 34/35/37, build-tools 34/36) and JDK 17.
 
 ```bash
-cd /home/workspace/Projects/upiqr-blood
+cd /home/workspace/Projects/bolopay
 bash store/build-twa.sh
 # -> store/releases/bolo-pay-1.0.0.apk and store/fingerprint.txt
 ```
@@ -59,7 +59,7 @@ repo. Pick one (or all):
    fdroid update --create-metadata  # writes metadata/io.github.logicinczo.bolopay.yml from embedded fastlane data
    # copy listing/summary/description from store/listing.md into the generated yml
    fdroid update -c
-   # host the folder (e.g. GitHub Pages at /upiqr-blood/fdroid/repo or a separate repo)
+   # host the folder (e.g. GitHub Pages at /bolopay/fdroid/repo or a separate repo)
    ```
 3. In Droidify: **Repositories → +** → paste the repo URL (`.../fdroid/repo/index-v1.json` or the
    repo folder URL). Enable it; Bolo Pay appears.
@@ -82,9 +82,9 @@ repo (offered in Droidify by default).
 
 - **App name:** Bolo Pay · **Package:** `io.github.logicinczo.bolopay` · **Version:** 1.0.0 (1)
 - **License:** MIT (wrapper + app); dependencies: jsQR Apache-2.0, Shruti models/needle Apache-2.0
-- **Website / privacy policy:** https://logicinczo.github.io/upiqr-blood/pay.html ·
-  https://logicinczo.github.io/upiqr-blood/privacy.html
-- **Source / issues:** https://github.com/LogicIncZo/upiqr-blood
+- **Website / privacy policy:** https://logicinczo.github.io/bolopay/ ·
+  https://logicinczo.github.io/bolopay/privacy.html
+- **Source / issues:** https://github.com/LogicIncZo/bolopay
 - **Category:** Money (F-Droid); tags: UPI, QR, offline, languages, accessibility
 - **Anti-features:** none (no ads, no tracking, no IAP; core works fully offline. Optional
   on-device voice downloads a model from Hugging Face once; optional browser voice uses the
