@@ -1,0 +1,65 @@
+namespace upiqr.color
+
+/// One RGBA colour, 8 bits per channel.
+@derive(Eq, Copy, Show)
+pub struct Rgba {
+    pub r: u8
+    pub g: u8
+    pub b: u8
+    pub a: u8
+}
+
+priv fn is_hex_digit(c: u8) -> bool {
+    (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}
+
+priv fn hex_val(c: u8) -> u8 {
+    if c >= '0' && c <= '9' { return c - '0' }
+    if c >= 'a' && c <= 'f' { return c - 'a' + 10 }
+    c - 'A' + 10
+}
+
+/// Parses `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa` into RGBA components.
+pub fn parse_hex_color(input: str) -> Rgba fails { upiqr.Failed } {
+    let hl = if input.len() >= 1 { input.len() - 1 } else { 0 }
+    let bad = input.len() < 1 || input.byte(0) != '#' ||
+        (hl != 3 && hl != 4 && hl != 6 && hl != 8)
+    if !bad {
+        for i in 1..input.len() {
+            if !is_hex_digit(input.byte(i)) {
+                fail upiqr.Failed { msg: "Invalid color \"$input\". Expected hex format like #000000 or #000000ff." }
+            }
+        }
+    } else {
+        fail upiqr.Failed { msg: "Invalid color \"$input\". Expected hex format like #000000 or #000000ff." }
+    }
+
+    if hl == 3 || hl == 4 {
+        let r = hex_val(input.byte(1))
+        let g = hex_val(input.byte(2))
+        let b = hex_val(input.byte(3))
+        let a: u8 = if hl == 4 {
+            let v = hex_val(input.byte(4))
+            v * 16 + v
+        } else {
+            255
+        }
+        return Rgba { r: r * 16 + r, g: g * 16 + g, b: b * 16 + b, a: a }
+    }
+
+    if hl == 6 {
+        return Rgba {
+            r: hex_val(input.byte(1)) * 16 + hex_val(input.byte(2)),
+            g: hex_val(input.byte(3)) * 16 + hex_val(input.byte(4)),
+            b: hex_val(input.byte(5)) * 16 + hex_val(input.byte(6)),
+            a: 255,
+        }
+    }
+
+    Rgba {
+        r: hex_val(input.byte(1)) * 16 + hex_val(input.byte(2)),
+        g: hex_val(input.byte(3)) * 16 + hex_val(input.byte(4)),
+        b: hex_val(input.byte(5)) * 16 + hex_val(input.byte(6)),
+        a: hex_val(input.byte(7)) * 16 + hex_val(input.byte(8)),
+    }
+}

@@ -1,0 +1,42 @@
+namespace upiqr.pixels
+
+/// Row-major RGBA pixel buffer, 4 bytes per pixel.
+pub struct RgbaImage {
+    pub width: u64
+    pub height: u64
+    pub data: Vec<u8>
+}
+
+@derive(Copy)
+pub struct RenderOptions {
+    pub scale: u64
+    pub margin: u64
+    pub dark: upiqr.color.Rgba
+    pub light: upiqr.color.Rgba
+}
+
+/// Rasterizes a QR module matrix into an RGBA pixel buffer, applying scale/margin/colors.
+pub fn render_modules_to_rgba(cells: [u8], side: u64, opts: RenderOptions) -> RgbaImage {
+    let size = (side + opts.margin * 2) * opts.scale
+    let data: Vec<u8> = Vec.filled(size * size * 4, 0)
+
+    for y in 0..size {
+        let my = y / opts.scale
+        let row_ok = my >= opts.margin && my - opts.margin < side
+        let row = if row_ok { my - opts.margin } else { 0 }
+        for x in 0..size {
+            let mx = x / opts.scale
+            let col_ok = mx >= opts.margin && mx - opts.margin < side
+            let col = if col_ok { mx - opts.margin } else { 0 }
+            let is_dark = row_ok && col_ok && cells[row * side + col] == 1
+            let color = if is_dark { opts.dark } else { opts.light }
+            let idx = (y * size + x) * 4
+            data[idx] = color.r
+            data[idx + 1] = color.g
+            data[idx + 2] = color.b
+            data[idx + 3] = color.a
+        }
+    }
+
+    RgbaImage { width: size, height: size, data: data }
+}

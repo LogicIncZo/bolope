@@ -1,0 +1,3 @@
+orig node: 1000 ops in 7191.1 ms = 7191147 ns/op (1506000 chars)
+blood: repeat 1000 ns 1131438359 | ns_per_op 1131438
+blood cold start (spawn+1 QR): 8.2, 8.3, 8.1, 7.7, 8.0 ms

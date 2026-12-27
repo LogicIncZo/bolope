@@ -1,0 +1,84 @@
+namespace upiqr.intent
+
+/// Parameters for generating a UPI intent URL.
+pub struct Params {
+    pub payee_vpa: str
+    pub payee_name: str
+    pub payee_merchant_code: str = ""
+    pub transaction_id: str = ""
+    pub transaction_ref: str = ""
+    pub transaction_note: str = ""
+    pub amount: str = ""
+    pub minimum_amount: str = ""
+    pub currency: str = ""
+}
+
+const HEX_DIGITS: [str; 16] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"]
+
+/// application/x-www-form-urlencoded safe set: alphanumerics plus * - . _
+priv fn is_unreserved(b: u8) -> bool {
+    (b >= '0' && b <= '9') || (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') ||
+        b == '*' || b == '-' || b == '.' || b == '_'
+}
+
+/// Appends `s` URLSearchParams-encoded to `out` (space as '+', UTF-8 bytes as %XX).
+priv fn push_encoded(mut out: str, s: str) {
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == ' ' {
+            out.push("+")
+        } else if is_unreserved(b) {
+            out.push(s[i..i + 1])
+        } else {
+            out.push("%")
+            out.push(HEX_DIGITS[(b >> 4).to_u64()])
+            out.push(HEX_DIGITS[(b & 0xf).to_u64()])
+        }
+    }
+}
+
+/// Validates UPI intent params and builds the `upi://pay?...` deep link.
+pub fn build_upi_intent(p: Params) -> str fails { upiqr.Failed } {
+    if p.payee_vpa.is_empty() || p.payee_name.is_empty() {
+        fail upiqr.Failed { msg: "Virtual payee's address/name is compulsory" }
+    }
+    if p.payee_vpa.len() < 5 || p.payee_name.len() < 4 {
+        fail upiqr.Failed { msg: "Virtual payee's address/name is too short." }
+    }
+
+    let out = "upi://pay?"
+    out.push("pa=")
+    push_encoded(mut out, p.payee_vpa)
+    out.push("&pn=")
+    push_encoded(mut out, p.payee_name)
+
+    if !p.amount.is_empty() {
+        out.push("&am=")
+        push_encoded(mut out, p.amount)
+    }
+    if !p.minimum_amount.is_empty() {
+        out.push("&mam=")
+        push_encoded(mut out, p.minimum_amount)
+    }
+    if !p.currency.is_empty() {
+        out.push("&cu=")
+        push_encoded(mut out, p.currency)
+    }
+    if !p.payee_merchant_code.is_empty() {
+        out.push("&mc=")
+        push_encoded(mut out, p.payee_merchant_code)
+    }
+    if !p.transaction_id.is_empty() {
+        out.push("&tid=")
+        push_encoded(mut out, p.transaction_id)
+    }
+    if !p.transaction_ref.is_empty() {
+        out.push("&tr=")
+        push_encoded(mut out, p.transaction_ref)
+    }
+    if !p.transaction_note.is_empty() {
+        out.push("&tn=")
+        push_encoded(mut out, p.transaction_note)
+    }
+    out
+}

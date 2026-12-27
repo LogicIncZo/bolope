@@ -1,0 +1,39 @@
+namespace upiqr.options
+
+/// User-supplied renderer options; field defaults match the original upiqr defaults.
+pub struct Request {
+    pub error_correction_level: str = ""
+    pub margin: i64 = 4
+    pub scale: i64 = 4
+    pub width: i64 = 0
+    pub dark: str = "#000000ff"
+    pub light: str = "#ffffffff"
+}
+
+/// Resolves user-supplied renderer options against defaults.
+pub fn resolve_render_options(module_count: u64, req: Request) -> upiqr.pixels.RenderOptions fails { upiqr.Failed } {
+    if req.margin < 0 {
+        fail upiqr.Failed { msg: "margin must be a non-negative number." }
+    }
+
+    let dark = upiqr.color.parse_hex_color(req.dark)?
+    let light = upiqr.color.parse_hex_color(req.light)?
+
+    let scale = req.scale
+    if scale <= 0 {
+        fail upiqr.Failed { msg: "scale must be a positive number." }
+    }
+
+    if req.width > 0 {
+        let total = module_count + req.margin.to_u64() * 2
+        let computed = req.width.to_u64() / total
+        if computed > 0 { scale = computed.to_i64() }
+    }
+
+    upiqr.pixels.RenderOptions {
+        scale: scale.to_u64(),
+        margin: req.margin.to_u64(),
+        dark: dark,
+        light: light,
+    }
+}

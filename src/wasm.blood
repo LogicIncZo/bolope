@@ -1,0 +1,34 @@
+namespace upiqr.wasm
+
+/// Writes the QR module matrix for `text` into `out` (row-major 0/1 bytes).
+/// Returns the matrix side (> 0) on success:
+///   -1 = text is not valid UTF-8, -2 = bad ecc code, -3 = payload too long, -4 = out too small.
+/// ecc_code: 0=L, 1=M, 2=Q, 3=H.
+@export("upiqr_encode")
+pub fn upiqr_encode(text: [u8], ecc_code: u32, mut out: [u8]) -> i32 {
+    if ecc_code > 3 { return -2 }
+    let ecc: upiqr.encoder.Ecc = match ecc_code {
+        0 => .L
+        1 => .M
+        2 => .Q
+        _ => .H
+    }
+    let s = std.text.from_utf8_slice(text) catch {
+        std.Malformed { .. } => { return -1 }
+    }
+    let r = upiqr.encoder.encode_qr_matrix(s, ecc) catch {
+        upiqr.Failed { .. } => { return -3 }
+    }
+    let total = r.side * r.side
+    if out.len() < total { return -4 }
+    for i in 0..total {
+        out[i] = r.cells[i]
+    }
+    r.side.to_i32()
+}
+
+/// Largest matrix side the encoder can produce (version 10).
+@export("upiqr_max_cells")
+pub fn upiqr_max_cells() -> u32 {
+    57 * 57
+}

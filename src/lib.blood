@@ -1,0 +1,34 @@
+namespace upiqr
+
+/// Error carrying the same plain message the JavaScript library throws.
+pub struct Failed {
+    pub msg: str
+}
+
+/// Result of generating a UPI QR code.
+pub struct Generated {
+    pub qr: str
+    pub intent: str
+    pub version: u64
+    pub side: u64
+    pub cells: Vec<u8>
+    pub png: Vec<u8>
+}
+
+priv fn generate(intent: str, req: upiqr.options.Request) -> Generated fails { Failed } {
+    let ecc = upiqr.encoder.normalize_error_correction_level(req.error_correction_level)?
+    let qr = upiqr.encoder.encode_qr_matrix(intent, ecc)?
+    let render_opts = upiqr.options.resolve_render_options(qr.side, req)?
+    let image = upiqr.pixels.render_modules_to_rgba(qr.cells, qr.side, render_opts)
+    let png = upiqr.png.encode_png(image)
+    let b64 = std.enc.base64_str(png, .Standard)
+    Generated { qr: "data:image/png;base64,$b64", intent: intent.clone(), version: qr.version, side: qr.side, cells: qr.cells, png: png }
+}
+
+/// Generates a UPI QR code (PNG data URL) and intent URL. Synchronous.
+pub fn upiqr_sync(p: upiqr.intent.Params, req: upiqr.options.Request) -> Generated fails { Failed } {
+    let intent = upiqr.intent.build_upi_intent(p)?
+    generate(intent, req) catch {
+        Failed { msg } => fail Failed { msg: "Unable to generate UPI QR Code.\nError: $msg" }
+    }
+}

@@ -1,0 +1,343 @@
+namespace upiqr.tests
+
+priv fn ecc_name(e: upiqr.encoder.Ecc) -> str {
+    match e {
+        .L => "L"
+        .M => "M"
+        .Q => "Q"
+        .H => "H"
+    }
+}
+
+priv fn norm(s: str) -> Result<str, str> {
+    let r = upiqr.encoder.normalize_error_correction_level(s) catch {
+        upiqr.Failed { msg } => { return .Err(msg) }
+    }
+    .Ok(ecc_name(r))
+}
+
+priv fn encode(text: str, ecc: upiqr.encoder.Ecc) -> Result<upiqr.encoder.QrMatrix, str> {
+    .Ok(upiqr.encoder.encode_qr_matrix(text, ecc) catch {
+        upiqr.Failed { msg } => { return .Err(msg) }
+    })
+}
+
+priv fn intent(p: upiqr.intent.Params) -> Result<str, str> {
+    .Ok(upiqr.intent.build_upi_intent(p) catch {
+        upiqr.Failed { msg } => { return .Err(msg) }
+    })
+}
+
+priv fn color(s: str) -> Result<upiqr.color.Rgba, str> {
+    .Ok(upiqr.color.parse_hex_color(s) catch {
+        upiqr.Failed { msg } => { return .Err(msg) }
+    })
+}
+
+priv fn gen(p: upiqr.intent.Params, req: upiqr.options.Request) -> Result<upiqr.Generated, str> {
+    .Ok(upiqr.upiqr_sync(p, req) catch {
+        upiqr.Failed { msg } => { return .Err(msg) }
+    })
+}
+
+priv fn dark_count(m: upiqr.encoder.QrMatrix) -> u64 {
+    let c: u64 = 0
+    for v in m.cells {
+        if v == 1 { c += 1 }
+    }
+    c
+}
+
+priv fn read_u32_be(b: [u8], at: u64) -> u64 {
+    b[at].to_u64() * 16_777_216 + b[at + 1].to_u64() * 65_536 + b[at + 2].to_u64() * 256 + b[at + 3].to_u64()
+}
+
+priv fn read_u16_be(b: [u8], at: u64) -> u64 {
+    b[at].to_u64() * 256 + b[at + 1].to_u64()
+}
+
+/// Minimal PNG reader for the subset encode_png emits (8-bit RGBA, filter 0).
+priv fn decode_png(png: [u8]) -> Result<upiqr.pixels.RgbaImage, str> {
+    if png.len() < 8 || png[0] != 0x89 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G' {
+        return .Err("bad signature")
+    }
+    let offset: u64 = 8
+    let width: u64 = 0
+    let height: u64 = 0
+    let idat = std.bytes.Bytes.new()
+    while offset < png.len() {
+        let length = read_u32_be(png, offset)
+        let t0 = png[offset + 4]
+        let t1 = png[offset + 5]
+        let t2 = png[offset + 6]
+        let t3 = png[offset + 7]
+        if t0 == 'I' && t1 == 'H' && t2 == 'D' && t3 == 'R' {
+            width = read_u32_be(png, offset + 8)
+            height = read_u32_be(png, offset + 12)
+        } else if t0 == 'I' && t1 == 'D' && t2 == 'A' && t3 == 'T' {
+            idat.push_bytes(png[offset + 8..offset + 8 + length])
+        } else if t0 == 'I' && t1 == 'E' && t2 == 'N' && t3 == 'D' {
+            break
+        }
+        offset += 12 + length
+    }
+    let raw = std.compress.deflate.inflate_zlib(idat.view_of(), std.compress.deflate.Options.default()) catch {
+        _ => { return .Err("inflate failed") }
+    }
+    let stride = width * 4
+    if raw.len() != (stride + 1) * height { return .Err("raw size mismatch") }
+    let data: Vec<u8> = Vec.with_capacity(width * height * 4)
+    for y in 0..height {
+        let start = y * (stride + 1)
+        if raw[start] != 0 { return .Err("unexpected filter") }
+        for i in 0..stride {
+            data.push(raw[start + 1 + i])
+        }
+    }
+    .Ok(upiqr.pixels.RgbaImage { width: width, height: height, data: data })
+}
+
+test "ecc normalisation defaults to M and accepts short and long forms" {
+    assert norm("") == .Ok("M")
+    assert norm("L") == .Ok("L")
+    assert norm("l") == .Ok("L")
+    assert norm("low") == .Ok("L")
+    assert norm("LOW") == .Ok("L")
+    assert norm("medium") == .Ok("M")
+    assert norm("quartile") == .Ok("Q")
+    assert norm("high") == .Ok("H")
+    assert norm("High") == .Ok("H")
+}
+
+test "ecc normalisation rejects invalid values with the upstream message" {
+    let r = norm("invalid")
+    assert r.is_err()
+    match r {
+        .Ok(_) => { assert false }
+        .Err(msg) => {
+            assert msg == "Invalid errorCorrectionLevel \"invalid\". Expected one of: L, M, Q, H, low, medium, quartile, high."
+        }
+    }
+}
+
+test "reference matrices: version, size and dark-cell counts match upstream" {
+    let a = encode("upi://pay?pa=a@b", .L)
+    assert a.is_ok()
+    match a {
+        .Ok(m) => {
+            assert m.version == 1
+            assert m.side == 21
+            assert m.cells.len() == 21 * 21
+            assert dark_count(m) == 234
+            for v in m.cells { assert v == 0 || v == 1 }
+        }
+        .Err(_) => { assert false }
+    }
+
+    let b = encode("upi://pay?pa=test@upi&pn=Test", .M)
+    match b {
+        .Ok(m) => {
+            assert m.version == 3
+            assert m.side == 29
+            assert dark_count(m) == 418
+        }
+        .Err(_) => { assert false }
+    }
+
+    let c = encode("upi://pay?pa=bhar4t@upi&pn=Bharat+Sahu", .M)
+    match c {
+        .Ok(m) => {
+            assert m.version == 3
+            assert m.side == 29
+            assert dark_count(m) == 446
+        }
+        .Err(_) => { assert false }
+    }
+}
+
+test "version grows with content and ECC level" {
+    let short = encode("upi://pay?pa=a@b&pn=Cd", .M)
+    let long = encode("upi://pay?aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", .M)
+    match short {
+        .Ok(s) => match long {
+            .Ok(l) => {
+                assert l.version > s.version
+                let high = encode("upi://pay?pa=merchant@upi&pn=Merchant%20Name&am=499.00&tn=Order%20123456", .H)
+                let low = encode("upi://pay?pa=merchant@upi&pn=Merchant%20Name&am=499.00&tn=Order%20123456", .L)
+                match (high, low) {
+                    (.Ok(h), .Ok(lo)) => { assert h.version >= lo.version }
+                    _ => { assert false }
+                }
+            }
+            .Err(_) => { assert false }
+        }
+        .Err(_) => { assert false }
+    }
+}
+
+test "UTF-8 payloads encode and oversized payloads fail with a clear error" {
+    let utf8 = encode("upi://pay?pa=a@b&pn=Bharat%20%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4", .M)
+    assert utf8.is_ok()
+
+    let big = ""
+    for _ in 0..5000 { big.push("x") }
+    let huge = encode(big, .H)
+    assert huge.is_err()
+    match huge {
+        .Ok(_) => { assert false }
+        .Err(msg) => { assert msg.starts_with("Input is too long to encode.") }
+    }
+}
+
+test "colour parsing: #rgb, #rgba, #rrggbb, #rrggbbaa and invalid" {
+    assert color("#000") == .Ok(upiqr.color.Rgba { r: 0, g: 0, b: 0, a: 255 })
+    assert color("#0a1f") == .Ok(upiqr.color.Rgba { r: 0, g: 170, b: 17, a: 255 })
+    assert color("#0a1f44") == .Ok(upiqr.color.Rgba { r: 10, g: 31, b: 68, a: 255 })
+    assert color("#0a1f44AB") == .Ok(upiqr.color.Rgba { r: 10, g: 31, b: 68, a: 171 })
+    let bad = color("#00")
+    assert bad.is_err()
+    match bad {
+        .Ok(_) => { assert false }
+        .Err(msg) => { assert msg == "Invalid color \"#00\". Expected hex format like #000000 or #000000ff." }
+    }
+    assert color("#gggggg").is_err()
+    assert color("000000").is_err()
+}
+
+test "UPI intent builds the exact upstream query string" {
+    let r1 = intent(upiqr.intent.Params { payee_vpa: "bhar4t@upi", payee_name: "Bharat Sahu" })
+    assert r1 == .Ok("upi://pay?pa=bhar4t%40upi&pn=Bharat+Sahu")
+
+    let r2 = intent(upiqr.intent.Params {
+        payee_vpa: "merchant@okhdfcbank",
+        payee_name: "Merchant Store",
+        amount: "499.00",
+        minimum_amount: "100.00",
+        currency: "INR",
+        payee_merchant_code: "1234",
+        transaction_id: "txn123",
+        transaction_ref: "ref456",
+        transaction_note: "Order 42",
+    })
+    assert r2 == .Ok("upi://pay?pa=merchant%40okhdfcbank&pn=Merchant+Store&am=499.00&mam=100.00&cu=INR&mc=1234&tid=txn123&tr=ref456&tn=Order+42")
+
+    let r3 = intent(upiqr.intent.Params {
+        payee_vpa: "shop@ybl",
+        payee_name: "Bharat Sahu",
+        amount: "12.50",
+        transaction_note: "Tea & snacks = 2+1",
+    })
+    assert r3 == .Ok("upi://pay?pa=shop%40ybl&pn=Bharat+Sahu&am=12.50&tn=Tea+%26+snacks+%3D+2%2B1")
+
+    let r4 = intent(upiqr.intent.Params {
+        payee_vpa: "shop@paytm",
+        payee_name: "பரத் சாகு",
+        amount: "99.00",
+        transaction_note: "चाय",
+    })
+    assert r4 == .Ok("upi://pay?pa=shop%40paytm&pn=%E0%AE%AA%E0%AE%B0%E0%AE%A4%E0%AF%8D+%E0%AE%9A%E0%AE%BE%E0%AE%95%E0%AF%81&am=99.00&tn=%E0%A4%9A%E0%A4%BE%E0%A4%AF")
+}
+
+test "UPI intent rejects missing and too-short payee fields" {
+    let missing = intent(upiqr.intent.Params { payee_vpa: "", payee_name: "" })
+    match missing {
+        .Ok(_) => { assert false }
+        .Err(msg) => { assert msg == "Virtual payee's address/name is compulsory" }
+    }
+    let short = intent(upiqr.intent.Params { payee_vpa: "a@b", payee_name: "Cd" })
+    match short {
+        .Ok(_) => { assert false }
+        .Err(msg) => { assert msg == "Virtual payee's address/name is too short." }
+    }
+}
+
+test "rendering: scale and margin place dark and light modules exactly" {
+    let dark = upiqr.color.Rgba { r: 255, g: 0, b: 0, a: 255 }
+    let light = upiqr.color.Rgba { r: 255, g: 255, b: 255, a: 255 }
+    let opts = upiqr.pixels.RenderOptions { scale: 2, margin: 1, dark: dark, light: light }
+    let cells: Vec<u8> = [1, 0, 0, 1]
+    let img = upiqr.pixels.render_modules_to_rgba(cells, 2, opts)
+    assert img.width == 8
+    assert img.height == 8
+    assert img.data.len() == 256
+    // (0,0) is margin: light
+    assert img.data[0] == 255 && img.data[1] == 255 && img.data[2] == 255 && img.data[3] == 255
+    // module (0,0) dark starts at pixel (2,2): red
+    let idx = (2 * 8 + 2) * 4
+    assert img.data[idx] == 255 && img.data[idx + 1] == 0 && img.data[idx + 2] == 0 && img.data[idx + 3] == 255
+    // module (0,1) light starts at pixel (4,2)
+    let idx2 = (2 * 8 + 4) * 4
+    assert img.data[idx2] == 255 && img.data[idx2 + 1] == 255 && img.data[idx2 + 2] == 255
+}
+
+test "PNG encode round-trips pixels, IHDR and base64 data URL" {
+    let g = gen(
+        upiqr.intent.Params { payee_vpa: "bhar4t@upi", payee_name: "Bharat Sahu" },
+        upiqr.options.Request { error_correction_level: "M", scale: 5, margin: 4 },
+    )
+    assert g.is_ok()
+    match g {
+        .Ok(v) => {
+            assert v.version == 3
+            assert v.side == 29
+            assert v.intent == "upi://pay?pa=bhar4t%40upi&pn=Bharat+Sahu"
+            assert v.qr.starts_with("data:image/png;base64,")
+            let png = v.png
+            assert png[0] == 0x89 && png[1] == 'P' && png[2] == 'N' && png[3] == 'G'
+            assert png[4] == 13 && png[5] == 10 && png[6] == 26 && png[7] == 10
+
+            match decode_png(png) {
+                .Ok(img) => {
+                    assert img.width == (29 + 8) * 5
+                    assert img.height == (29 + 8) * 5
+                    let render_opts = upiqr.pixels.RenderOptions {
+                        scale: 5,
+                        margin: 4,
+                        dark: upiqr.color.Rgba { r: 0, g: 0, b: 0, a: 255 },
+                        light: upiqr.color.Rgba { r: 255, g: 255, b: 255, a: 255 },
+                    }
+                    let expected = upiqr.pixels.render_modules_to_rgba(v.cells, v.side, render_opts)
+                    assert img.data == expected.data
+                }
+                .Err(e) => { dbg(e); assert false }
+            }
+
+            let enc = std.enc.base64_str(v.png, .Standard)
+            assert v.qr == "data:image/png;base64,$enc"
+        }
+        .Err(_) => { assert false }
+    }
+}
+
+priv fn resolve(module_count: u64, req: upiqr.options.Request) -> Result<upiqr.pixels.RenderOptions, str> {
+    .Ok(upiqr.options.resolve_render_options(module_count, req) catch {
+        upiqr.Failed { msg } => { return .Err(msg) }
+    })
+}
+
+test "render options: width overrides scale; bad margin/scale/colour fail" {
+    match resolve(29, upiqr.options.Request { width: 200 }) {
+        .Ok(ok) => {
+            assert ok.scale == 5
+            assert ok.margin == 4
+        }
+        .Err(_) => { assert false }
+    }
+    assert resolve(29, upiqr.options.Request { margin: -1 }).is_err()
+    assert resolve(29, upiqr.options.Request { scale: 0 }).is_err()
+    assert resolve(29, upiqr.options.Request { dark: "nope" }).is_err()
+}
+
+test "upiqr_sync wraps generation failures with the upstream prefix" {
+    let r = gen(
+        upiqr.intent.Params { payee_vpa: "bhar4t@upi", payee_name: "Bharat Sahu" },
+        upiqr.options.Request { error_correction_level: "invalid" },
+    )
+    match r {
+        .Ok(_) => { assert false }
+        .Err(msg) => {
+            assert msg.starts_with("Unable to generate UPI QR Code.\n")
+            assert msg.contains("Invalid errorCorrectionLevel \"invalid\"")
+        }
+    }
+}

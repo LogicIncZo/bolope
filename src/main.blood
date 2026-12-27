@@ -1,0 +1,175 @@
+namespace upiqr.cli
+
+priv fn print_out(s: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(s)?
+}
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let vpa = ""
+        let name = ""
+        let amount = ""
+        let minimum = ""
+        let currency = ""
+        let merchant = ""
+        let tid = ""
+        let tr = ""
+        let note = ""
+        let ecc = ""
+        let dark = "#000000ff"
+        let light = "#ffffffff"
+        let margin: i64 = 4
+        let scale: i64 = 4
+        let width: i64 = 0
+        let out_path = ""
+        let want_matrix = false
+        let want_data_url = false
+        let want_json = false
+        let repeat: u64 = 1
+        let bench = false
+
+        let i: u64 = 0
+        while i < args.len() {
+            let key = args[i]
+            if key == "--vpa" {
+                i += 1
+                if i < args.len() { vpa = args[i].clone() }
+            } else if key == "--name" {
+                i += 1
+                if i < args.len() { name = args[i].clone() }
+            } else if key == "--amount" {
+                i += 1
+                if i < args.len() { amount = args[i].clone() }
+            } else if key == "--mam" {
+                i += 1
+                if i < args.len() { minimum = args[i].clone() }
+            } else if key == "--cu" {
+                i += 1
+                if i < args.len() { currency = args[i].clone() }
+            } else if key == "--mc" {
+                i += 1
+                if i < args.len() { merchant = args[i].clone() }
+            } else if key == "--tid" {
+                i += 1
+                if i < args.len() { tid = args[i].clone() }
+            } else if key == "--tr" {
+                i += 1
+                if i < args.len() { tr = args[i].clone() }
+            } else if key == "--tn" {
+                i += 1
+                if i < args.len() { note = args[i].clone() }
+            } else if key == "--ecc" {
+                i += 1
+                if i < args.len() { ecc = args[i].clone() }
+            } else if key == "--dark" {
+                i += 1
+                if i < args.len() { dark = args[i].clone() }
+            } else if key == "--light" {
+                i += 1
+                if i < args.len() { light = args[i].clone() }
+            } else if key == "--margin" {
+                i += 1
+                if i < args.len() { margin = (std.num.parse_i64(args[i]) ?? 4) }
+            } else if key == "--scale" {
+                i += 1
+                if i < args.len() { scale = (std.num.parse_i64(args[i]) ?? 4) }
+            } else if key == "--width" {
+                i += 1
+                if i < args.len() { width = (std.num.parse_i64(args[i]) ?? 0) }
+            } else if key == "--out" {
+                i += 1
+                if i < args.len() { out_path = args[i].clone() }
+            } else if key == "--matrix" {
+                want_matrix = true
+            } else if key == "--data-url" {
+                want_data_url = true
+            } else if key == "--json" {
+                want_json = true
+            } else if key == "--bench" {
+                bench = true
+            } else if key == "--repeat" {
+                i += 1
+                if i < args.len() { repeat = (std.num.parse_u64(args[i]) ?? 1) }
+            }
+            i += 1
+        }
+
+        let p = upiqr.intent.Params {
+            payee_vpa: vpa,
+            payee_name: name,
+            payee_merchant_code: merchant,
+            transaction_id: tid,
+            transaction_ref: tr,
+            transaction_note: note,
+            amount: amount,
+            minimum_amount: minimum,
+            currency: currency,
+        }
+        let req = upiqr.options.Request {
+            error_correction_level: ecc,
+            margin: margin,
+            scale: scale,
+            width: width,
+            dark: dark,
+            light: light,
+        }
+
+        if bench {
+            let t0 = std.perf.now_ns()
+            let n: u64 = 0
+            while n < repeat {
+                let g = upiqr.upiqr_sync(p, req) catch {
+                    upiqr.Failed { msg } => {
+                        print_out("error: $msg\n")?
+                        return 1
+                    }
+                }
+                n += 1
+                if n == repeat {
+                    if want_matrix {
+                        print_out("version ${g.version} side ${g.side}\n")?
+                    }
+                }
+            }
+            let dt = std.perf.now_ns() - t0
+            print_out("repeat $repeat ns $dt\n")?
+            print_out("ns_per_op ${dt / repeat}\n")?
+            return 0
+        }
+
+        let g = upiqr.upiqr_sync(p, req) catch {
+            upiqr.Failed { msg } => {
+                std.sys.Stdio.eprintln("error: $msg")
+                return 1
+            }
+        }
+
+        if want_json {
+            print_out("{\"intent\":\"${g.intent}\",\"version\":${g.version},\"side\":${g.side}}\n")?
+        } else {
+            print_out("${g.intent}\n")?
+        }
+        if want_matrix {
+            print_out("version ${g.version} side ${g.side}\n")?
+            for r in 0..g.side {
+                let row = ""
+                for c in 0..g.side {
+                    if g.cells[r * g.side + c] == 1 {
+                        row.push("1")
+                    } else {
+                        row.push("0")
+                    }
+                }
+                print_out("$row\n")?
+            }
+        }
+        if want_data_url {
+            print_out("${g.qr}\n")?
+        }
+        if !out_path.is_empty() {
+            std.sys.Fs.write(out_path, g.png)?
+        }
+        0
+    }
+}

@@ -1,0 +1,60 @@
+ok    bhar4t@upi ecc=L — v3 side 29 px 148x148 matrix d8a5f390129cb1ec png 773B vs 876B
+ok    bhar4t@upi ecc=M — v3 side 29 px 148x148 matrix c54dee74b1c330a6 png 784B vs 920B
+ok    bhar4t@upi ecc=Q — v4 side 33 px 164x164 matrix 7508328182398fb0 png 935B vs 1130B
+ok    bhar4t@upi ecc=H — v5 side 37 px 180x180 matrix 27451d24d8cc8be8 png 1103B vs 1412B
+ok    merchant@okhdfcbank ecc=L — v6 side 41 px 196x196 matrix 8be926fb6201c7e0 png 1291B vs 1565B
+ok    merchant@okhdfcbank ecc=M — v7 side 45 px 212x212 matrix 08793b74b5833434 png 1540B vs 1959B
+ok    merchant@okhdfcbank ecc=Q — v9 side 53 px 244x244 matrix b94fb008926bcb60 png 2015B vs 2450B
+ok    merchant@okhdfcbank ecc=H — Unable to generate UPI QR Code.
+ok    a@b ecc=L — Virtual payee's address/name is too short.
+ok    a@b ecc=M — Virtual payee's address/name is too short.
+ok    a@b ecc=Q — Virtual payee's address/name is too short.
+ok    a@b ecc=H — Virtual payee's address/name is too short.
+ok    upi://pay?pa=a@b ecc=L — v4 side 33 px 164x164 matrix 74a7443c9d1c2983 png 929B vs 1060B
+ok    upi://pay?pa=a@b ecc=M — v4 side 33 px 164x164 matrix ecc29131f015e04b png 931B vs 1070B
+ok    upi://pay?pa=a@b ecc=Q — v5 side 37 px 180x180 matrix 3f94afaf0b1fb667 png 1110B vs 1452B
+ok    upi://pay?pa=a@b ecc=H — v6 side 41 px 196x196 matrix 2acd06cf0b0de5f6 png 1294B vs 1587B
+ok    shop@ybl ecc=L — v4 side 33 px 164x164 matrix dce8d1353efd5d28 png 929B vs 1141B
+ok    shop@ybl ecc=M — v5 side 37 px 180x180 matrix 50e989e47cf59a41 png 1123B vs 1412B
+ok    shop@ybl ecc=Q — v7 side 45 px 212x212 matrix 76b9987ecc278a4b png 1535B vs 1874B
+ok    shop@ybl ecc=H — v8 side 49 px 228x228 matrix b59a003dab62bdbc png 1750B vs 2142B
+ok    shop@paytm ecc=L — v7 side 45 px 212x212 matrix 791c68bae513d390 png 1512B vs 1951B
+ok    shop@paytm ecc=M — v8 side 49 px 228x228 matrix 8451d1b68c93d590 png 1748B vs 2309B
+ok    shop@paytm ecc=Q — v10 side 57 px 260x260 matrix d3054069b6139429 png 2370B vs 3000B
+ok    shop@paytm ecc=H — Unable to generate UPI QR Code.
+ok    cashless@okaxis ecc=L — v5 side 37 px 180x180 matrix b602feb9d4ce11a1 png 1109B vs 1381B
+ok    cashless@okaxis ecc=M — v6 side 41 px 196x196 matrix 0825ceddce373e3b png 1304B vs 1721B
+ok    cashless@okaxis ecc=Q — v8 side 49 px 228x228 matrix d2893ea6e1d436f5 png 1766B vs 2239B
+ok    cashless@okaxis ecc=H — v9 side 53 px 244x244 matrix f38fbc1317ae3918 png 2024B vs 2497B
+ok    ms@oksbi ecc=L — v4 side 33 px 164x164 matrix 1485ef4e9de2295f png 916B vs 1138B
+ok    ms@oksbi ecc=M — v5 side 37 px 180x180 matrix afe1db5992cda181 png 1118B vs 1327B
+ok    ms@oksbi ecc=Q — v6 side 41 px 196x196 matrix 8b3df6059a9fee1e png 1305B vs 1577B
+ok    ms@oksbi ecc=H — v8 side 49 px 228x228 matrix 4b09a6d1e6c84730 png 1760B vs 2244B
+ok    long payload 150a — v10 side 57 px 260x260 matrix b609ec861b79bae6 png 2352B vs 3067B
+ok    ecc long form low — v6 side 41 px 196x196 matrix 8be926fb6201c7e0 png 1291B vs 1565B
+ok    ecc long form MEDIUM upper — v7 side 45 px 212x212 matrix 08793b74b5833434 png 1540B vs 1959B
+ok    ecc Quartile — v4 side 33 px 164x164 matrix 7508328182398fb0 png 935B vs 1130B
+ok    ecc high — Virtual payee's address/name is too short.
+ok    colors #rgb — v3 side 29 px 148x148 matrix c54dee74b1c330a6 png 784B vs 920B
+ok    colors #rgba — v3 side 29 px 148x148 matrix c54dee74b1c330a6 png 776B vs 942B
+ok    colors #rrggbb — v3 side 29 px 148x148 matrix c54dee74b1c330a6 png 776B vs 958B
+ok    colors #rrggbbaa — v3 side 29 px 222x222 matrix c54dee74b1c330a6 png 1214B vs 1423B
+ok    scale 1 margin 4 — Virtual payee's address/name is too short.
+ok    scale 6 margin 2 — v7 side 45 px 294x294 matrix 08793b74b5833434 png 2425B vs 3198B
+ok    margin 0 — Virtual payee's address/name is too short.
+ok    width 200 — v7 side 45 px 159x159 matrix 08793b74b5833434 png 1166B vs 1537B
+ok    width 17 too narrow — v3 side 29 px 148x148 matrix c54dee74b1c330a6 png 784B vs 920B
+ok    width 1000 — v7 side 45 px 954x954 matrix 08793b74b5833434 png 19180B vs 21614B
+ok    err missing fields — Virtual payee's address/name is compulsory
+ok    err missing name only — Virtual payee's address/name is compulsory
+ok    err short vpa — Virtual payee's address/name is too short.
+ok    err short name — Virtual payee's address/name is too short.
+ok    err invalid ecc — Unable to generate UPI QR Code.
+ok    err bad color — Unable to generate UPI QR Code.
+ok    err bad color digits — Unable to generate UPI QR Code.
+ok    err negative margin — Unable to generate UPI QR Code.
+ok    err zero scale — Unable to generate UPI QR Code.
+ok    err too long — Unable to generate UPI QR Code.
+ok    err too long small — Unable to generate UPI QR Code.
+
+58/58 parity cases passed, 0 failed
