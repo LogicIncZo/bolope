@@ -50,8 +50,9 @@ have paid, I have paid in cash, can I pay in cash or UPI?) spoken on tap.
 
 **Offline & private:** after the first load everything is cached on the phone. No account, no
 server, no analytics. UPI ID and settings stay in the phone's browser. Optional on-device voice
-(TinyASR, GPL-3.0-or-later) downloads a 32–38 MB model pack once and then keeps audio on the phone;
-the browser voice option uses the browser's speech service while online. The amount keypad works
+offers TinyASR (GPL-3.0-or-later) or Shruti (Apache-2.0) — Settings lets you choose one, downloads
+a model pack (~30–39 MB) once, shows downloaded model info, and then keeps audio on the phone; the
+browser voice option uses the browser's speech service while online. The amount keypad works
 without either.
 
 **Open source:** GPL-3.0-or-later — https://github.com/LogicIncZo/bolope. QR encoder: Blood port of

@@ -366,17 +366,22 @@ test("licensing: BoloPe is GPL-3.0-or-later and vendored notices stay compatible
   const silero = readFileSync(`${docs}vendor/tinyasr/LICENSE-silero-vad.txt`, "utf8");
   assert.ok(/MIT/i.test(silero), "Silero VAD MIT licence");
   assert.ok(existsSync(`${docs}vendor/tinyasr/NOTICE-tinyasr.txt`), "TinyASR notice");
+  assert.ok(existsSync(`${docs}vendor/shruti/NOTICE-needle.txt`), "needle/Shruti notice");
+  const needleLicense = readFileSync(`${docs}vendor/shruti/LICENSE-needle.txt`, "utf8");
+  assert.ok(needleLicense.includes("Apache License") && needleLicense.includes("Version 2.0"), "needle Apache-2.0 licence");
+  assert.ok(readFileSync(`${docs}vendor/shruti/LICENSE-shruti.txt`, "utf8").includes("Apache License"), "Shruti Apache-2.0 licence");
   assert.ok(existsSync(`${docs}fonts/OFL.txt`), "Bricolage OFL licence");
   assert.ok(existsSync(`${docs}vendor/jsQR.js`), "jsQR vendored");
 });
 
-test("TinyASR: engine, pinned model packs, worker and precache are wired for all 11 languages", async () => {
+test("on-device engines: TinyASR and Shruti are pinned, vendored, precached and available for all 11 languages", async () => {
   const { readFileSync, existsSync, statSync } = await import("node:fs");
   const { createHash } = await import("node:crypto");
   const { fileURLToPath } = await import("node:url");
   const docs = fileURLToPath(new URL("../docs/", import.meta.url));
   const html = readFileSync(`${docs}index.html`, "utf8");
   const worker = readFileSync(`${docs}tinyasr-worker.js`, "utf8");
+  const shrutiWorker = readFileSync(`${docs}shruti-worker.js`, "utf8");
   const sw = readFileSync(`${docs}sw.js`, "utf8");
   const notice = readFileSync(`${docs}vendor/tinyasr/NOTICE-tinyasr.txt`, "utf8");
 
@@ -414,8 +419,7 @@ test("TinyASR: engine, pinned model packs, worker and precache are wired for all
     assert.equal(packs[file].bytes, bytes, `${file} byte size`);
     assert.ok(notice.includes(file) && notice.includes(sha) && notice.includes(String(bytes)), `${file} pinned in NOTICE`);
   }
-
-  const expectedModels = {
+  const expectedTinyModels = {
     "en-IN": ["en-ru-uk.tzf.gz", "en"],
     "hi-IN": ["hi-mr-ur.tzf.gz", "hi"],
     "mr-IN": ["hi-mr-ur.tzf.gz", "mr"],
@@ -432,10 +436,42 @@ test("TinyASR: engine, pinned model packs, worker and precache are wired for all
   for (const m of html.matchAll(/"([a-z]{2}-IN)": \{ file: "([^"]+)", lang: "([a-z]+)" \}/g)) {
     models[m[1]] = [m[2], m[3]];
   }
-  assert.deepEqual(Object.keys(models).sort(), INPUT_LANGS.map((l) => l.code).sort(), "model map covers all 11 app languages");
-  assert.deepEqual(models, expectedModels, "language to pack mapping");
+  assert.deepEqual(Object.keys(models).sort(), INPUT_LANGS.map((l) => l.code).sort(), "TinyASR covers all 11 app languages");
+  assert.deepEqual(models, expectedTinyModels, "TinyASR language to pack mapping");
   assert.ok(html.includes('new Worker("tinyasr-worker.js")'), "page uses TinyASR worker");
-  assert.ok(html.includes('storedStt === "shruti" || storedStt === "tinyasr" ? "tinyasr"'), "old engine setting migrates");
+
+  const shrutiSha = {
+    "hi-IN": ["https://huggingface.co/udgamlabs/Shruti/resolve/main/shruti.cact", "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065", 29546527],
+    "en-IN": ["https://huggingface.co/udgamlabs/Shruti/resolve/main/shruti.cact", "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065", 29546527],
+    "ta-IN": ["https://huggingface.co/udgamlabs/shruti-tamil/resolve/main/shruti-tamil.cact", "8202f454350fb9ca2d2115ef5e81332c99de93b7c2f7c06fc9d2457995a4dec8", 29743335],
+    "te-IN": ["https://huggingface.co/udgamlabs/shruti-telugu/resolve/main/shruti-telugu.cact", "197166720f32163bc2102ebf9dc0374d51ec9928175649071da92d943cca0d9e", 29742633],
+    "kn-IN": ["https://huggingface.co/udgamlabs/shruti-kannada/resolve/main/shruti-kannada.cact", "492cdfdea934061edfefd14f2bd1e0255468adc8d0f0e3e9c2847cee69d5d5d8", 29742447],
+    "ml-IN": ["https://huggingface.co/udgamlabs/shruti-malayalam/resolve/main/shruti-malayalam.cact", "5c8e3904c6fcbe984a26140835026ebb30f0df29596860ca5b9dabdc64513372", 29743065],
+    "mr-IN": ["https://huggingface.co/udgamlabs/shruti-marathi/resolve/main/shruti-marathi.cact", "f51a92944cc25515e703518cfef5ec9c52bf0db4cf91741530ebdded1df5bb05", 29659445],
+    "bn-IN": ["https://huggingface.co/udgamlabs/shruti-bengali/resolve/main/shruti-bengali.cact", "0a423c25f534e2099b43bc4e826018978c44a9f523cea19125686883a2a7c572", 29742459],
+    "gu-IN": ["https://huggingface.co/udgamlabs/shruti-gujarati/resolve/main/shruti-gujarati.cact", "23fd52c8edb36b24383c70b82d6dd21bfa7b070ca1606b15510e75bbf3822e1f", 29742045],
+    "pa-IN": ["https://huggingface.co/udgamlabs/shruti-punjabi/resolve/main/shruti-punjabi.cact", "30d8f09ceac37a0d009f480896e3daac123dde94d1e2e913a0983ecdcde7fa36", 29742303],
+    "or-IN": ["https://huggingface.co/udgamlabs/shruti-odia/resolve/main/shruti-odia.cact", "e2818089abbd521b2224c01eec0d40e926673427d1abb0f78c27ebcfef71541d", 29742249],
+  };
+  const shrutiModels = {};
+  for (const m of html.matchAll(/"([a-z]{2}-IN)": \{ model: "([^"]+)", url: "([^"]+)", sha256: "([0-9a-f]{64})", bytes: (\d+), lang: ("[a-z]+"|null) \}/g)) {
+    shrutiModels[m[1]] = { model: m[2], url: m[3], sha256: m[4], bytes: Number(m[5]), lang: m[6] === "null" ? null : JSON.parse(m[6]) };
+  }
+  assert.deepEqual(Object.keys(shrutiModels).sort(), INPUT_LANGS.map((l) => l.code).sort(), "Shruti covers all 11 app languages");
+  for (const [code, [url, sha, bytes]] of Object.entries(shrutiSha)) {
+    assert.equal(shrutiModels[code].url, url, `${code} Shruti URL`);
+    assert.equal(shrutiModels[code].sha256, sha, `${code} Shruti SHA-256`);
+    assert.equal(shrutiModels[code].bytes, bytes, `${code} Shruti byte size`);
+  }
+  assert.equal(shrutiModels["en-IN"].lang, "en", "Shruti English uses en hint");
+  assert.ok(html.includes('new Worker("shruti-worker.js")'), "page uses Shruti worker");
+  assert.ok(html.includes('let sttEngine = storedStt === "shruti" || storedStt === "tinyasr" ? storedStt : "browser";'), "stored engine choice preserved");
+  for (const value of ["browser", "tinyasr", "shruti"]) assert.ok(html.includes(`<option value="${value}"`), `engine option ${value}`);
+
+  assert.ok(shrutiWorker.includes("importScripts('vendor/shruti/needle.js')"), "Shruti worker imports vendored needle");
+  assert.ok(shrutiWorker.includes("var CACHE_NAME = 'bolo-pay-shruti-v1'"), "Shruti cache name");
+  assert.ok(shrutiWorker.includes("_needle_load") && shrutiWorker.includes("_needle_transcribe"), "Shruti worker uses needle");
+  assert.ok(shrutiWorker.includes("needle.wasm"), "Shruti worker loads needle wasm");
 
   for (const [file, sha] of [
     ["tinyasr.wasm", "feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7"],
@@ -447,26 +483,56 @@ test("TinyASR: engine, pinned model packs, worker and precache are wired for all
     assert.equal(got, sha, `${file} SHA-256`);
     assert.ok(notice.includes(sha), `${file} hash in NOTICE`);
   }
+  assert.ok(statSync(`${docs}vendor/shruti/needle.wasm`).size > 500000, "needle.wasm restored");
+  assert.ok(statSync(`${docs}shruti-worker.js`).size > 4000, "Shruti worker restored");
 
   const assets = [...sw.matchAll(/^\s*"(\.\/[^"]+)",?\s*$/gm)].map((m) => m[1]);
-  for (const a of ["./tinyasr-worker.js", "./capture-worklet.js", "./vendor/tinyasr/tinyasr.wasm", "./vendor/tinyasr/tinyasr-relaxed.wasm", "./vendor/tinyasr/LICENSE", "./vendor/tinyasr/NOTICE-tinyasr.txt", "./vendor/tinyasr/LICENSE-silero-vad.txt"]) {
+  for (const a of [
+    "./tinyasr-worker.js", "./capture-worklet.js",
+    "./vendor/tinyasr/tinyasr.wasm", "./vendor/tinyasr/tinyasr-relaxed.wasm", "./vendor/tinyasr/LICENSE", "./vendor/tinyasr/NOTICE-tinyasr.txt", "./vendor/tinyasr/LICENSE-silero-vad.txt",
+    "./shruti-worker.js", "./vendor/shruti/needle.js", "./vendor/shruti/needle.wasm", "./vendor/shruti/LICENSE-needle.txt", "./vendor/shruti/LICENSE-shruti.txt", "./vendor/shruti/NOTICE-needle.txt",
+  ]) {
     assert.ok(assets.includes(a), `SW precaches ${a}`);
   }
-  assert.ok(!assets.some((a) => /shruti/i.test(a)), "no Shruti assets precached");
-  assert.ok(!existsSync(`${docs}shruti-worker.js`), "old Shruti worker removed");
-  assert.ok(!existsSync(`${docs}vendor/shruti`), "old Shruti vendor assets removed");
   const cleanup = sw.split("\n").find((line) => line.includes("const old = keys.filter"));
-  assert.ok(cleanup && cleanup.includes('k.startsWith("bolo-pay-v")') && cleanup.includes('k === "bolo-pay-shruti-v1"'), "obsolete caches cleaned");
-  assert.ok(!/tinyasr|share/.test(cleanup), "TinyASR model cache and share stash preserved across updates");
+  assert.ok(cleanup && cleanup.includes('k.startsWith("bolo-pay-v")') && cleanup.includes("k !== CACHE"), "old app shell caches cleaned");
+  assert.ok(!/tinyasr|shruti|share/.test(cleanup), "both model caches and share stash survive updates");
+  assert.ok(Number(sw.match(/const CACHE_REV = (\d+)/)[1]) >= 10, "SW cache rev bumped");
 
   for (const l of CUSTOMER_LANGS) {
     const t = INFO_TEXT[l.code];
-    assert.ok(t.privacy.some((p) => p.includes("TinyASR")), `${l.code} privacy mentions TinyASR`);
-    assert.ok(!/Shruti|shruti|30 MB/.test(JSON.stringify(t)), `${l.code} info has no stale Shruti copy`);
+    assert.ok(t.privacy.some((p) => p.includes("TinyASR") && p.includes("Shruti")), `${l.code} privacy mentions both engines`);
+    assert.ok(!/35 MB|30 MB/.test(JSON.stringify(t)), `${l.code} info has no stale one-engine size copy`);
     const dir = l.code === "en-IN" ? "en-US" : l.code;
     const desc = readFileSync(`${docs}../store/fastlane/metadata/android/${dir}/full_description.txt`, "utf8");
-    assert.ok(desc.includes("TinyASR"), `${dir} store description mentions TinyASR`);
+    assert.ok(desc.includes("TinyASR") && desc.includes("Shruti"), `${dir} store description mentions both engines`);
     assert.ok(desc.includes("GPL-3.0-or-later"), `${dir} store description license`);
-    assert.ok(!/Shruti|shruti|30 MB/.test(desc), `${dir} store description has no stale Shruti copy`);
+    assert.ok(!/35 MB|30 MB/.test(desc), `${dir} store description has no stale one-engine size copy`);
+  }
+});
+
+test("settings: downloaded speech model info hooks and localized labels exist", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  for (const id of ["downloadedModels", "downloadedModelsTotal"]) assert.ok(html.includes(`id="${id}"`), `settings model info element ${id}`);
+  for (const key of ["downloadedModelsTitle", "downloadedModelsNote", "downloadedModelsEmpty", "downloadedModelsTotal"]) {
+    assert.ok(html.includes(`data-i18n="${key}"`), `settings model info label ${key}`);
+  }
+  assert.ok(html.includes("function refreshDownloadedModels"), "downloaded model refresh helper");
+  assert.ok(html.includes("bolo-pay-tinyasr-v1") && html.includes("bolo-pay-shruti-v1"), "downloaded model helper reads both caches");
+  assert.ok(html.includes("TINYASR_VAD"), "download info includes Silero VAD entry");
+  assert.ok(html.includes("caches.keys()") || html.includes("cache.keys()"), "download info reads Cache Storage keys");
+  assert.ok((html.match(/refreshDownloadedModels\(/g) || []).length >= 2, "downloaded model info refreshes on settings/engine changes");
+  const codes = CUSTOMER_LANGS.map((l) => l.code).sort();
+  const oldShrutiKeys = ["micIdleShruti", "micListeningShruti", "shrutiVoiceOpt", "shrutiTranscribing", "shrutiPreparing", "shrutiDownloading", "shrutiUnavailableLang", "shrutiFirstUse", "shrutiNoModel", "shrutiShort", "shrutiNoSpeech", "shrutiMicHttps", "shrutiMicNotFound", "shrutiMicOpenFail", "shrutiConvertFail"];
+  for (const code of codes) {
+    const t = UI_TEXT[code];
+    for (const k of oldShrutiKeys) assert.ok(typeof t[k] === "string" && t[k].trim().length > 0, `${code} ${k}`);
+    for (const k of ["downloadedModelsTitle", "downloadedModelsNote", "downloadedModelsEmpty"]) {
+      assert.ok(typeof t[k] === "string" && t[k].trim().length > 3, `${code} ${k}`);
+    }
+    assert.ok(t.downloadedModelsTotal.includes("{count}") && t.downloadedModelsTotal.includes("{size}"), `${code} downloadedModelsTotal placeholders`);
   }
 });

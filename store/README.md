@@ -80,13 +80,13 @@ repo (offered in Droidify by default).
 ## Listing facts (also in `listing.md`)
 
 - **App name:** BoloPe · **Package:** `io.github.logicinczo.bolopay` · **Version:** 0.0.1 (1)
-- **License:** GPL-3.0-or-later (wrapper + app); dependencies: jsQR Apache-2.0, TinyASR GPL-3.0-or-later + Silero VAD MIT, upstream upiqr MIT
+- **License:** GPL-3.0-or-later (wrapper + app); dependencies: jsQR Apache-2.0, TinyASR GPL-3.0-or-later + Silero VAD MIT, Cactus needle + Shruti models Apache-2.0, upstream upiqr MIT
 - **Website / privacy policy:** https://bolope.cashlessconsumer.in/ ·
   https://bolope.cashlessconsumer.in/privacy.html
 - **Source / issues:** https://github.com/LogicIncZo/bolope
 - **Category:** Money (F-Droid); tags: UPI, QR, offline, languages, accessibility
 - **Anti-features:** none (no ads, no tracking, no IAP; core works fully offline. Optional
-  on-device voice downloads a pinned 32–38 MB TinyASR model pack once from raw.githubusercontent.com;
+  on-device voice offers two engines (TinyASR or Shruti) and downloads a pinned ~30–39 MB model pack once from raw.githubusercontent.com or huggingface.co;
   optional browser voice uses the browser's speech service — both disclosed in the description and
   privacy policy)
 

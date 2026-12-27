@@ -126,6 +126,21 @@
             "verifiedAt": "2026-12-27T21:18:18.884Z",
             "verifiedHead": "4ee5431",
             "verifiedDirty": true
+        },
+        {
+            "id": 15,
+            "title": "[release] Offer TinyASR and Shruti on-device engines with settings download info",
+            "kind": "release",
+            "status": "done",
+            "acceptance": "Both TinyASR and Shruti are available alongside browser voice in Settings and the stored engine choice is preserved; Shruti worker and vendored engine are precached and bolo-pay-tinyasr-v1, bolo-pay-shruti-v1 and bolo-pay-share-v1 survive updates; Settings shows downloaded speech models with sizes and total; 11-language UI/privacy/store copy updated; contract tests, PWA smoke and headless Chromium flows for both engines and settings pass; commit and push main.",
+            "tests": [
+                "parity/pay-parse.test.mjs: dual engine pins, vendored Shruti assets, SW cache preservation, 11-language UI info/store copy and settings model-info hooks",
+                "headless Chromium fake-mic E2E (Tamil ₹247): Shruti and TinyASR both transcribe and parse; Settings lists downloaded Shruti + TinyASR + Silero VAD models and total size",
+                "node scripts/pwa-smoke.mjs (included in verify --e2e): SW precache and app shell assets"
+            ],
+            "verifiedAt": "2026-12-27T21:48:30.834Z",
+            "verifiedHead": "94d5865",
+            "verifiedDirty": true
         }
     ]
 }

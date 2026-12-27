@@ -20,7 +20,7 @@ Privacy:
 
 • No account, no server, no analytics. Your UPI ID, name and settings stay in this phone's browser storage.
 
-• Browser voice sends the amount you speak to your browser's speech service (Google or Apple) while online. Choose On-device TinyASR in Settings to keep audio on the phone after a one-time ~35 MB model download.
+• Browser voice sends the amount you speak to your browser's speech service (Google or Apple) while online. Choose On-device TinyASR or Shruti in Settings to keep audio on the phone after a one-time model download.
 
 • Scanning a QR happens on the phone; the camera image never leaves it. “Open UPI app” hands the payment link to your UPI app.
 

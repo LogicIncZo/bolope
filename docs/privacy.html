@@ -42,14 +42,15 @@
   <ul>
     <li>Your saved payee profiles for the Collect QR — up to 12 pairs of UPI ID (VPA) and payee name — and which profile is active. Everything stays in this browser and never leaves the phone.</li>
     <li>Your language choices (I speak / They speak), microphone engine choice, auto-announce and slow-voice preferences, payment mode choices (UPI / Cash), recent amounts and onboarding state.</li>
-    <li>Cached app assets (HTML, JavaScript, the QR encoder WebAssembly module, QR scanner code, icons, the bundled display font, the small recorded fallback phrase clips, and — if you used the on-device voice — the downloaded speech model pack).</li>
+    <li>Cached app assets (HTML, JavaScript, the QR encoder WebAssembly module, QR scanner code, icons, the bundled display font, the small recorded fallback phrase clips, and — if you used the on-device voice — any downloaded TinyASR or Shruti model files).</li>
   </ul>
   <p>This data never leaves your phone through BoloPe. You can erase it at any time by clearing this site's data in your browser settings.</p>
 
   <h2>Microphone and speech recognition</h2>
   <ul>
     <li><strong>Browser voice (default, online):</strong> the Web Speech API is provided by your browser. In Chrome and Edge, audio is sent to Google's speech service; in Safari it uses Apple's recognition. This happens while you are online and the microphone is active. See your browser vendor's privacy policy for how they handle it. BoloPe does not receive your audio.</li>
-    <li><strong>On-device TinyASR (optional):</strong> after a one-time download of the selected model pack (32–38 MB) from <code>raw.githubusercontent.com</code> (pinned TinyASR upstream commit), speech recognition runs entirely inside this page using WebAssembly and a Web Worker. Audio and transcripts stay on the phone. The download request exposes your IP address to GitHub, like any web download; no audio is sent. The agent and model files are cached in this browser for offline use.</li>
+    <li><strong>On-device TinyASR (optional):</strong> after a one-time download of the selected model pack (32–38 MB) and Silero VAD from <code>raw.githubusercontent.com</code> (pinned TinyASR upstream commit), speech recognition runs entirely inside this page using WebAssembly and a Web Worker. Audio and transcripts stay on the phone. The download request exposes your IP address to GitHub, like any web download; no audio is sent. The engine and model files are cached in this browser for offline use.</li>
+    <li><strong>On-device Shruti (optional):</strong> after a one-time download of the selected Shruti model (~30 MB) from <code>huggingface.co</code>, speech recognition runs entirely inside this page using WebAssembly and a Web Worker. Audio and transcripts stay on the phone. The download request exposes your IP address to Hugging Face, like any web download; no audio is sent. The engine and model files are cached in this browser for offline use.</li>
     <li>You can always use the amount keypad instead of the microphone.</li>
     <li><strong>Voice note in Share to WhatsApp (optional):</strong> the recording is held in memory on this phone only until you share it or close the sheet. It is never stored in <code>localStorage</code> and never sent to a BoloPe server.</li>
   </ul>
@@ -66,7 +67,7 @@
   <h2>Network requests</h2>
   <ul>
     <li>The app is hosted on GitHub Pages; like any website, GitHub may log standard request data (IP address, user agent) when your browser loads the page.</li>
-    <li>Optional on-device voice models are downloaded from <code>raw.githubusercontent.com</code> once per model pack, only if you choose that feature.</li>
+    <li>Optional on-device TinyASR model packs are downloaded from <code>raw.githubusercontent.com</code> and optional Shruti models from <code>huggingface.co</code>, once per model, only if you choose that feature.</li>
     <li>There are no analytics, no advertising networks, no tracking pixels, no crash reporters and no BoloPe servers.</li>
   </ul>
 
@@ -84,7 +85,7 @@
     <li>BoloPe app: GPL-3.0-or-later licence — <a href="https://github.com/LogicIncZo/bolope">github.com/LogicIncZo/bolope</a> (<a href="LICENSE">LICENSE</a>). Vendored dependencies keep their own compatible licences.</li>
     <li>QR encoder: Blood port of bhar4t/upiqr (MIT), compiled to WebAssembly.</li>
     <li>QR decoder: jsQR (Apache-2.0).</li>
-    <li>Optional on-device speech: TinyASR engine and models (GPL-3.0-or-later); Silero VAD model (MIT). See <code>docs/vendor/tinyasr/NOTICE-tinyasr.txt</code>.</li>
+    <li>Optional on-device speech: TinyASR engine and models (GPL-3.0-or-later) with Silero VAD (MIT), or Udgam Labs Shruti models with the Cactus needle engine (Apache-2.0). See <code>docs/vendor/tinyasr/NOTICE-tinyasr.txt</code> and <code>docs/vendor/shruti/NOTICE-needle.txt</code>.</li>
   </ul>
 
   <h2>Contact</h2>

@@ -1,5 +1,5 @@
 const APP_VERSION = "0.0.1";
-const CACHE_REV = 9;
+const CACHE_REV = 10;
 const CACHE = `bolo-pay-v${APP_VERSION}-r${CACHE_REV}`;
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
@@ -20,6 +20,12 @@ const ASSETS = [
   "./vendor/tinyasr/LICENSE",
   "./vendor/tinyasr/NOTICE-tinyasr.txt",
   "./vendor/tinyasr/LICENSE-silero-vad.txt",
+  "./shruti-worker.js",
+  "./vendor/shruti/needle.js",
+  "./vendor/shruti/needle.wasm",
+  "./vendor/shruti/LICENSE-needle.txt",
+  "./vendor/shruti/LICENSE-shruti.txt",
+  "./vendor/shruti/NOTICE-needle.txt",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -114,7 +120,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => {
-        const old = keys.filter((k) => (k.startsWith("bolo-pay-v") && k !== CACHE) || k === "bolo-pay-shruti-v1");
+        const old = keys.filter((k) => k.startsWith("bolo-pay-v") && k !== CACHE);
         return Promise.all(old.map((k) => caches.delete(k))).then(() => old.length > 0);
       })
       .then((wasUpgrade) => self.clients.claim().then(() => {
