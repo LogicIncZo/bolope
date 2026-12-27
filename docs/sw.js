@@ -1,4 +1,4 @@
-const CACHE = "bolo-pay-v8";
+const CACHE = "bolo-pay-v9";
 const ASSETS = [
   "./index.html",
   "./encoder.html",

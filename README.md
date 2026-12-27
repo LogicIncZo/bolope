@@ -68,6 +68,8 @@ An offline-capable PWA for merchants **and** consumers who don't share a languag
 
 **Droidify / F-Droid listing kit**: `store/` has a Bubblewrap TWA manifest (`twa-manifest.json`), `build-twa.sh`, Digital Asset Links template, fastlane metadata (title/short/full description + changelog) for 11 locales, 5 phone screenshots, and `store/README.md` / `store/listing.md` explaining the three routes into Droidify (custom F-Droid repo, IzzyOnDroid, official F-Droid).
 
+**Demo video (66 s, 1080×1920 vertical, narrated):** https://logicinczo.github.io/bolopay/demo.mp4 — source project in `demo/` (HyperFrames; `index.html`, `assets/narration.wav`, `timings.json`, `renders/`).
+
 **Offline**: after first load every asset (UI, parser, QR encoder wasm, jsQR, phrase data, icons, optional Shruti engine) is cached by `sw.js`; a badge shows “Offline ready” / “Offline · works”; “Install app” appears when the browser offers it. Payee, language pair and preferences stay in `localStorage`; nothing is uploaded.
 
 Files: `docs/index.html` (studio UI + speech + scanner), `docs/pay-parse.js` (parser, language tables, `pay` phrases, `PHRASES`), `docs/vendor/jsQR.js` (Apache-2.0), `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/`. Tests: `node --test parity/pay-parse.test.mjs` (53 cases incl. pay phrases and phrase-card coverage across all 11 languages).
