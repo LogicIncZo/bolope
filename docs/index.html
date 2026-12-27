@@ -9,7 +9,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: "BoloPe Display";
+    src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+  }
   :root {
     --bg: #f6f4ef; --fg: #1c1a17; --muted: #5f5a52; --card: #ffffff;
     --line: #ddd6c9; --accent: #14532d; --accent-fg: #ffffff; --ok: #166534; --err: #b91c1c;
@@ -156,6 +164,130 @@
   #sharePreview { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #f6f4ef; }
   #shareVoiceAudio { width: 100%; margin-top: 8px; }
   #shareRecordBtn.recording { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+
+  /* ---- BoloPe design pass: warm counter-card aesthetic, spacing scale, masses-first ---- */
+  :root {
+    --bg: #f4f0e6; --fg: #1b1a17; --muted: #625c52; --card: #fffdf7;
+    --line: #ded7c8; --line-strong: #cfc6b5; --accent: #14532d; --accent-fg: #ffffff;
+    --accent-soft: #e7efe4; --accent-soft-fg: #14532d; --ok: #166534; --err: #b42318; --chip: #eee8db;
+    --shadow-card: 0 1px 0 rgba(27,26,23,.03), 0 14px 32px rgba(27,26,23,.05);
+    --font-ui: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "BoloPe Display", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #13120f; --fg: #f2ede3; --muted: #aaa295; --card: #1d1b16;
+      --line: #36322a; --line-strong: #4c4539; --accent: #22c55e; --accent-fg: #06240f;
+      --accent-soft: #17301f; --accent-soft-fg: #86efac; --ok: #4ade80; --err: #f87171; --chip: #27241e;
+      --shadow-card: 0 1px 0 rgba(0,0,0,.25), 0 16px 36px rgba(0,0,0,.25);
+    }
+  }
+  body { font-family: var(--font-ui); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; background: radial-gradient(120% 70% at 50% 0%, #fffdf8 0%, var(--bg) 58%); background-attachment: fixed; }
+  @media (prefers-color-scheme: dark) { body { background: radial-gradient(120% 70% at 50% 0%, #1c1a15 0%, var(--bg) 58%); } }
+  button, .chip, .primary, .ghost { font-family: var(--font-display); }
+  :focus-visible { outline: 3px solid rgba(20,83,45,.4); outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) { :focus-visible { outline-color: rgba(34,197,94,.6); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  .top { padding: 10px 18px 8px; padding-top: max(10px, env(safe-area-inset-top)); gap: 10px; }
+  .brand { font-family: var(--font-display); font-size: 21px; font-weight: 800; letter-spacing: -0.025em; gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 11px; font-size: 20px; font-family: var(--font-display); }
+  .badge { font-family: var(--font-display); font-size: 11px; padding: 5px 10px; letter-spacing: .01em; border-color: var(--line); background: var(--card); }
+  .ghost { min-height: 40px; padding: 8px 14px; font-size: 14px; font-weight: 700; border-radius: 999px; }
+  main { max-width: 500px; padding: 0 18px calc(108px + env(safe-area-inset-bottom)); }
+  .mode { animation: fade .2s ease; }
+  .role-tag { font-family: var(--font-display); font-size: 11px; letter-spacing: .09em; color: var(--accent); margin: 8px 0 4px; gap: 6px; }
+  .collect-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .collect-head .role-tag { margin: 0; }
+  .collect-head .pair-pill { margin: 0; }
+  .collect-head .pair-pill button { padding: 6px 10px; min-height: 32px; font-size: 12px; }
+  .pair-pill { text-align: left; margin: 0 0 12px; }
+  .pair-pill button { font-family: var(--font-ui); background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; font-size: 12.5px; min-height: 34px; }
+  .pair-pill button b { color: var(--fg); font-weight: 700; }
+  .amount-card { padding: 8px 0 4px; }
+  .amount { font-family: var(--font-display); font-size: clamp(60px, 20vw, 104px); line-height: .95; letter-spacing: -0.045em; padding: 8px 14px; border-radius: 22px; }
+  .words { margin-top: 10px; font-size: 15px; min-height: 24px; color: var(--muted); }
+  .words.local { margin-top: 3px; font-size: 19px; font-weight: 800; color: var(--accent); }
+  .heard { font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .dictate { gap: 14px; margin: 8px 0 12px; }
+  .mic { width: 64px; height: 64px; font-size: 27px; box-shadow: 0 10px 24px rgba(20,83,45,.24); }
+  .mic-label { font-size: 14px; font-weight: 700; color: var(--fg); }
+  .quick { margin: 0 0 7px; }
+  .quick .row-label { margin: 10px 0 2px; }
+  .row-label { font-family: var(--font-display); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; margin-bottom: 8px; }
+  .chips { gap: 8px; padding: 2px 0 6px; }
+  .chip { min-height: 44px; padding: 10px 16px; font-size: 14.5px; font-weight: 700; background: var(--card); border-color: var(--line); letter-spacing: -0.005em; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .mode-row { margin: 10px 0 0; padding: 0 1px; }
+  .mode-row .note { margin: 7px 1px 0; font-size: 13px; line-height: 1.45; }
+  .card, .qr-card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; margin-top: 14px; box-shadow: var(--shadow-card); }
+  .payee-bar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .payee-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .payee-bar-top .row-label { margin: 0; }
+  .payee-actions { display: flex; gap: 6px; }
+  .payee-actions button { min-height: 32px; padding: 5px 11px; font-size: 12px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); color: var(--fg); font-weight: 700; }
+  .payee-bar .chip { min-height: 40px; padding: 8px 14px; font-size: 13.5px; }
+  .payee-inline input, label.field input { min-height: 46px; padding: 12px 13px; border-radius: 14px; margin: 8px 0; font-size: 16px; }
+  .primary { border-radius: 16px; padding: 14px 16px; font-size: 16px; font-weight: 800; min-height: 48px; margin-top: 12px; letter-spacing: -0.01em; }
+  .btn-row { gap: 10px; margin-top: 12px; }
+  .btn-row .primary { min-height: 48px; padding: 12px 16px; }
+  .btn-row .ghost { min-height: 48px; padding: 12px 15px; border-radius: 16px; font-size: 14px; }
+  .wide { margin-top: 12px; padding: 13px 16px; border-radius: 16px; }
+  .note { font-size: 12.5px; line-height: 1.5; margin-top: 10px; }
+  .qr-wrap { padding: 2px 0 4px; min-height: 0; }
+  #qr { max-width: 300px; border-radius: 14px; }
+  .qr-actions { justify-content: stretch; gap: 8px; margin-top: 12px; }
+  .qr-actions .ghost { flex: 1; min-height: 46px; padding: 10px 12px; font-size: 13.5px; border-radius: 14px; }
+  .phrase-row { margin-top: 14px; padding: 10px 12px; gap: 10px; background: var(--accent-soft); border-radius: 16px; }
+  .say { width: 44px; height: 44px; font-size: 18px; }
+  .phrase { font-family: var(--font-ui); font-size: 14.5px; line-height: 1.45; font-weight: 650; min-height: 42px; }
+  .switch { font-size: 11.5px; }
+  .switch input { width: 18px; height: 18px; }
+  .share-wa { margin-top: 14px; padding: 14px 16px; border-radius: 16px; }
+  #talkModeLine { background: var(--accent-soft); color: var(--accent-soft-fg); padding: 10px 12px; border-radius: 14px; margin-top: 8px; font-size: 14.5px; font-weight: 700; min-height: 44px; }
+  .pay-result { text-align: center; }
+  .payee-name { font-family: var(--font-display); font-size: 20px; letter-spacing: -0.015em; }
+  .pay-vpa { font-size: 13.5px; margin: 4px 0 8px; }
+  .pay-result .amount { font-family: var(--font-display); margin: 10px auto 2px; }
+  .pay-result .mode-row { text-align: left; margin-top: 16px; }
+  .tell-btn { background: var(--accent-soft); color: var(--accent-soft-fg); border: 1.5px solid var(--accent); border-radius: 16px; margin-top: 12px; padding: 14px 16px; }
+  .tell-phrase { color: var(--accent); font-weight: 650; margin-top: 8px; min-height: 0; }
+  .pcard { border-radius: 18px; margin-bottom: 10px; background: var(--card); box-shadow: 0 1px 2px rgba(27,26,23,.04); }
+  .pcard-main { padding: 14px 16px; }
+  .pcard-text { font-size: 17px; line-height: 1.35; }
+  .pcard-gloss { font-size: 12.5px; margin-top: 4px; }
+  .pcard-me { padding: 0 13px; max-width: 108px; font-size: 12.5px; font-family: var(--font-display); font-weight: 700; }
+  .tabs { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); gap: 6px; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -10px 26px rgba(27,26,23,.06); }
+  .tab { padding: 8px 6px; font-size: 20px; gap: 3px; border-radius: 16px; min-height: 54px; justify-content: center; font-family: var(--font-display); }
+  .tab span { font-size: 12px; font-weight: 700; letter-spacing: .005em; }
+  .tab[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+  .sheet { background: rgba(18,16,12,.5); }
+  .sheet-inner { border-radius: 28px 28px 0 0; padding: 20px 18px max(20px, env(safe-area-inset-bottom)); max-height: 90dvh; }
+  .sheet-head { font-family: var(--font-display); font-size: 18px; letter-spacing: -0.01em; margin-bottom: 14px; }
+  .sec { margin-bottom: 22px; }
+  .sec-title { font-family: var(--font-display); font-size: 15px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.01em; }
+  select { min-height: 46px; padding: 10px 12px; border-radius: 14px; font-size: 15px; }
+  .share-preview-wrap { margin: 14px 0; }
+  #sharePreview { border-radius: 20px; }
+  .overlay { padding: 24px 18px; }
+  .onboard-card { max-width: 480px; }
+  .onb-brand { font-family: var(--font-display); font-size: 21px; letter-spacing: -0.025em; margin-bottom: 22px; gap: 10px; }
+  .onb-brand .logo { width: 34px; height: 34px; border-radius: 11px; }
+  .onboard-card h1 { font-family: var(--font-display); font-size: 34px; letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 10px; }
+  .onb-sub { font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+  .info-inner { border-radius: 22px; padding: 18px; }
+  .info-head { font-family: var(--font-display); font-size: 17px; margin-bottom: 12px; }
+  .info-tabs { gap: 8px; margin: 12px 0; }
+  .ptab { min-height: 42px; border-radius: 12px; font-size: 14px; }
+  .info-step { border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .keypad-display { font-family: var(--font-display); font-size: 46px; letter-spacing: -0.03em; padding: 10px 0 14px; }
+  .keys { gap: 10px; }
+  .keys button { min-height: 58px; border-radius: 16px; padding: 14px 0; font-size: 24px; font-family: var(--font-display); }
+  #qrFull { gap: 16px; }
+  #qrFull canvas { border-radius: 16px; box-shadow: 0 10px 36px rgba(0,0,0,.08); }
+  #qrFullAmount { font-family: var(--font-display); letter-spacing: -0.045em; }
+  #qrFullPhrase { line-height: 1.35; }
+  #qrFullClose { background: #14532d; padding: 12px 18px; font-family: var(--font-display); }
+  #talkSpeakMine, #talkSpeakTheirs { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: 14.5px; }
 </style>
 </head>
 <body>
@@ -170,8 +302,10 @@
 <main>
   <!-- ===== COLLECT (merchant phone) ===== -->
   <section id="mode-collect" class="mode">
-    <div class="role-tag">🏪 Merchant · Collect a payment</div>
-    <div class="pair-pill"><button id="pairBtn" type="button">You: <b id="pairYou">—</b> → They: <b id="pairThey">—</b> · change</button></div>
+    <div class="collect-head">
+      <div class="role-tag">🏪 Merchant · Collect</div>
+      <div class="pair-pill"><button id="pairBtn" type="button">You: <b id="pairYou">—</b> → They: <b id="pairThey">—</b> · change</button></div>
+    </div>
 
     <section class="amount-card" aria-live="polite">
       <button id="amount" class="amount empty" aria-label="Edit amount">₹ —</button>
@@ -197,19 +331,21 @@
     </section>
 
     <section class="mode-row" aria-label="Payment mode">
-      <div class="row-label">Payment mode</div>
+      <div class="row-label">How they pay</div>
       <div class="chips" id="collectModeChips"></div>
       <p class="note" id="collectModeNote"></p>
     </section>
 
     <section class="qr-card">
       <div id="payeeBar" class="payee-bar hidden">
-        <div class="row-label">Payee profile</div>
-        <div class="chips" id="payeeChips"></div>
-        <div class="btn-row payee-actions">
-          <button id="payeeAddBtn" type="button" class="ghost">＋ Add profile</button>
-          <button id="payeeEditBtn" type="button" class="ghost">✎ Edit</button>
+        <div class="payee-bar-top">
+          <div class="row-label">Payee profile</div>
+          <div class="payee-actions">
+            <button id="payeeAddBtn" type="button">＋ Add</button>
+            <button id="payeeEditBtn" type="button">✎ Edit</button>
+          </div>
         </div>
+        <div class="chips" id="payeeChips"></div>
       </div>
       <div id="inlinePayee" class="payee-inline hidden">
         <div class="row-label" id="inlinePayeeTitle">Your UPI ID to show a QR</div>
@@ -226,7 +362,7 @@
         <div id="qrPlaceholder" class="qr-placeholder">Your QR will appear here</div>
       </div>
       <div class="btn-row qr-actions">
-        <button id="fullQrBtn" type="button" class="ghost" disabled>⛶ Show QR full screen</button>
+        <button id="fullQrBtn" type="button" class="ghost" disabled>⛶ Full screen QR</button>
         <button id="slowBtn" type="button" class="ghost" aria-pressed="false">🐢 Slow voice</button>
       </div>
       <div class="phrase-row">
@@ -240,9 +376,9 @@
 
   <!-- ===== PAY (consumer phone) ===== -->
   <section id="mode-pay" class="mode hidden">
-    <div class="role-tag">🛒 Consumer · Pay a merchant</div>
+    <div class="role-tag">🛒 Consumer · Pay</div>
     <div class="card">
-      <div class="row-label">Read a merchant's UPI QR aloud</div>
+      <div class="row-label">Scan the merchant's UPI QR</div>
       <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
       <canvas id="scanCanvas" class="hidden"></canvas>
       <div class="btn-row">
@@ -252,7 +388,7 @@
       </div>
       <div id="scanMsg" class="heard"></div>
       <button id="payCashBtn" type="button" class="ghost wide" style="margin-top:8px">💵 Pay cash — no QR needed</button>
-      <p class="note">The QR is read on this phone. The amount is spoken in your language; choose UPI or cash. Paying cash needs no QR — tap the button above.</p>
+      <p class="note">The QR is read on this phone and spoken in your language. Paying cash needs no QR — tap above.</p>
     </div>
 
     <div id="payResult" class="card pay-result hidden">
@@ -280,7 +416,7 @@
 
   <!-- ===== TALK (show & say) ===== -->
   <section id="mode-talk" class="mode hidden">
-    <div class="role-tag">🤝 Shared · Merchant + consumer</div>
+    <div class="role-tag">🤝 Shared · Talk</div>
     <div class="card">
       <div class="row-label">Amount board · show &amp; say</div>
       <button id="talkAmount" class="amount empty" aria-label="Enter amount">₹ —</button>
@@ -585,9 +721,9 @@ function renderCollectModes() {
     if (amount) speakCollect();
   });
   $("collectModeNote").textContent =
-    collectPayMode === "cash" ? "Cash selected — no QR needed. Show the amount; the phone speaks it in their language."
-    : collectPayMode === "either" ? "Cash or UPI — the phone says both; show the QR if they want UPI."
-    : "UPI selected — show the QR; the phone speaks the amount in their language.";
+    collectPayMode === "cash" ? "No QR needed — they pay cash."
+    : collectPayMode === "either" ? "They can scan the QR or pay cash."
+    : "Show the QR — they scan and pay.";
 }
 function renderPayModes() {
   const manualCash = Boolean(payState && payState.manualCash);
@@ -601,9 +737,9 @@ function renderPayModes() {
     if (payState && payState.amount) speakPay();
   });
   $("payModeNote").textContent =
-    manualCash ? "Cash selected — no QR needed. Tap the amount to enter what the merchant asks for."
-    : payMethod === "cash" ? "Cash selected — pay the merchant in cash, then tap the confirmation sound."
-    : "UPI selected — open your UPI app to pay, then tap the confirmation sound.";
+    manualCash ? "No QR needed — enter the amount."
+    : payMethod === "cash" ? "Pay cash, then play the confirmation sound."
+    : "Open your UPI app to pay, then confirm.";
 }
 function renderTalkModes() {
   modeChipRow("talkModeChips", PAY_MODE_OPTIONS.talk, talkPayMode, (m) => {
@@ -631,6 +767,45 @@ async function initWasm() {
 
 function amountForIntent(a) {
   return /\./.test(a) ? Number(a).toFixed(2) : `${a}.00`;
+}
+
+const QR_BADGE_FONT = '"BoloPe Display", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif';
+function drawQrAmountBadge(ctx, size, text) {
+  const cx = size / 2, cy = size / 2;
+  const maxBadgeW = Math.round(size * 0.36);
+  const padX = Math.round(size * 0.052);
+  const padY = Math.round(size * 0.03);
+  let fontSize = Math.round(size * 0.095);
+  const minFont = Math.round(size * 0.04);
+  const setFont = (px) => { ctx.font = `800 ${px}px ${QR_BADGE_FONT}`; };
+  setFont(fontSize);
+  while (fontSize > minFont && ctx.measureText(text).width + padX * 2 > maxBadgeW) {
+    fontSize -= 1;
+    setFont(fontSize);
+  }
+  const tw = ctx.measureText(text).width;
+  const bw = Math.round(Math.min(maxBadgeW, Math.max(size * 0.22, tw + padX * 2)));
+  const bh = Math.round(fontSize + padY * 2);
+  const x = Math.round(cx - bw / 2), y = Math.round(cy - bh / 2);
+  ctx.save();
+  ctx.shadowColor = "rgba(20,83,45,0.18)";
+  ctx.shadowBlur = Math.max(4, Math.round(size * 0.012));
+  ctx.shadowOffsetY = Math.max(1, Math.round(size * 0.004));
+  roundRectPath(ctx, x, y, bw, bh, bh / 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = Math.max(3, Math.round(size * 0.008));
+  ctx.strokeStyle = "#14532d";
+  ctx.stroke();
+  ctx.fillStyle = "#14532d";
+  setFont(fontSize);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, cx, cy + fontSize * 0.02);
+  ctx.restore();
 }
 
 function currentPayee() { return payees.find((p) => p.id === activePayeeId) || null; }
@@ -696,25 +871,35 @@ function updateQR() {
   const alloc = (n) => wasm.blood_alloc(n, 16) >>> 0;
   const tp = alloc(enc.length);
   const cap = wasm.upiqr_max_cells();
-  const op = alloc(cap);
   new Uint8Array(wasm.memory.buffer).set(enc, tp);
-  const side = wasm.upiqr_encode(tp, enc.length, 1, op, cap); // ECC M
-  wasm.blood_free(tp, enc.length);
-  if (side <= 0) {
+  let side = 0;
+  let cells = null;
+  let lastErr = 0;
+  for (const ecc of [3, 2, 1]) { // prefer H (recovers the inset amount badge), then Q, then M
+    const op = alloc(cap);
+    const s = wasm.upiqr_encode(tp, enc.length, ecc, op, cap);
+    if (s > 0) {
+      side = s;
+      cells = new Uint8Array(wasm.memory.buffer).slice(op, op + s * s);
+      wasm.blood_free(op, cap);
+      break;
+    }
+    lastErr = s;
     wasm.blood_free(op, cap);
+  }
+  wasm.blood_free(tp, enc.length);
+  if (!cells) {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
-    placeholder.textContent = side === -3 ? "Amount too large for the QR payload" : "Could not encode QR";
+    placeholder.textContent = lastErr === -3 ? "Amount too large for the QR payload" : "Could not encode QR";
     $("sayBtn").disabled = true;
     $("fullQrBtn").disabled = true;
     $("shareWaBtn").disabled = true;
     if (qrFullOpen) closeFullQr();
     return;
   }
-  const cells = new Uint8Array(wasm.memory.buffer).slice(op, op + side * side);
-  wasm.blood_free(op, cap);
 
-  const scale = 8;
+  const scale = 10;
   const margin = 4;
   const size = (side + margin * 2) * scale;
   canvas.width = size;
@@ -728,6 +913,7 @@ function updateQR() {
       if (cells[r * side + c] === 1) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
     }
   }
+  drawQrAmountBadge(ctx, size, "₹" + formatINR(amount));
   canvas.classList.add("show");
   placeholder.classList.add("hidden");
   $("sayBtn").disabled = false;
@@ -937,7 +1123,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // ---------- Share to WhatsApp: BoloPe QR card + optional voice note ----------
-const SHARE_FONT = '"Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const SHARE_FONT = '"BoloPe Display", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const SHARE_VOICE_MAX_MS = 60000;
 let shareCardBlob = null;
 let shareCardUrl = null;
@@ -1218,6 +1404,7 @@ function closeShareSheet() {
 async function openShareSheet() {
   if (!amount || collectPayMode === "cash" || !hasPayee()) return;
   if (!$("qr").classList.contains("show")) return;
+  if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch {} }
   const c = drawShareCard();
   if (!c) return;
   const blob = await new Promise((resolve) => { try { c.toBlob(resolve, "image/png"); } catch { resolve(null); } });
@@ -2504,6 +2691,7 @@ renderQuickChips();
 syncVoiceUI();
 updateNet();
 initWasm();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (wasm) updateQR(); });
 
 const bootMode = new URLSearchParams(location.search).get("mode");
 if (bootMode) setMode(bootMode);

@@ -177,3 +177,18 @@ test("studio: multiple payee profiles hooks exist", async () => {
   const priv = readFileSync(`${docs}privacy.html`, "utf8");
   assert.ok(priv.includes("up to 12 pairs of UPI ID"), "privacy profiles");
 });
+
+test("studio: inset QR amount badge and display font assets exist", async () => {
+  const { readFileSync, statSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  assert.ok(html.includes("function drawQrAmountBadge"), "QR inset badge renderer");
+  assert.ok(html.includes("QR_BADGE_FONT"), "badge font stack");
+  assert.ok(html.includes("BoloPe Display"), "display font family");
+  assert.ok(html.includes("fonts/bricolage-grotesque-latin.woff2"), "font asset referenced");
+  assert.ok(statSync(`${docs}fonts/bricolage-grotesque-latin.woff2`).size > 20000, "font file exists");
+  assert.ok(statSync(`${docs}fonts/OFL.txt`).size > 500, "font licence exists");
+  const sw = readFileSync(`${docs}sw.js`, "utf8");
+  assert.ok(sw.includes("./fonts/bricolage-grotesque-latin.woff2"), "font precached");
+});

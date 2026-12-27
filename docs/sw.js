@@ -1,4 +1,4 @@
-const CACHE = "bolo-pay-v16";
+const CACHE = "bolo-pay-v19";
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
   "./index.html",
@@ -15,6 +15,7 @@ const ASSETS = [
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./fonts/bricolage-grotesque-latin.woff2",
   "./audio/chime.mp3",
   "./audio/phrases/en-in/0.mp3",
   "./audio/phrases/en-in/1.mp3",
