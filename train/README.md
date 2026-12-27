@@ -60,3 +60,27 @@ amount 1–2000 in each language (drop the number-word parser at inference).
   `clips/*.wav` and `all.jsonl` (`{"audio","text","language"}`).
 - `cactus_shruti_vocab.patch` — patch for `cactus/model/whistle_finetune.py` to fine-tune
   Shruti checkpoints (apply with `patch -p0` against the installed package or reapply manually).
+
+## Compute: Modal free credit vs Colab / Kaggle (checked 2026-12-27)
+
+**Modal Starter** — $0 plan, **$30/month recurring compute credit**, per-second billing, no idle cost.
+GPU list prices: T4 **$0.59/h**, L4 $0.80/h, A10 $1.10/h, A100-80 $2.50/h (CPU $0.047/core-h
+and RAM $0.008/GiB-h on top). $30 buys ≈ 50 T4-hours / 37 L4-hours.
+Pilot estimate (hi + ta, 1–2000, 2 voices, 3 epochs): ~2–4 GPU-hours → **$1–3**, well inside
+the monthly free credit; full 22-language run still single-digit dollars.
+**Blocker observed on this workspace:** `modal run` on the `cashlessconsumerin` profile failed
+with `InvalidError('Please add a payment method to use T4 GPU functions.')` — Modal requires a
+card on file for GPU functions even when the $30 credit covers the spend. CPU-only functions
+work; add a card in the Modal dashboard to unlock GPUs (you stay at $0 while under $30/mo).
+
+**Google Colab free** — T4 (16 GB) when available, **no card**, but: quota is unpublished and
+fluctuates (~15–30 GPU-h/week reported), sessions max 12 h (often shorter), idle timeout,
+browser-interactive only (cannot be driven unattended from this box). Fine for a 1–2 h pilot.
+
+**Kaggle Notebooks free** — better free quota: published **30 GPU-h/week**, T4×2 or P100,
+12 h sessions, background "Save & Run All", needs phone verification. No card.
+
+`bolo_shruti_pilot.ipynb` runs the whole pilot (install → patch → weights → data → fine-tune →
+build L4/L2 → exact digit-match eval) on either Colab or Kaggle. Keep outputs on Drive
+(Colab) or Kaggle Datasets. For the missing edge-tts languages (pa, or, 13 others), train with
+AI4Bharat IndicTTS / Bhashini TTS audio instead.

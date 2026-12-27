@@ -43,7 +43,9 @@ def main():
     ap.add_argument("--start", type=int, default=1)
     ap.add_argument("--end", type=int, default=2000)
     ap.add_argument("--out", default="data")
-    ap.add_argument("--with-suffix", action="store_true", help="also generate '<n> <rupee word>'")
+    ap.add_argument("--voices", type=int, default=2, help="voices per language (max 2)")
+    ap.add_argument("--with-suffix", action="store_true", help="generate '<n> <rupee word>' instead of bare n")
+    ap.add_argument("--both", action="store_true", help="generate both bare n and '<n> <rupee word>'")
     args = ap.parse_args()
     os.makedirs(os.path.join(args.out, "clips"), exist_ok=True)
     rows = []
@@ -53,19 +55,26 @@ def main():
             print(f"no edge-tts voice for {lang}", file=sys.stderr); continue
         suffix = RUPEE.get(lang, "")
         for n in range(args.start, args.end + 1):
-            phrase = f"{n} {suffix}".strip() if args.with_suffix else str(n)
-            for vi, voice in enumerate(voices):
-                base = f"{args.out}/clips/{lang}_{voice}_{n}"
-                wav, mp3 = base + ".wav", base + ".mp3"
-                if not (os.path.exists(wav) and os.path.getsize(wav) > 1000):
-                    if not say(voice, phrase, mp3):
-                        print(f"tts failed: {lang} {voice} {n}", file=sys.stderr); continue
-                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3,
-                                    "-ar", "16000", "-ac", "1", wav], check=True)
-                    os.remove(mp3)
-                    time.sleep(0.8)
-                rows.append({"audio": os.path.relpath(wav, args.out),
-                             "text": str(n), "language": lang})
+            variants = []
+            if args.both:
+                variants = [("", str(n)), ("_s", f"{n} {suffix}".strip())]
+            elif args.with_suffix:
+                variants = [("_s", f"{n} {suffix}".strip())]
+            else:
+                variants = [("", str(n))]
+            for vi, voice in enumerate(voices[:max(1, args.voices)]):
+                for tag, phrase in variants:
+                    base = f"{args.out}/clips/{lang}_{voice}_{n}{tag}"
+                    wav, mp3 = base + ".wav", base + ".mp3"
+                    if not (os.path.exists(wav) and os.path.getsize(wav) > 1000):
+                        if not say(voice, phrase, mp3):
+                            print(f"tts failed: {lang} {voice} {n}{tag}", file=sys.stderr); continue
+                        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3,
+                                        "-ar", "16000", "-ac", "1", wav], check=True)
+                        os.remove(mp3)
+                        time.sleep(0.8)
+                    rows.append({"audio": os.path.relpath(wav, args.out),
+                                 "text": str(n), "language": lang})
         print(f"{lang}: {len(rows)} rows so far", flush=True)
     with open(os.path.join(args.out, "all.jsonl"), "w") as f:
         for r in rows:
