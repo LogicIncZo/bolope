@@ -159,7 +159,7 @@ test("studio: UI text exists in all 11 languages with matching keys and placehol
   for (const id of ["langBtn", "setUiChips"]) assert.ok(html.includes(`id="${id}"`), `language selector hook ${id}`);
   assert.ok(html.includes("navigator.serviceWorker.addEventListener"), "service worker update hook");
   assert.ok(html.includes("location.reload()"), "auto-reload on SW update");
-  for (const page of ["home", "collect", "collect-pay", "pay", "pay-result", "talk", "talk-phrases", "settings", "settings-languages", "settings-payees", "settings-voice", "settings-app"]) {
+  for (const page of ["home", "collect", "collect-pay", "pay", "pay-result", "talk", "talk-phrases", "settings", "settings-languages", "settings-display", "settings-payees", "settings-voice", "settings-app"]) {
     assert.ok(html.includes(`data-page="${page}"`), `multi-page route ${page}`);
   }
   for (const nav of ["home", "collect", "pay", "talk"]) assert.ok(html.includes(`data-nav="${nav}"`), `bottom nav ${nav}`);
@@ -167,6 +167,12 @@ test("studio: UI text exists in all 11 languages with matching keys and placehol
   assert.ok(html.includes("const PAGE_PARENT"), "page hierarchy map");
   assert.ok(html.includes("function navigate"), "page navigator");
   assert.ok(html.includes("function renderRoute"), "page renderer");
+  assert.ok(html.includes("function maybeAutoOpenQr"), "auto full-screen QR helper");
+  assert.ok(html.includes("collectAutoQrKey"), "auto full-screen QR one-shot guard");
+  for (const id of ["setFontChips", "setThemeChips", "setAccentChips"]) assert.ok(html.includes(`id="${id}"`), `display preference hook ${id}`);
+  for (const hook of ['data-font-size="large"', 'data-font-size="xlarge"', 'data-theme="dark"', 'data-theme="light"', 'data-accent="indigo"', 'data-accent="maroon"', 'boloPay.fontSize', 'boloPay.theme', 'boloPay.accent']) {
+    assert.ok(html.includes(hook), `display preference hook ${hook}`);
+  }
   const sw = readFileSync(`${docs}sw.js`, "utf8");
   assert.ok(sw.includes("./ui-i18n.js"), "UI translations precached");
 });
