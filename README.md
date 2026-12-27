@@ -53,18 +53,20 @@ BLOOD_WASM_LD=wasm-ld-16 blood build upiqr.cli.main --target wasm32-unknown-unkn
 
 `docs/index.html` loads `docs/upiqr.wasm`, builds the intent with the browser's `URLSearchParams` (same output as upstream), calls `upiqr_encode(textPtr, textLen, eccCode, outPtr, outLen)` and paints the returned module matrix on a canvas. `parity/wasm-check.mjs` confirms the wasm module matches the original TypeScript matrices on 25 cases (all ECC levels, UTF-8, errors).
 
-## Bolo Pay — voice-first UPI QR (`docs/pay.html`)
+## Bolo Pay Studio — offline transaction studio (`docs/pay.html`)
 
-The real-world problem: in an Indian shop the seller and buyer often don't share a language, and "two hundred forty-seven" is easy to mishear or mistype. Bolo Pay turns the seller's dictated amount into a big, scannable dynamic UPI QR plus a spoken alert in the buyer's language — all on the phone, offline, no account.
+An offline-capable PWA for merchants **and** consumers who don't share a language. One install, three modes, one onboarding screen.
 
-Flow (one screen, mobile-first):
+**Onboarding (simplified)** — first launch asks two questions only: **“I speak”** and **“They speak”** (11 Indian languages each: en, hi, ta, te, kn, ml, mr, bn, gu, pa, or; the first defaults from the phone's locale). Tap **Start**. No UPI ID, no voice-engine choice, no sign-in. The language pair drives every mode and can be changed later from the pill on Collect or Settings.
 
-1. **Seller speaks** the amount (🎤). Speech recognition runs in the seller's chosen language (11 Indian languages: en, hi, ta, te, kn, ml, mr, bn, gu, pa, or). The transcript is parsed to a number: Arabic/Indic digits (२४७, ௨௪௭, ₹1,50,000) or number words in **English** ("two hundred forty seven"), **Hindi** (Devanagari "दो सौ सैंतालीस" + romanised Hinglish "do sau saintalis") and **Tamil** (literary "இருநூற்று நாற்பத்தேழு" and colloquial "ரெண்டு நூத்து நாப்பத்தி ஏழு"). A large numeric keypad is always one tap away as fallback for any language or noisy shop.
-2. **QR + amount are shown big**: `₹247` in ~74 px numerals, English words underneath, and the dynamic QR (`upi://pay?pa=…&pn=…&am=247.00&cu=INR`) rendered by the Blood wasm encoder. Payee VPA/name are saved once in `localStorage`.
-3. **Buyer hears it in their language**: pick from 11 chips (English, हिन्दी, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ). `SpeechSynthesis` speaks e.g. "தயவுசெய்து 247 ரூபாய் செலுத்த ஸ்கேன் செய்யுங்கள்" / "कृपया 247 रुपये का भुगतान करने के लिए स्कैन करें". Auto-announce can be toggled; the phrase is also shown as caption; 🔊 replays it.
-4. **PWA**: `manifest.webmanifest`, `sw.js` (offline app shell), icons generated from a Blood-encoded QR. Installable to the home screen.
+**Three modes (bottom tabs):**
+1. **Collect** (merchant phone) — speak or type the amount, show the dynamic UPI QR. Speech recognition runs in *I speak*; the parsed amount (words in English/Hindi/Hinglish/Tamil, or digits in any Indic script) is rendered as `₹247` + QR (`upi://pay?pa=…&pn=…&am=247.00&cu=INR`) by the Blood wasm encoder, and `SpeechSynthesis` announces it in *They speak* (11 languages). UPI ID + name are asked inline **only when a QR is needed**, saved once in `localStorage`.
+2. **Pay** (consumer phone) — scan the merchant's UPI QR with the camera (**jsQR**, vendored offline in `docs/vendor/jsQR.js`) or pick a QR photo. The app decodes `pa/pn/am`, shows the payee and `₹amount` large, speaks *“Pay 499 rupees to Merchant Store”* in **my** language (11 translations), and opens the original intent in the UPI app (`Open UPI app`) or copies the link. Static QRs without an amount let you type the amount the merchant asks for.
+3. **Talk** (same phone, either person) — an **amount board**: type any amount and press “My language” / “Their language” to hear “247 ரூபாய்”, “247 रुपये”, etc.; plus four **phrase cards** (scan the QR, show the QR, how much should I pay, payment received) shown in the other person's language with an English gloss and spoken on tap in either language.
 
-Files: `docs/pay.html` (UI + speech), `docs/pay-parse.js` (number parsing + language tables), `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/`. Tests: `node --test parity/pay-parse.test.mjs` (51 cases: digits, English, Hindi, Hinglish, literary/colloquial Tamil, errors, phrase tables).
+**Offline**: after first load every asset (UI, parser, QR encoder wasm, jsQR, phrase data, icons, optional Shruti engine) is cached by `sw.js`; a badge shows “Offline ready” / “Offline · works”; “Install app” appears when the browser offers it. Payee, language pair and preferences stay in `localStorage`; nothing is uploaded.
+
+Files: `docs/pay.html` (studio UI + speech + scanner), `docs/pay-parse.js` (parser, language tables, `pay` phrases, `PHRASES`), `docs/vendor/jsQR.js` (Apache-2.0), `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/`. Tests: `node --test parity/pay-parse.test.mjs` (53 cases incl. pay phrases and phrase-card coverage across all 11 languages).
 
 ### Optional on-device voice: Udgam Labs Shruti (fully offline STT)
 

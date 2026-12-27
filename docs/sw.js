@@ -1,8 +1,9 @@
-const CACHE = "bolo-pay-v3";
+const CACHE = "bolo-pay-v4";
 const ASSETS = [
   "./pay.html",
   "./pay-parse.js",
   "./upiqr.wasm",
+  "./vendor/jsQR.js",
   "./capture-worklet.js",
   "./shruti-worker.js",
   "./vendor/shruti/needle.js",

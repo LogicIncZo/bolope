@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAmount, extractDigits, amountToWords, formatINR, CUSTOMER_LANGS, INPUT_LANGS, normalizeDigits } from "../docs/pay-parse.js";
+import { parseAmount, extractDigits, amountToWords, formatINR, CUSTOMER_LANGS, INPUT_LANGS, PHRASES, normalizeDigits } from "../docs/pay-parse.js";
 
 const cases = [
   // digits
@@ -72,4 +72,17 @@ test("fuzzy romanised matches alone do not produce an amount", () => {
   assert.equal(parseAmount("santalis", "en-IN"), null);
   // Devanagari single fuzzy word is still allowed (speech spellings vary)
   assert.equal(parseAmount("सैंतालिस", "hi-IN").amount, "47");
+});
+
+test("studio: pay phrases, rupee words and phrase cards cover all languages", () => {
+  for (const l of CUSTOMER_LANGS) {
+    const p = l.pay("247", "Test Shop");
+    assert.ok(p.includes("247") && p.includes("Test Shop"), l.code);
+    assert.ok(l.rupee.length > 0, l.code);
+  }
+  assert.equal(CUSTOMER_LANGS[1].pay("247", "Test Shop"), "Test Shop को 247 रुपये का भुगतान करें");
+  assert.equal(CUSTOMER_LANGS[2].pay("247", "Test Shop"), "Test Shop அவர்களுக்கு 247 ரூபாய் செலுத்துங்கள்");
+  assert.equal(PHRASES.length, 4);
+  for (const ph of PHRASES) for (const l of CUSTOMER_LANGS) assert.ok(ph.tr[l.code], `${l.code} missing phrase`);
+  for (const l of INPUT_LANGS) assert.ok(l.rupee.length > 0, l.code);
 });

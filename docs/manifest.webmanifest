@@ -1,7 +1,7 @@
 {
-  "name": "Bolo Pay — speak it, scan it",
+  "name": "Bolo Pay — offline transaction studio",
   "short_name": "Bolo Pay",
-  "description": "Voice-first UPI QR: the seller speaks the amount, the buyer scans and hears it in their own language.",
+  "description": "Offline studio for merchants and consumers without a common language: speak the amount, show or scan a UPI QR, and hear it said in the other language.",
   "start_url": "./pay.html",
   "scope": "./",
   "display": "standalone",
