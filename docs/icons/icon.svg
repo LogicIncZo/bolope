@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BoloPe">
+  <rect width="512" height="512" fill="#14532d"/>
+  <circle cx="256" cy="256" r="212" fill="#fffdf7" fill-opacity=".055"/>
+  <g fill="none" stroke="#fffdf7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M136 208v-40a32 32 0 0 1 32-32h40M304 136h40a32 32 0 0 1 32 32v40M376 304v40a32 32 0 0 1-32 32h-40M208 376h-40a32 32 0 0 1-32-32v-40" stroke-width="26"/>
+    <g transform="translate(136 136) scale(10)" stroke-width="2.1">
+      <path d="M6 3h12"/>
+      <path d="M6 8h12"/>
+      <path d="m6 13 8.5 8"/>
+      <path d="M6 13h3"/>
+      <path d="M9 13c6.667 0 6.667-10 0-10"/>
+    </g>
+  </g>
+</svg>

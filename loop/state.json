@@ -141,6 +141,17 @@
             "verifiedAt": "2026-12-27T21:48:30.834Z",
             "verifiedHead": "94d5865",
             "verifiedDirty": true
+        },
+        {
+            "id": 16,
+            "title": "[design] Establish the \"Talking Counter\" creative direction and design language",
+            "kind": "design",
+            "status": "done",
+            "acceptance": "DESIGN.md defines the creative concept, brand mark, palette, typography, motifs, motion, voice, accessibility and implementation mapping; app applies the language across tokens, mark/logo/icons, home/collect/talk/settings surfaces and QR/share card; brand icon SVG/PNG set matches; SW precache rev bumped and offline assets intact; contract tests, PWA smoke and headless Chromium visual/E2E checks pass; commit and push main.",
+            "tests": [],
+            "verifiedAt": "2026-12-27T23:08:01.681Z",
+            "verifiedHead": "827500f",
+            "verifiedDirty": true
         }
     ]
 }

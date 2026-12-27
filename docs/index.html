@@ -7,6 +7,7 @@
 <meta name="description" content="Offline PWA for merchants and consumers who don't share a language: speak the amount, show a UPI QR, read a QR aloud, and say it in the other person's language.">
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -518,16 +519,221 @@
   .display-preview { margin-top: 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-soft-fg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .display-preview-amount { font-family: var(--font-display); font-size: calc(30px * var(--ui-scale)); font-weight: 800; letter-spacing: -0.03em; }
   .display-preview-text { font-size: calc(16px * var(--ui-scale)); font-weight: 700; }
+
+  /* ===== BoloPe design language — "The Talking Counter" (see DESIGN.md) ===== */
+  :root {
+    --bolo-stamp: #b42318;
+    --bolo-stamp-soft: #f9e7e2;
+    --bolo-paper-glow: #fffdf8;
+    --bolo-rule: rgba(222, 215, 200, .42);
+    --bolo-rule: color-mix(in srgb, var(--line) 38%, transparent);
+    --bolo-finder: rgba(20, 83, 45, .3);
+    --bolo-finder: color-mix(in srgb, var(--accent) 30%, transparent);
+    --bolo-shadow: 0 1px 0 rgba(27, 26, 23, .035), 0 18px 40px rgba(27, 26, 23, .07);
+    --bolo-shadow-accent: 0 18px 42px rgba(20, 83, 45, .24);
+    --bolo-radius: 26px;
+  }
+  html[data-theme="light"] {
+    --bolo-paper-glow: #fffdf8;
+    --bolo-finder: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  html[data-theme="dark"] {
+    --bolo-paper-glow: #1c1a15;
+    --bolo-rule: color-mix(in srgb, var(--line) 45%, transparent);
+    --bolo-finder: color-mix(in srgb, var(--accent) 42%, transparent);
+    --bolo-shadow: 0 1px 0 rgba(0, 0, 0, .28), 0 18px 42px rgba(0, 0, 0, .28);
+    --bolo-shadow-accent: 0 18px 42px rgba(0, 0, 0, .42);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --bolo-paper-glow: #1c1a15;
+      --bolo-rule: color-mix(in srgb, var(--line) 45%, transparent);
+      --bolo-finder: color-mix(in srgb, var(--accent) 42%, transparent);
+      --bolo-shadow: 0 1px 0 rgba(0, 0, 0, .28), 0 18px 42px rgba(0, 0, 0, .28);
+      --bolo-shadow-accent: 0 18px 42px rgba(0, 0, 0, .42);
+    }
+  }
+  html[data-theme="light"] body,
+  html[data-theme="dark"] body,
+  html:not([data-theme]) body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(120% 72% at 50% 0%, var(--bolo-paper-glow) 0%, transparent 60%),
+      repeating-linear-gradient(180deg, transparent 0 31px, var(--bolo-rule) 31px 32px);
+    background-attachment: fixed;
+  }
+  .overlay > * { min-width: 0; }
+  .chips { max-width: 100%; }
+  @media (max-width: 420px) {
+    .top { padding-left: 12px; padding-right: 12px; gap: 6px; }
+    .top-right { gap: 6px; }
+    .brand { font-size: calc(19px * var(--ui-scale)); gap: 8px; }
+    .top .ghost { padding: 7px 10px; gap: 5px; }
+    .top .badge { font-size: calc(10px * var(--ui-scale)); padding: 4px 7px; }
+  }
+  .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .icon { width: 1.25em; height: 1.25em; display: inline-block; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .logo { background: var(--accent); color: var(--accent-fg); padding: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 5px 12px rgba(20, 83, 45, .18); }
+  .logo-mark { width: 24px; height: 24px; display: block; }
+  .brand { gap: 9px; }
+  .ghost { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-color: var(--line-strong); box-shadow: 0 1px 0 rgba(27, 26, 23, .03); }
+  #langBtn .icon, #settingsBtn .icon { width: 17px; height: 17px; }
+  #backBtn .icon { width: 19px; height: 19px; }
+  .badge { border-style: dashed; background: transparent; color: var(--muted); }
+
+  .home-hero { padding: 14px 2px 18px; }
+  .hero-signal { display: flex; align-items: flex-end; gap: 4px; height: 22px; margin-bottom: 12px; }
+  .hero-signal span { width: 5px; height: 8px; border-radius: 999px; background: var(--accent); opacity: .65; transform-origin: bottom; animation: boloSignal 1.9s ease-in-out infinite; }
+  .hero-signal span:nth-child(2) { height: 15px; animation-delay: .12s; }
+  .hero-signal span:nth-child(3) { height: 21px; animation-delay: .24s; }
+  .hero-signal span:nth-child(4) { height: 12px; animation-delay: .36s; }
+  .hero-signal span:nth-child(5) { height: 7px; animation-delay: .48s; }
+  @keyframes boloSignal { 0%, 100% { transform: scaleY(.55); opacity: .45; } 50% { transform: scaleY(1); opacity: 1; } }
+  .home-title, .page-title { text-wrap: balance; }
+  .home-title { font-size: clamp(37px, 10.8vw, 50px); line-height: .95; letter-spacing: -.05em; }
+  .page-title { letter-spacing: -.045em; }
+  .row-label { display: flex; align-items: center; gap: 8px; letter-spacing: .1em; }
+  .row-label::before { content: ""; flex: none; width: 13px; height: 2px; border-radius: 2px; background: var(--accent); }
+
+  .pair-strip { position: relative; border-radius: 20px; border: 1px solid var(--line-strong); background: var(--card); box-shadow: var(--bolo-shadow); padding: 11px 12px; gap: 8px; }
+  .pair-strip-arrow { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-size: 17px; border: 3px solid var(--card); box-shadow: 0 0 0 1px var(--line-strong); margin: 0 -3px; position: relative; z-index: 1; }
+  .pair-strip-label { color: var(--muted); }
+  .pair-strip-pair:first-child .pair-strip-label { color: var(--accent); }
+  .pair-strip-change { background: transparent; border: 1px dashed var(--line-strong); color: var(--accent); min-height: 30px; display: inline-flex; align-items: center; }
+  .pair-strip-pair b { font-family: var(--font-display); letter-spacing: -.01em; }
+
+  .home-card { border-radius: 22px; border-color: var(--line); box-shadow: var(--bolo-shadow); overflow: hidden; }
+  .home-card:active { transform: translateY(1px) scale(.995); }
+  .home-card-collect { background: var(--accent); background-image: radial-gradient(120% 130% at 100% 0%, color-mix(in srgb, var(--accent-fg) 19%, transparent) 0%, transparent 48%); border-color: transparent; border-radius: 26px; box-shadow: var(--bolo-shadow-accent); }
+  .home-card-collect::after { font-size: 168px; right: 10px; bottom: -32px; color: color-mix(in srgb, var(--accent-fg) 11%, transparent); }
+  .home-card-icon { background: var(--accent-soft); color: var(--accent-soft-fg); border-radius: 15px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .home-card-icon .icon { width: 27px; height: 27px; }
+  .home-card-collect .home-card-icon { background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: var(--accent-fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-fg) 24%, transparent); }
+  .home-card-collect .home-card-icon .icon { width: 30px; height: 30px; }
+
+  /* Finder-corner motif: QR finder squares become the frame of every counter card. */
+  .card, .qr-card, .collect-pay-top, .scan-card, .home-card { position: relative; }
+  .card::before, .qr-card::before, .collect-pay-top::before, .scan-card::before, .home-card-collect::before {
+    content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: inherit; color: var(--bolo-finder); opacity: .9;
+    background:
+      linear-gradient(currentColor, currentColor) left top / 15px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) left top / 2px 15px no-repeat,
+      linear-gradient(currentColor, currentColor) right top / 15px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) right top / 2px 15px no-repeat,
+      linear-gradient(currentColor, currentColor) left bottom / 15px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) left bottom / 2px 15px no-repeat,
+      linear-gradient(currentColor, currentColor) right bottom / 15px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) right bottom / 2px 15px no-repeat;
+  }
+  .home-card-collect::before { color: color-mix(in srgb, var(--accent-fg) 32%, transparent); z-index: 0; }
+  .home-card-collect > * { position: relative; z-index: 1; }
+
+  .amount-card { padding: 14px 0 8px; }
+  .amount { font-size: clamp(62px, 21vw, 108px); letter-spacing: -.055em; }
+  .amount.empty { opacity: .48; }
+  .words { max-width: 32ch; margin-left: auto; margin-right: auto; }
+  .dictate { margin: 4px 0 14px; gap: 16px; }
+  .mic { width: 70px; height: 70px; box-shadow: 0 0 0 5px var(--accent-soft), 0 12px 26px color-mix(in srgb, var(--accent) 28%, transparent); transition: transform .12s ease, box-shadow .15s ease; }
+  .mic .icon { width: 28px; height: 28px; }
+  .mic:active { transform: scale(.97); }
+  .mic.listening { animation: boloPulse 1.15s ease-out infinite; background: var(--bolo-stamp); color: #ffffff; box-shadow: 0 0 0 5px var(--bolo-stamp-soft), 0 12px 26px rgba(180, 35, 24, .28); }
+  @keyframes boloPulse {
+    0% { box-shadow: 0 0 0 5px var(--bolo-stamp-soft), 0 0 0 0 rgba(180, 35, 24, .5); }
+    100% { box-shadow: 0 0 0 5px var(--bolo-stamp-soft), 0 0 0 20px rgba(180, 35, 24, 0); }
+  }
+  .mic-label { line-height: 1.3; }
+  .chip { border-color: var(--line-strong); box-shadow: 0 1px 0 rgba(27, 26, 23, .035); }
+  .chip[aria-pressed="true"] { box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+  .card, .qr-card { border-radius: var(--bolo-radius); border-color: var(--line); box-shadow: var(--bolo-shadow); }
+  .qr-card { border-color: var(--line-strong); }
+  .qr-placeholder { border: 2px dashed var(--line-strong); background: var(--bg); border-radius: 16px; }
+  .collect-pay-top { padding-bottom: 22px; }
+  .collect-pay-top::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 8px; border-bottom: 1px dashed var(--line-strong); opacity: .75; pointer-events: none; }
+  .phrase-row { border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent); }
+  .say { display: grid; place-items: center; }
+  .say .icon { width: 19px; height: 19px; }
+  .primary { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .ghost .icon, .primary .icon, .payee-actions .icon { width: 18px; height: 18px; }
+  .payee-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .payee-actions .icon { width: 14px; height: 14px; }
+  .qr-actions .ghost .icon { width: 17px; height: 17px; }
+  #qrFullClose { display: inline-flex; align-items: center; gap: 7px; }
+  #qrFullClose .icon { width: 17px; height: 17px; }
+
+  .settings-row { border-color: var(--line); border-radius: 20px; box-shadow: var(--bolo-shadow); }
+  .settings-row-icon { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .settings-row-icon .icon { width: 22px; height: 22px; }
+  .model-list { display: flex; flex-direction: column; gap: 0; margin-top: 10px; padding: 2px 12px; border: 1px dashed var(--line-strong); border-radius: 16px; background: var(--bg); }
+  .model-row { border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; background: transparent; padding: 10px 0; }
+  .model-row:last-child { border-bottom: 0; }
+  .model-engine { color: var(--accent); }
+  .keys button { background: var(--card); box-shadow: 0 2px 0 var(--line-strong); transition: transform .08s ease, box-shadow .08s ease, background .08s ease; }
+  .keys button:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--line-strong); background: var(--chip); }
+  .keypad-display { color: var(--accent); }
+
+  .tab { border-radius: 18px; transition: background .15s ease, color .15s ease; }
+  .tab-icon { width: 23px; height: 23px; }
+  .tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+  .tab[aria-pressed="true"] span { color: var(--accent-fg); }
+  .tabs { left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); max-width: 476px; margin: 0 auto; padding: 6px; gap: 4px; border: 1px solid var(--line-strong); border-radius: 24px; box-shadow: 0 14px 36px rgba(27, 26, 23, .14); }
+  main { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+
+  .sheet { background: rgba(18, 16, 12, .52); }
+  .sheet-inner { border-top: 1px solid var(--line-strong); border-radius: 28px 28px 0 0; }
+  .sheet-inner::before { content: ""; display: block; width: 42px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 0 auto 14px; opacity: .8; }
+  .overlay { background-color: var(--bg); background-image: radial-gradient(120% 70% at 50% 0%, var(--bolo-paper-glow) 0%, transparent 60%), repeating-linear-gradient(180deg, transparent 0 31px, var(--bolo-rule) 31px 32px); }
+  .onb-brand { font-size: calc(24px * var(--ui-scale)); gap: 12px; }
+  .onb-brand .logo { width: 42px; height: 42px; border-radius: 14px; }
+  .onb-brand .logo-mark { width: 30px; height: 30px; }
+  .onboard-card h1 { text-wrap: balance; }
+  #qrFull canvas { background: #ffffff; padding: 10px; border: 1px solid #ded7c8; border-radius: 20px; box-shadow: 0 18px 46px rgba(0, 0, 0, .09); }
+  #qrFullPhrase { color: #14532d; }
+  #qrFullHint { color: #5f5a52; }
 </style>
 </head>
 <body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-mark" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M136 208v-40a32 32 0 0 1 32-32h40M304 136h40a32 32 0 0 1 32 32v40M376 304v40a32 32 0 0 1-32 32h-40M208 376h-40a32 32 0 0 1-32-32v-40" stroke-width="26"/>
+      <g transform="translate(136 136) scale(10)" stroke-width="2.1">
+        <path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></symbol>
+  <symbol id="i-talk" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 2 1.2-4.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h.01"/><path d="M12 10.5h.01"/><path d="M15.5 10.5h.01"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.7 0 2.4-1 2.4-2.1 0-1-.7-1.5-.7-2.4 0-1.1.9-1.9 2-1.9h1.5A3.8 3.8 0 0 0 21 10.8C21 6.5 17 3 12 3Z"/><path d="M7.5 10h.01"/><path d="M10 6.5h.01"/><path d="M14.5 6.5h.01"/><path d="M17 10h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14 6 3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></symbol>
+  <symbol id="i-slow" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17V9"/><path d="m12 9-3.5-2.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5.5-5.5 3.5 3.5 2.5-2.5L20 18"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01"/><path d="M18 12h.01"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></symbol>
+</svg>
 <header class="top">
-  <button id="backBtn" type="button" class="icon-btn hidden" aria-label="Back" data-i18n-aria-label="back">←</button>
-  <button id="brandHome" type="button" class="brand" aria-label="BoloPe"><span class="logo">₹</span> BoloPe</button>
+  <button id="backBtn" type="button" class="icon-btn hidden" aria-label="Back" data-i18n-aria-label="back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+  <button id="brandHome" type="button" class="brand" aria-label="BoloPe"><span class="logo" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 512 512"><use href="#i-mark"/></svg></span> BoloPe</button>
   <div class="top-right">
     <span id="offlineBadge" class="badge hidden"></span>
-    <button id="langBtn" class="ghost" aria-label="App language" title="App language" data-i18n-aria-label="appLanguage" data-i18n-title="appLanguage">🌐 <span id="langBtnCode">EN</span></button>
-    <button id="settingsBtn" class="ghost" aria-label="Settings" title="Settings" data-i18n-aria-label="settings" data-i18n-title="settings"><span aria-hidden="true">⚙</span> <span class="btn-label" data-i18n="settingsBtn">Settings</span></button>
+    <button id="langBtn" class="ghost" aria-label="App language" title="App language" data-i18n-aria-label="appLanguage" data-i18n-title="appLanguage"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg> <span id="langBtnCode">EN</span></button>
+    <button id="settingsBtn" class="ghost" aria-label="Settings" title="Settings" data-i18n-aria-label="settings" data-i18n-title="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span class="btn-label" data-i18n="settingsBtn">Settings</span></button>
   </div>
 </header>
 
@@ -535,6 +741,7 @@
   <!-- ===== HOME ===== -->
   <section id="page-home" class="page" data-page="home">
     <div class="home-hero">
+      <div class="hero-signal" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <h1 class="home-title" data-i18n="tagline">Pay without a common language</h1>
     </div>
     <button id="pairBtn" type="button" class="pair-strip">
@@ -545,7 +752,7 @@
     </button>
     <div class="home-actions">
       <button type="button" class="home-card home-card-collect" data-nav-to="collect">
-        <span class="home-card-icon" aria-hidden="true">₹</span>
+        <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-rupee"/></svg></span>
         <span class="home-card-copy">
           <strong data-i18n="tabCollect">Collect</strong>
           <span data-i18n="homeCollectHint">Speak the amount, show a QR or take cash</span>
@@ -554,14 +761,14 @@
       </button>
       <div class="home-row">
         <button type="button" class="home-card home-card-pay" data-nav-to="pay">
-          <span class="home-card-icon" aria-hidden="true">📷</span>
+          <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-scan"/></svg></span>
           <span class="home-card-copy">
             <strong data-i18n="tabPay">Pay</strong>
             <span data-i18n="homePayHint">Scan a QR or pay cash</span>
           </span>
         </button>
         <button type="button" class="home-card home-card-talk" data-nav-to="talk">
-          <span class="home-card-icon" aria-hidden="true">💬</span>
+          <span class="home-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-talk"/></svg></span>
           <span class="home-card-copy">
             <strong data-i18n="tabTalk">Talk</strong>
             <span data-i18n="homeTalkHint">Amount board and handy phrases</span>
@@ -583,7 +790,7 @@
     </section>
 
     <section class="dictate">
-      <button id="mic" class="mic" aria-label="Speak amount" data-i18n-aria-label="speakAmount">🎤</button>
+      <button id="mic" class="mic" aria-label="Speak amount" data-i18n-aria-label="speakAmount"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
       <div class="dictate-info">
         <div class="mic-label" id="micLabel" data-i18n="micIdleBrowser">Tap &amp; speak the amount</div>
       </div>
@@ -614,7 +821,7 @@
     <div class="card collect-pay-top">
       <div id="collectPayAmount" class="collect-pay-amount">₹ —</div>
       <div class="phrase-row">
-        <button id="sayBtn" class="say" aria-label="Play voice alert" data-i18n-aria-label="playVoiceAlert" disabled>🔊</button>
+        <button id="sayBtn" class="say" aria-label="Play voice alert" data-i18n-aria-label="playVoiceAlert" disabled><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg></button>
         <div id="phrase" class="phrase">—</div>
         <label class="switch"><input type="checkbox" id="announce" checked><span data-i18n="auto">Auto</span></label>
       </div>
@@ -625,8 +832,8 @@
         <div class="payee-bar-top">
           <div class="row-label" data-i18n="payeeProfile">Payee profile</div>
           <div class="payee-actions">
-            <button id="payeeAddBtn" type="button" data-i18n="add">＋ Add</button>
-            <button id="payeeEditBtn" type="button" data-i18n="edit">✎ Edit</button>
+            <button id="payeeAddBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="add">Add</span></button>
+            <button id="payeeEditBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span data-i18n="edit">Edit</span></button>
           </div>
         </div>
         <div class="chips" id="payeeChips"></div>
@@ -635,7 +842,7 @@
         <div class="row-label" id="inlinePayeeTitle" data-i18n="inlinePayeeTitle">Your UPI ID to show a QR</div>
         <input id="inlineVpa" placeholder="yourname@bank" data-i18n-placeholder="vpaPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
         <input id="inlineName" placeholder="Your shop or name" data-i18n-placeholder="namePlaceholder" autocomplete="off">
-        <button id="inlineScanBtn" type="button" class="ghost wide" data-i18n="scanOwnQr">📷 Scan your own UPI QR (optional)</button>
+        <button id="inlineScanBtn" type="button" class="ghost wide"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span data-i18n="scanOwnQr">Scan your own UPI QR (optional)</span></button>
         <div id="inlineErr" class="err"></div>
         <button id="inlineSave" class="primary" data-i18n="saveShowQr">Save &amp; show QR</button>
         <button id="inlineCancel" type="button" class="ghost wide hidden" data-i18n="cancel">Cancel</button>
@@ -646,10 +853,10 @@
         <div id="qrPlaceholder" class="qr-placeholder" data-i18n="qrPlaceholder">Your QR will appear here</div>
       </div>
       <div class="btn-row qr-actions">
-        <button id="fullQrBtn" type="button" class="ghost" disabled data-i18n="fullScreenQr">⛶ Full screen QR</button>
-        <button id="slowBtn" type="button" class="ghost" aria-pressed="false" data-i18n="slowVoice">🐢 Slow voice</button>
+        <button id="fullQrBtn" type="button" class="ghost" disabled><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="fullScreenQr">Full screen QR</span></button>
+        <button id="slowBtn" type="button" class="ghost" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-slow"/></svg><span id="slowBtnText" data-i18n="slowVoice">Slow voice</span></button>
       </div>
-      <button id="shareWaBtn" type="button" class="primary wide share-wa" disabled data-i18n="shareWa">📤 Share to WhatsApp</button>
+      <button id="shareWaBtn" type="button" class="primary wide share-wa" disabled><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareWa">Share to WhatsApp</span></button>
     </section>
   </section>
 
@@ -661,14 +868,14 @@
       <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
       <canvas id="scanCanvas" class="hidden"></canvas>
       <div class="btn-row">
-        <button id="scanBtn" class="primary" data-i18n="scanUpiQr">📷 Scan UPI QR</button>
-        <button id="pickBtn" class="ghost" data-i18n="imageBtn">🖼 Image</button>
+        <button id="scanBtn" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span id="scanBtnText" data-i18n="scanUpiQr">Scan UPI QR</span></button>
+        <button id="pickBtn" class="ghost"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="imageBtn">Image</span></button>
         <input id="qrFile" type="file" accept="image/*" class="hidden">
       </div>
       <div id="scanMsg" class="heard"></div>
       <p class="note" data-i18n="payScanNote">The QR is read on this phone and spoken in your language. Paying cash needs no QR — tap above.</p>
     </div>
-    <button id="payCashBtn" type="button" class="ghost wide" data-i18n="payCashNoQr">💵 Pay cash — no QR needed</button>
+    <button id="payCashBtn" type="button" class="ghost wide"><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg><span data-i18n="payCashNoQr">Pay cash — no QR needed</span></button>
   </section>
 
   <!-- ===== PAY — RESULT ===== -->
@@ -686,11 +893,11 @@
         <p class="note" id="payModeNote"></p>
       </div>
       <div class="phrase-row">
-        <button id="paySay" class="say" aria-label="Speak payment phrase" data-i18n-aria-label="paySayAria">🔊</button>
+        <button id="paySay" class="say" aria-label="Speak payment phrase" data-i18n-aria-label="paySayAria"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg></button>
         <div id="payPhrase" class="phrase"></div>
       </div>
       <a id="payOpen" class="primary hidden" href="#" data-i18n="openUpiApp">Open UPI app to pay</a>
-      <button id="payTell" type="button" class="primary tell-btn">🔊 I've paid — play sound for them</button>
+      <button id="payTell" type="button" class="primary tell-btn"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span id="payTellText">I've paid — play sound for them</span></button>
       <div id="payTellPhrase" class="phrase tell-phrase"></div>
       <button id="payCopy" class="ghost wide" data-i18n="copyLink">Copy payment link</button>
       <button id="payAgain" class="ghost wide" data-i18n="scanAnother">Scan another QR</button>
@@ -711,11 +918,11 @@
         <div class="phrase" id="talkModeLine"></div>
       </div>
       <div class="btn-row">
-        <button id="talkSpeakMine" class="ghost" data-i18n="talkSpeakMine">🔊 My language</button>
-        <button id="talkSpeakTheirs" class="primary" data-i18n="talkSpeakTheirs">🔊 Their language</button>
+        <button id="talkSpeakMine" class="ghost"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span data-i18n="talkSpeakMine">My language</span></button>
+        <button id="talkSpeakTheirs" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span data-i18n="talkSpeakTheirs">Their language</span></button>
       </div>
     </div>
-    <button id="talkPhrasesBtn" type="button" class="ghost wide" data-nav-to="talk-phrases">🗣️ <span data-i18n="phrasesTitle">Phrase cards</span> →</button>
+    <button id="talkPhrasesBtn" type="button" class="ghost wide" data-nav-to="talk-phrases"><svg class="icon" aria-hidden="true"><use href="#i-talk"/></svg><span data-i18n="phrasesTitle">Phrase cards</span> <span aria-hidden="true">→</span></button>
   </section>
 
   <!-- ===== TALK — PHRASE CARDS ===== -->
@@ -732,27 +939,27 @@
     <div class="page-head"><h1 class="page-title" data-i18n="settings">Settings</h1></div>
     <div class="settings-list">
       <button type="button" class="settings-row" data-nav-to="settings-languages">
-        <span class="settings-row-icon" aria-hidden="true">🌐</span>
+        <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span>
         <span class="settings-row-copy"><strong data-i18n="languages">Languages</strong><span data-i18n="settingsLanguagesHint">App language and spoken languages</span></span>
         <span class="settings-row-go" aria-hidden="true">›</span>
       </button>
       <button type="button" class="settings-row" data-nav-to="settings-display">
-        <span class="settings-row-icon" aria-hidden="true">🎨</span>
+        <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#i-palette"/></svg></span>
         <span class="settings-row-copy"><strong data-i18n="displayTitle">Display</strong><span data-i18n="settingsDisplayHint">Text size, theme and accent color</span></span>
         <span class="settings-row-go" aria-hidden="true">›</span>
       </button>
       <button type="button" class="settings-row" data-nav-to="settings-payees">
-        <span class="settings-row-icon" aria-hidden="true">₹</span>
+        <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#i-rupee"/></svg></span>
         <span class="settings-row-copy"><strong data-i18n="yourUpiIds">Your UPI IDs (for Collect)</strong><span data-i18n="settingsPayeesHint">Saved shops and UPI IDs</span></span>
         <span class="settings-row-go" aria-hidden="true">›</span>
       </button>
       <button type="button" class="settings-row" data-nav-to="settings-voice">
-        <span class="settings-row-icon" aria-hidden="true">🎤</span>
+        <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></span>
         <span class="settings-row-copy"><strong data-i18n="voiceSpeech">Voice &amp; speech</strong><span data-i18n="settingsVoiceHint">Microphone, speed and chime</span></span>
         <span class="settings-row-go" aria-hidden="true">›</span>
       </button>
       <button type="button" class="settings-row" data-nav-to="settings-app">
-        <span class="settings-row-icon" aria-hidden="true">⚙️</span>
+        <span class="settings-row-icon" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
         <span class="settings-row-copy"><strong data-i18n="appSection">App</strong><span data-i18n="settingsAppHint">About, tutorials, install and version</span></span>
         <span class="settings-row-go" aria-hidden="true">›</span>
       </button>
@@ -803,13 +1010,13 @@
       <div id="setPayeeEmpty" class="note" data-i18n="noPayeeYet">No payee profile yet — add your UPI ID below.</div>
       <div class="btn-row">
         <button id="setPayeeNewBtn" type="button" class="ghost" data-i18n="addPayeeProfile">＋ Add payee profile</button>
-        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden" data-i18n="deleteProfile">🗑 Delete this profile</button>
+        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="deleteProfile">Delete this profile</span></button>
       </div>
       <div id="setPayeeForm" class="payee-inline">
         <div class="row-label" id="setPayeeFormTitle" data-i18n="addPayeeProfileTitle">Add payee profile</div>
         <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" data-i18n-placeholder="setVpaPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label class="field"><input id="setName" placeholder="Payee name · your shop or name" data-i18n-placeholder="setNamePlaceholder" autocomplete="off"></label>
-        <button id="setScanBtn" type="button" class="ghost wide" data-i18n="scanOwnQr">📷 Scan your own UPI QR (optional)</button>
+        <button id="setScanBtn" type="button" class="ghost wide"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span data-i18n="scanOwnQr">Scan your own UPI QR (optional)</span></button>
         <div id="setPayeeErr" class="err"></div>
         <button id="setPayeeSave" class="primary" data-i18n="saveUpiId">Save UPI ID</button>
         <button id="setPayeeCancel" type="button" class="ghost wide hidden" data-i18n="cancel">Cancel</button>
@@ -854,7 +1061,7 @@
     <div class="page-head"><h1 class="page-title" data-i18n="appSection">App</h1></div>
     <div class="card sec">
       <button id="infoBtn" class="ghost wide" data-i18n="aboutPrivacyBtn">ℹ️ About, privacy &amp; tutorials</button>
-      <button id="installBtn" class="ghost wide hidden" data-i18n="installApp">📲 Install app</button>
+      <button id="installBtn" class="ghost wide hidden"><svg class="icon" aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="installApp">Install app</span></button>
       <button id="replayOnboard" class="ghost wide" data-i18n="changeLanguages">Change languages</button>
       <p class="note" data-i18n="offlineCacheNote">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
       <div class="version-line" id="appVersion">BoloPe · <span class="app-version">v0.0.1</span></div>
@@ -863,16 +1070,16 @@
 </main>
 
 <nav class="tabs" aria-label="Modes" data-i18n-aria-label="modes">
-  <button type="button" class="tab" data-nav="home" aria-pressed="false" aria-label="Home" data-i18n-aria-label="navHome">🏠<span data-i18n="navHome">Home</span></button>
-  <button type="button" class="tab" data-nav="collect" aria-pressed="false" aria-label="Merchant: collect a payment" title="Merchant — collect" data-i18n-aria-label="tabCollectAria" data-i18n-title="tabCollectTitle">₹<span data-i18n="tabCollect">Collect</span></button>
-  <button type="button" class="tab" data-nav="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay" data-i18n-aria-label="tabPayAria" data-i18n-title="tabPayTitle">📷<span data-i18n="tabPay">Pay</span></button>
-  <button type="button" class="tab" data-nav="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk" data-i18n-aria-label="tabTalkAria" data-i18n-title="tabTalkTitle">💬<span data-i18n="tabTalk">Talk</span></button>
+  <button type="button" class="tab" data-nav="home" aria-pressed="false" aria-label="Home" data-i18n-aria-label="navHome"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="navHome">Home</span></button>
+  <button type="button" class="tab" data-nav="collect" aria-pressed="false" aria-label="Merchant: collect a payment" title="Merchant — collect" data-i18n-aria-label="tabCollectAria" data-i18n-title="tabCollectTitle"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-rupee"/></svg><span data-i18n="tabCollect">Collect</span></button>
+  <button type="button" class="tab" data-nav="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay" data-i18n-aria-label="tabPayAria" data-i18n-title="tabPayTitle"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-scan"/></svg><span data-i18n="tabPay">Pay</span></button>
+  <button type="button" class="tab" data-nav="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk" data-i18n-aria-label="tabTalkAria" data-i18n-title="tabTalkTitle"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-talk"/></svg><span data-i18n="tabTalk">Talk</span></button>
 </nav>
 
 <!-- onboarding -->
 <div id="onboard" class="overlay hidden">
   <div class="onboard-card">
-    <div class="onb-brand"><span class="logo">₹</span> BoloPe</div>
+    <div class="onb-brand"><span class="logo" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 512 512"><use href="#i-mark"/></svg></span> BoloPe</div>
     <h1 data-i18n="tagline">Pay without a common language</h1>
     <p class="onb-sub" data-i18n="onbSub">Speak the amount, take cash or show a UPI QR, and let the phone say it in the other person's language. Works offline. Nothing leaves your phone.</p>
     <div class="row-label" data-i18n="iSpeak">I speak</div>
@@ -895,11 +1102,11 @@
       <button type="button" class="ptab" data-sec="tutorial" aria-pressed="false">Tutorial</button>
     </div>
     <div class="btn-row">
-      <button id="infoSpeak" class="primary">🔊 Listen</button>
-      <button id="infoStop" class="ghost">⏹ Stop</button>
+      <button id="infoSpeak" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span id="infoSpeakText">Listen</span></button>
+      <button id="infoStop" class="ghost"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span id="infoStopText">Stop</span></button>
     </div>
     <div id="infoBody" class="info-body"></div>
-    <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">🎬 66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · GPL-3.0-or-later</span> · <span class="app-version">v0.0.1</span></p>
+    <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · GPL-3.0-or-later</span> · <span class="app-version">v0.0.1</span></p>
   </div>
 </div>
 
@@ -910,8 +1117,8 @@
     <video id="psVideo" class="scan-video hidden" playsinline muted></video>
     <canvas id="psCanvas" class="hidden"></canvas>
     <div class="btn-row">
-      <button id="psStart" type="button" class="primary" data-i18n="startCamera">📷 Start camera</button>
-      <button id="psPick" type="button" class="ghost" data-i18n="imageBtn">🖼 Image</button>
+      <button id="psStart" type="button" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span id="psStartText" data-i18n="startCamera">Start camera</span></button>
+      <button id="psPick" type="button" class="ghost"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span data-i18n="imageBtn">Image</span></button>
       <input id="psFile" type="file" accept="image/*" class="hidden">
     </div>
     <div id="psMsg" class="heard"></div>
@@ -928,14 +1135,14 @@
     <div class="sec share-voice">
       <div class="sec-title" data-i18n="voiceNoteOptional">Voice note (optional)</div>
       <div class="btn-row">
-        <button id="shareRecordBtn" type="button" class="ghost" data-i18n="recordVoiceNote">🎙 Record voice note</button>
-        <button id="shareVoiceRemove" type="button" class="ghost hidden" data-i18n="remove">🗑 Remove</button>
+        <button id="shareRecordBtn" type="button" class="ghost"><svg class="icon" aria-hidden="true"><use href="#i-record"/></svg><span id="shareRecordText" data-i18n="recordVoiceNote">Record voice note</span></button>
+        <button id="shareVoiceRemove" type="button" class="ghost hidden"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="remove">Remove</span></button>
       </div>
       <div id="shareVoiceStatus" class="heard"></div>
       <audio id="shareVoiceAudio" class="hidden" controls></audio>
       <p class="note" data-i18n="voiceNoteNote">Record a short message in your language; it is attached to the WhatsApp share. Recording stays on this phone until you share it.</p>
     </div>
-    <button id="shareSendBtn" type="button" class="primary wide" data-i18n="shareWa">📤 Share to WhatsApp</button>
+    <button id="shareSendBtn" type="button" class="primary wide"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="shareWa">Share to WhatsApp</span></button>
     <div id="shareMsg" class="heard"></div>
     <p class="note" data-i18n="shareSheetNote">Opens your phone's share sheet with the BoloPe card (and voice note if recorded) — choose WhatsApp. If file sharing isn't available, the files download and WhatsApp opens with a ready message.</p>
   </div>
@@ -943,7 +1150,7 @@
 
 <!-- full-screen QR (keeps the screen awake) -->
 <div id="qrFull" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Show UPI QR full screen" data-i18n-aria-label="qrFullTitle">
-  <button id="qrFullClose" type="button" data-i18n="closeX">Close ✕</button>
+  <button id="qrFullClose" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span data-i18n="closeX">Close</span></button>
   <canvas id="qrBig" width="300" height="300" aria-label="UPI QR code enlarged" data-i18n-aria-label="qrBigAria"></canvas>
   <div id="qrFullAmount">₹ —</div>
   <div id="qrFullPhrase"></div>
@@ -1613,21 +1820,33 @@ function drawShareCard() {
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#f6f4ef";
+  ctx.fillStyle = "#f4f0e6";
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "alphabetic";
   roundRectPath(ctx, 64, 56, 104, 104, 26);
   ctx.fillStyle = "#14532d";
   ctx.fill();
-  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#fffdf7";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(82, 92); ctx.lineTo(82, 80); ctx.quadraticCurveTo(82, 74, 88, 74); ctx.lineTo(98, 74);
+  ctx.moveTo(134, 74); ctx.lineTo(144, 74); ctx.quadraticCurveTo(150, 74, 150, 80); ctx.lineTo(150, 92);
+  ctx.moveTo(150, 128); ctx.lineTo(150, 140); ctx.quadraticCurveTo(150, 146, 144, 146); ctx.lineTo(134, 146);
+  ctx.moveTo(98, 146); ctx.lineTo(88, 146); ctx.quadraticCurveTo(82, 146, 82, 140); ctx.lineTo(82, 128);
+  ctx.stroke();
+  ctx.fillStyle = "#fffdf7";
   ctx.textAlign = "center";
-  setShareFont(ctx, "800", 68);
-  ctx.fillText("₹", 116, 126);
+  ctx.textBaseline = "middle";
+  setShareFont(ctx, "800", 38);
+  ctx.fillText("₹", 116, 110);
+  ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = "#14532d";
   setShareFont(ctx, "800", 64);
   ctx.fillText("BoloPe", 196, 116);
-  ctx.fillStyle = "#5f5a52";
+  ctx.fillStyle = "#625c52";
   setShareFont(ctx, "600", 26);
   ctx.fillText(tr("tagline"), 198, 152);
   ctx.save();
@@ -1635,18 +1854,18 @@ function drawShareCard() {
   ctx.shadowBlur = 30;
   ctx.shadowOffsetY = 10;
   roundRectPath(ctx, 48, 198, 984, 1086, 44);
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#fffdf7";
   ctx.fill();
   ctx.restore();
   roundRectPath(ctx, 48, 198, 984, 1086, 44);
-  ctx.strokeStyle = "#ddd6c9";
+  ctx.strokeStyle = "#ded7c8";
   ctx.lineWidth = 2;
   ctx.stroke();
   const cardBottom = 1284;
   const amtText = "₹" + formatINR(amount);
   ctx.textAlign = "center";
   fitShareText(ctx, amtText, "800", 860, 150, 64);
-  ctx.fillStyle = "#1c1a17";
+  ctx.fillStyle = "#1b1a17";
   ctx.fillText(amtText, W / 2, 356);
   const phrase = collectPhrase(amount);
   let fs = 44, lines = [];
@@ -1667,20 +1886,20 @@ function drawShareCard() {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(qr, qx, qrY, qrSize, qrSize);
   ctx.imageSmoothingEnabled = true;
-  ctx.strokeStyle = "#e6e0d4";
+  ctx.strokeStyle = "#ded7c8";
   ctx.lineWidth = 2;
   ctx.strokeRect(qx + 1, qrY + 1, qrSize - 2, qrSize - 2);
   const qEnd = qrY + qrSize;
   const active = currentPayee();
   if (!active) return null;
   fitShareText(ctx, active.name, "800", 840, 44, 26);
-  ctx.fillStyle = "#1c1a17";
+  ctx.fillStyle = "#1b1a17";
   ctx.fillText(active.name, W / 2, qEnd + 62);
-  ctx.fillStyle = "#5f5a52";
+  ctx.fillStyle = "#625c52";
   setShareFont(ctx, "500", 30);
   ctx.fillText(active.vpa, W / 2, qEnd + 106);
   const foot = collectPayMode === "either" ? tr("shareCardScanEither") : tr("shareCardScanUpi");
-  ctx.fillStyle = "#5f5a52";
+  ctx.fillStyle = "#625c52";
   setShareFont(ctx, "600", 28);
   ctx.fillText(foot, W / 2, 1350);
   ctx.fillStyle = "#14532d";
@@ -1717,12 +1936,12 @@ function audioExtFor(mime) {
 function updateShareUI() {
   const rec = $("shareRecordBtn");
   if (shareRecording) {
-    rec.textContent = tr("stopRecording");
+    $("shareRecordText").textContent = tr("stopRecording");
     rec.classList.add("recording");
     $("shareVoiceRemove").classList.add("hidden");
     $("shareSendBtn").disabled = true;
   } else {
-    rec.textContent = shareVoice ? tr("rerecordVoiceNote") : tr("recordVoiceNote");
+    $("shareRecordText").textContent = shareVoice ? tr("rerecordVoiceNote") : tr("recordVoiceNote");
     rec.classList.remove("recording");
     $("shareVoiceRemove").classList.toggle("hidden", !shareVoice);
     $("shareSendBtn").disabled = false;
@@ -2435,7 +2654,7 @@ function stopScan() {
   try { v.pause(); } catch {}
   v.srcObject = null;
   v.classList.add("hidden");
-  $("scanBtn").textContent = tr("scanUpiQr");
+  $("scanBtnText").textContent = tr("scanUpiQr");
 }
 
 function scanFrame() {
@@ -2470,7 +2689,7 @@ async function startScan() {
   const v = $("scanVideo");
   v.srcObject = scanStream;
   v.classList.remove("hidden");
-  $("scanBtn").textContent = tr("stopCamera");
+  $("scanBtnText").textContent = tr("stopCamera");
   try { await v.play(); } catch {}
   scanTimer = setInterval(scanFrame, 250);
   setScanMsg(tr("pointAtUpiQr"), "");
@@ -2562,7 +2781,7 @@ function renderPay() {
   $("payCopy").disabled = !href || isCash;
   $("payCopy").classList.toggle("hidden", isCash);
   const tell = paidPhrase(a || "");
-  $("payTell").textContent = tr(isCash ? "paidTellCash" : "paidTellUpi", { lang: custLang.native });
+  $("payTellText").textContent = tr(isCash ? "paidTellCash" : "paidTellUpi", { lang: custLang.native });
   $("payTellPhrase").textContent = tell;
 }
 
@@ -2589,7 +2808,7 @@ function psStopCamera() {
   try { v.pause(); } catch {}
   v.srcObject = null;
   v.classList.add("hidden");
-  $("psStart").textContent = tr("startCamera");
+  $("psStartText").textContent = tr("startCamera");
 }
 
 async function psStartCamera() {
@@ -2609,7 +2828,7 @@ async function psStartCamera() {
   const v = $("psVideo");
   v.srcObject = psStream;
   v.classList.remove("hidden");
-  $("psStart").textContent = tr("stopCamera");
+  $("psStartText").textContent = tr("stopCamera");
   try { await v.play(); } catch {}
   psTimer = setInterval(psFrame, 250);
   psSetMsg(tr("pointAtOwnQrCamera"), "");
@@ -2716,7 +2935,7 @@ function renderTalk() {
     const me = document.createElement("button");
     me.type = "button";
     me.className = "pcard-me";
-    me.textContent = "🔊 " + inputLang.native;
+    me.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg>'; me.append(" " + inputLang.native);
     me.addEventListener("click", () => speakText(mine, inputLang.code, true, { clip: phraseAudioUrl(inputLang.code, idx) }));
     card.append(main, me);
     wrap.appendChild(card);
@@ -3179,7 +3398,7 @@ function syncVoiceUI() {
   $("voiceRateSel").value = speechRate;
   $("chimeChk").checked = chimeOn;
   $("slowBtn").setAttribute("aria-pressed", String(speechRate === "slow"));
-  $("slowBtn").textContent = speechRate === "slow" ? tr("slowVoiceOn") : tr("slowVoice");
+  $("slowBtnText").textContent = speechRate === "slow" ? tr("slowVoiceOn") : tr("slowVoice");
 }
 
 async function refreshDownloadedModels() {
@@ -3251,8 +3470,8 @@ function renderInfo() {
     b.setAttribute("aria-pressed", String(b.dataset.sec === infoSec));
   }
   $("infoClose").textContent = ui.close;
-  $("infoSpeak").textContent = "🔊 " + ui.listen;
-  $("infoStop").textContent = "⏹ " + ui.stop;
+  $("infoSpeakText").textContent = ui.listen;
+  $("infoStopText").textContent = ui.stop;
   const body = $("infoBody");
   body.innerHTML = "";
   if (infoSec === "about") {

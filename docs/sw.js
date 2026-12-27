@@ -1,5 +1,5 @@
 const APP_VERSION = "0.0.1";
-const CACHE_REV = 10;
+const CACHE_REV = 11;
 const CACHE = `bolo-pay-v${APP_VERSION}-r${CACHE_REV}`;
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
@@ -27,6 +27,7 @@ const ASSETS = [
   "./vendor/shruti/LICENSE-shruti.txt",
   "./vendor/shruti/NOTICE-needle.txt",
   "./manifest.webmanifest",
+  "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./fonts/bricolage-grotesque-latin.woff2",

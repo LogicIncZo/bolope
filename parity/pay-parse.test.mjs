@@ -536,3 +536,66 @@ test("settings: downloaded speech model info hooks and localized labels exist", 
     assert.ok(t.downloadedModelsTotal.includes("{count}") && t.downloadedModelsTotal.includes("{size}"), `${code} downloadedModelsTotal placeholders`);
   }
 });
+
+test("studio: design language — The Talking Counter tokens, mark, icons, screenshots and emoji-free UI", async () => {
+  const { readFileSync, existsSync, statSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const design = readFileSync(`${root}DESIGN.md`, "utf8");
+  for (const phrase of [
+    "The Talking Counter", "Creative concept", "Brand mark", "Colour system", "Typography",
+    "Line iconography", "Motifs and surfaces", "Components", "Motion", "Voice and copy",
+    "Accessibility", "Implementation map",
+  ]) assert.ok(design.includes(phrase), `DESIGN.md covers ${phrase}`);
+  assert.ok(design.includes("#14532d") && design.includes("#b42318") && design.includes("#f4f0e6"), "design palette documented");
+
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  const sw = readFileSync(`${docs}sw.js`, "utf8");
+  const manifest = JSON.parse(readFileSync(`${docs}manifest.webmanifest`, "utf8"));
+  const readme = readFileSync(`${root}README.md`, "utf8");
+  assert.ok(readme.includes("DESIGN.md"), "README links DESIGN.md");
+  for (const hook of [
+    "BoloPe design language", 'class="svg-sprite"', 'id="i-mark"', 'id="i-camera"', 'id="i-share"',
+    "--bolo-stamp", "--bolo-finder", "prefers-reduced-motion", "prefers-color-scheme", "finder",
+    "fonts/bricolage-grotesque-latin.woff2", 'href="icons/icon.svg"',
+  ]) assert.ok(html.includes(hook), `index implements design hook ${hook}`);
+  assert.ok(html.includes("function drawShareCard") && html.includes("#f4f0e6"), "share card follows paper palette");
+
+  const emoji = /[\u{1F000}-\u{1FAFF}]/u;
+  assert.ok(!emoji.test(html), "index.html has no emoji icons");
+  assert.ok(!emoji.test(JSON.stringify(UI_TEXT)), "UI translations have no emoji icons");
+  assert.ok(!emoji.test(readFileSync(`${docs}ui-i18n.js`, "utf8")), "ui-i18n source has no emoji icons");
+
+  const iconSvg = readFileSync(`${docs}icons/icon.svg`, "utf8");
+  assert.ok(iconSvg.includes("<svg") && iconSvg.includes("#14532d") && iconSvg.includes("#fffdf7"), "brand icon SVG palette");
+  assert.ok(iconSvg.includes('aria-label="BoloPe"'), "brand icon SVG label");
+  const pngSize = (file) => {
+    const b = readFileSync(file);
+    assert.equal(b.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${file} PNG signature`);
+    return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`;
+  };
+  assert.equal(pngSize(`${docs}icons/icon-180.png`), "180x180", "180px icon");
+  assert.equal(pngSize(`${docs}icons/icon-192.png`), "192x192", "192px icon");
+  assert.equal(pngSize(`${docs}icons/icon-512.png`), "512x512", "512px icon");
+  assert.ok(statSync(`${docs}icons/icon.svg`).size > 300, "icon.svg exists");
+  for (const icon of manifest.icons) assert.ok(existsSync(`${docs}${icon.src}`), `manifest icon ${icon.src}`);
+  assert.equal(manifest.background_color, "#f4f0e6", "manifest paper background");
+  assert.equal(manifest.theme_color, "#14532d", "manifest forest theme");
+  assert.ok(manifest.screenshots.length >= 4, "manifest screenshot coverage");
+  for (const shot of manifest.screenshots) {
+    const file = `${docs}${shot.src}`;
+    assert.ok(existsSync(file), `screenshot exists ${shot.src}`);
+    const size = pngSize(file);
+    assert.equal(size, shot.sizes, `${shot.src} matches manifest size`);
+  }
+  for (const file of ["1-onboarding.png", "2-collect-hindi.png", "3-pay-scan.png", "4-talk-tamil.png", "5-tutorial-tamil.png"]) {
+    assert.ok(existsSync(`${docs}screenshots/${file}`), `screenshot ${file} present`);
+  }
+
+  assert.ok(sw.includes("./icons/icon.svg"), "SW precaches SVG brand icon");
+  assert.ok(Number(sw.match(/const CACHE_REV = (\d+)/)[1]) >= 11, "SW cache rev bumped for design pass");
+  const cleanup = sw.split("\n").find((line) => line.includes("const old = keys.filter"));
+  assert.ok(cleanup && cleanup.includes("bolo-pay-v") && cleanup.includes("k !== CACHE"), "design pass keeps cache cleanup scoped");
+  assert.ok(!/tinyasr|shruti|share/.test(cleanup), "design pass keeps model/share caches");
+});
