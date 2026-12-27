@@ -159,3 +159,21 @@ test("studio: WhatsApp share card and optional voice note hooks exist", async ()
   const priv = readFileSync(`${docs}privacy.html`, "utf8");
   assert.ok(priv.includes("Voice note in Share to WhatsApp"), "privacy voice note");
 });
+
+test("studio: multiple payee profiles hooks exist", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  assert.ok(html.includes("const MAX_PAYEES = 12"), "profile cap");
+  assert.ok(html.includes("function currentPayee"), "active payee helper");
+  assert.ok(html.includes("function selectPayee"), "switch profile");
+  assert.ok(html.includes("function openInlineAdd"), "add profile inline");
+  assert.ok(html.includes("function deleteSettingsPayee"), "delete profile");
+  assert.ok(html.includes('id="payeeChips"'), "Collect profile chips");
+  assert.ok(html.includes('id="setPayeeChips"'), "Settings profile chips");
+  assert.ok(html.includes("activePayeeId"), "active profile persisted");
+  assert.ok(html.includes("is already saved as"), "duplicate VPA check");
+  const priv = readFileSync(`${docs}privacy.html`, "utf8");
+  assert.ok(priv.includes("up to 12 pairs of UPI ID"), "privacy profiles");
+});

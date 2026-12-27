@@ -146,6 +146,10 @@
   .mode-row { margin: 8px 0 2px; }
   .mode-row .chips { padding-bottom: 4px; }
   .mode-row .note { margin: 6px 0 0; }
+  .payee-bar { margin-bottom: 10px; }
+  .payee-bar .chips { padding-bottom: 4px; }
+  .payee-bar .btn-row { margin-top: 4px; }
+  .payee-bar .ghost { padding: 6px 12px; font-size: 13px; }
   .share-wa { margin-top: 10px; }
   #shareSheet { z-index: 50; }
   .share-preview-wrap { margin: 10px 0; }
@@ -199,14 +203,23 @@
     </section>
 
     <section class="qr-card">
+      <div id="payeeBar" class="payee-bar hidden">
+        <div class="row-label">Payee profile</div>
+        <div class="chips" id="payeeChips"></div>
+        <div class="btn-row payee-actions">
+          <button id="payeeAddBtn" type="button" class="ghost">＋ Add profile</button>
+          <button id="payeeEditBtn" type="button" class="ghost">✎ Edit</button>
+        </div>
+      </div>
       <div id="inlinePayee" class="payee-inline hidden">
-        <div class="row-label">Your UPI ID to show a QR</div>
+        <div class="row-label" id="inlinePayeeTitle">Your UPI ID to show a QR</div>
         <input id="inlineVpa" placeholder="yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false">
         <input id="inlineName" placeholder="Your shop or name" autocomplete="off">
         <button id="inlineScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
         <div id="inlineErr" class="err"></div>
         <button id="inlineSave" class="primary">Save &amp; show QR</button>
-        <p class="note">Saved only in this browser. The QR is built on your phone — no account, no upload.</p>
+        <button id="inlineCancel" type="button" class="ghost wide hidden">Cancel</button>
+        <p class="note">Saved only in this browser. You can add up to 12 payee profiles and switch with one tap.</p>
       </div>
       <div class="qr-wrap" id="qrWrap">
         <canvas id="qr" width="300" height="300" aria-label="UPI QR code"></canvas>
@@ -344,12 +357,22 @@
     </div>
 
     <div class="sec">
-      <div class="sec-title">Your UPI ID (for Collect)</div>
-      <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <label class="field"><input id="setName" placeholder="Payee name · your shop or name" autocomplete="off"></label>
-      <button id="setScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
-      <div id="setPayeeErr" class="err"></div>
-      <button id="setPayeeSave" class="primary">Save UPI ID</button>
+      <div class="sec-title">Your UPI IDs (for Collect)</div>
+      <div class="chips" id="setPayeeChips"></div>
+      <div id="setPayeeEmpty" class="note">No payee profile yet — add your UPI ID below.</div>
+      <div class="btn-row">
+        <button id="setPayeeNewBtn" type="button" class="ghost">＋ Add payee profile</button>
+        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden">🗑 Delete this profile</button>
+      </div>
+      <div id="setPayeeForm" class="payee-inline">
+        <div class="row-label" id="setPayeeFormTitle">Add payee profile</div>
+        <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="field"><input id="setName" placeholder="Payee name · your shop or name" autocomplete="off"></label>
+        <button id="setScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
+        <div id="setPayeeErr" class="err"></div>
+        <button id="setPayeeSave" class="primary">Save UPI ID</button>
+        <button id="setPayeeCancel" type="button" class="ghost wide hidden">Cancel</button>
+      </div>
     </div>
 
     <div class="sec">
@@ -460,7 +483,46 @@ let wasm = null;
 let amount = null;            // Collect amount, canonical string e.g. "247" or "247.5"
 let talkAmount = null;        // Talk amount board
 let payState = null;          // { intent, vpa, name, amount }
-let payee = store.get("payee", null) || { vpa: "", name: "" };
+const MAX_PAYEES = 12;
+let inlineOpen = false;
+let inlineEditId = null;
+let settingsAdding = false;
+let settingsEditId = null;
+function makePayeeId() { return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function loadPayeesFromStore() {
+  let list = store.get("payees", null);
+  let migrated = false;
+  if (!Array.isArray(list)) {
+    const legacy = store.get("payee", null);
+    list = [];
+    if (legacy && typeof legacy === "object" && legacy.vpa && legacy.name) {
+      list.push({ id: makePayeeId(), vpa: String(legacy.vpa).trim(), name: String(legacy.name).trim() });
+      migrated = true;
+    }
+  }
+  const out = [];
+  const seen = new Set();
+  for (const raw of list) {
+    if (!raw || typeof raw !== "object") continue;
+    const vpa = String(raw.vpa || "").trim();
+    const name = String(raw.name || "").trim();
+    if (!vpa || !name) continue;
+    let id = typeof raw.id === "string" && raw.id ? raw.id : makePayeeId();
+    if (seen.has(id)) id = makePayeeId();
+    seen.add(id);
+    out.push({ id, vpa, name });
+    if (out.length >= MAX_PAYEES) break;
+  }
+  if (migrated && out.length) {
+    store.set("payees", out);
+    try { localStorage.removeItem("boloPay.payee"); } catch {}
+  }
+  return out;
+}
+let payees = loadPayeesFromStore();
+let activePayeeId = typeof store.get("activePayeeId", null) === "string" ? store.get("activePayeeId", null) : null;
+if (!payees.some((p) => p.id === activePayeeId)) activePayeeId = payees[0] ? payees[0].id : null;
+if (payees.length && store.get("activePayeeId", null) !== activePayeeId) store.set("activePayeeId", activePayeeId);
 let inputLang = INPUT_LANGS.find((l) => l.code === store.get("inputLang", null)) || detectInputLang();
 let custLang = CUSTOMER_LANGS.find((l) => l.code === store.get("custLang", null)) ||
   CUSTOMER_LANGS.find((l) => l.code !== inputLang.code && ["ta-IN", "hi-IN", "en-IN"].includes(l.code)) || CUSTOMER_LANGS[0];
@@ -571,12 +633,29 @@ function amountForIntent(a) {
   return /\./.test(a) ? Number(a).toFixed(2) : `${a}.00`;
 }
 
-function hasPayee() { return Boolean(payee && payee.vpa && payee.name); }
+function currentPayee() { return payees.find((p) => p.id === activePayeeId) || null; }
+function hasPayee() { const p = currentPayee(); return Boolean(p && p.vpa && p.name); }
+function renderPayeeChips() {
+  const wrap = $("payeeChips");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  for (const p of payees) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = p.name; b.title = p.vpa;
+    b.dataset.id = p.id;
+    b.setAttribute("aria-pressed", String(p.id === activePayeeId));
+    b.addEventListener("click", () => selectPayee(p.id));
+    wrap.appendChild(b);
+  }
+  $("payeeEditBtn").disabled = !currentPayee();
+}
 
 function updatePayeeUI() {
-  const has = hasPayee();
   const cash = collectPayMode === "cash";
-  $("inlinePayee").classList.toggle("hidden", has || cash);
+  const has = hasPayee();
+  const showInline = !cash && (payees.length === 0 || inlineOpen);
+  $("inlinePayee").classList.toggle("hidden", !showInline);
+  $("payeeBar").classList.toggle("hidden", cash || payees.length === 0);
   $("qrWrap").classList.toggle("hidden", !has && !cash);
 }
 
@@ -610,7 +689,8 @@ function updateQR() {
     updatePhrase();
     return;
   }
-  const params = new URLSearchParams({ pa: payee.vpa, pn: payee.name, am: amountForIntent(amount), cu: "INR" });
+  const active = currentPayee();
+  const params = new URLSearchParams({ pa: active.vpa, pn: active.name, am: amountForIntent(amount), cu: "INR" });
   const intent = "upi://pay?" + params.toString();
   const enc = new TextEncoder().encode(intent);
   const alloc = (n) => wasm.blood_alloc(n, 16) >>> 0;
@@ -970,12 +1050,14 @@ function drawShareCard() {
   ctx.lineWidth = 2;
   ctx.strokeRect(qx + 1, qrY + 1, qrSize - 2, qrSize - 2);
   const qEnd = qrY + qrSize;
-  fitShareText(ctx, payee.name, "800", 840, 44, 26);
+  const active = currentPayee();
+  if (!active) return null;
+  fitShareText(ctx, active.name, "800", 840, 44, 26);
   ctx.fillStyle = "#1c1a17";
-  ctx.fillText(payee.name, W / 2, qEnd + 62);
+  ctx.fillText(active.name, W / 2, qEnd + 62);
   ctx.fillStyle = "#5f5a52";
   setShareFont(ctx, "500", 30);
-  ctx.fillText(payee.vpa, W / 2, qEnd + 106);
+  ctx.fillText(active.vpa, W / 2, qEnd + 106);
   const foot = collectPayMode === "either" ? "Scan with any UPI app · or pay cash" : "Scan with any UPI app";
   ctx.fillStyle = "#5f5a52";
   setShareFont(ctx, "600", 28);
@@ -986,8 +1068,9 @@ function drawShareCard() {
   return c;
 }
 function shareMessageText() {
-  const lines = [`₹${formatINR(amount)} — ${payee.name}`, collectPhrase(amount)];
-  if (collectPayMode !== "cash") lines.push(`UPI ID: ${payee.vpa}`);
+  const active = currentPayee() || { name: "", vpa: "" };
+  const lines = [`₹${formatINR(amount)} — ${active.name}`, collectPhrase(amount)];
+  if (collectPayMode !== "cash") lines.push(`UPI ID: ${active.vpa}`);
   lines.push(collectPayMode === "either" ? "Scan the BoloPe QR, or pay cash." : "Scan the BoloPe QR to pay by UPI.");
   return lines.join("\n");
 }
@@ -1143,7 +1226,8 @@ async function openShareSheet() {
   shareCardBlob = blob;
   shareCardUrl = URL.createObjectURL(blob);
   $("sharePreview").src = shareCardUrl;
-  $("shareIntro").textContent = `BoloPe payment card for ₹${formatINR(amount)} to ${payee.name}. Optionally add a voice note in your own voice.`;
+  const active = currentPayee();
+  $("shareIntro").textContent = `BoloPe payment card for ₹${formatINR(amount)} to ${active ? active.name : ""}. Optionally add a voice note in your own voice.`;
   stopShareRecording(true);
   clearShareVoice();
   setShareMsg("", "");
@@ -1879,21 +1963,175 @@ function finishOnboarding() {
   applyLanguages();
 }
 
-// ---------- payee ----------
+// ---------- payee profiles ----------
 function validatePayee(vpa, name) {
   if (!vpa || !name) return "Virtual payee's address/name is compulsory";
   if (vpa.length < 5 || !vpa.includes("@")) return "Enter a valid UPI ID like name@bank";
   if (name.length < 4) return "Payee name is too short (min 4 characters)";
   return "";
 }
-
-function savePayee(vpa, name) {
-  payee = { vpa, name };
-  store.set("payee", payee);
+function payeeErrorFor(vpa, name, editId) {
+  const err = validatePayee(vpa, name);
+  if (err) return err;
+  const norm = String(vpa).trim().toLowerCase();
+  const dup = payees.find((p) => p.id !== editId && p.vpa.trim().toLowerCase() === norm);
+  if (dup) return `This UPI ID is already saved as “${dup.name}”.`;
+  if (!editId && payees.length >= MAX_PAYEES) return `You can save up to ${MAX_PAYEES} payee profiles.`;
+  return "";
+}
+function persistPayees() {
+  store.set("payees", payees);
+  if (activePayeeId) store.set("activePayeeId", activePayeeId);
+  else { try { localStorage.removeItem("boloPay.activePayeeId"); } catch {} }
+}
+function savePayee(vpa, name, editId) {
+  vpa = String(vpa || "").trim();
+  name = String(name || "").trim();
+  let id = editId && payees.some((p) => p.id === editId) ? editId : null;
+  if (id) {
+    const p = payees.find((x) => x.id === id);
+    p.vpa = vpa;
+    p.name = name;
+  } else {
+    id = makePayeeId();
+    payees.push({ id, vpa, name });
+  }
+  activePayeeId = id;
+  persistPayees();
   $("inlineVpa").value = vpa;
   $("inlineName").value = name;
+  renderPayeeChips();
   updatePayeeUI();
   updateQR();
+  return id;
+}
+function selectPayee(id) {
+  if (!payees.some((p) => p.id === id)) return;
+  activePayeeId = id;
+  store.set("activePayeeId", id);
+  inlineOpen = false;
+  inlineEditId = null;
+  resetInlineFormLabels();
+  renderPayeeChips();
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
+  updatePayeeUI();
+  updateQR();
+}
+function resetInlineFormLabels() {
+  $("inlinePayeeTitle").textContent = "Your UPI ID to show a QR";
+  $("inlineSave").textContent = "Save & show QR";
+  $("inlineCancel").classList.add("hidden");
+  $("inlineErr").textContent = "";
+  $("inlineErr").className = "err";
+}
+function openInlineAdd() {
+  inlineOpen = true;
+  inlineEditId = null;
+  $("inlineVpa").value = "";
+  $("inlineName").value = "";
+  resetInlineFormLabels();
+  $("inlinePayeeTitle").textContent = "Add a UPI ID to show a QR";
+  $("inlineSave").textContent = "Add profile & show QR";
+  $("inlineCancel").classList.remove("hidden");
+  updatePayeeUI();
+  $("inlineVpa").focus();
+}
+function openInlineEdit() {
+  const p = currentPayee();
+  if (!p) return;
+  inlineOpen = true;
+  inlineEditId = p.id;
+  $("inlineVpa").value = p.vpa;
+  $("inlineName").value = p.name;
+  resetInlineFormLabels();
+  $("inlinePayeeTitle").textContent = "Edit payee profile";
+  $("inlineSave").textContent = "Update profile";
+  $("inlineCancel").classList.remove("hidden");
+  updatePayeeUI();
+  $("inlineVpa").focus();
+}
+function closeInlineEdit() {
+  inlineOpen = false;
+  inlineEditId = null;
+  resetInlineFormLabels();
+  updatePayeeUI();
+}
+function renderSettingsPayeeChips() {
+  const wrap = $("setPayeeChips");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  for (const p of payees) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = p.name; b.title = p.vpa;
+    b.dataset.id = p.id;
+    b.setAttribute("aria-pressed", String(!settingsAdding && p.id === activePayeeId));
+    b.addEventListener("click", () => {
+      settingsAdding = false;
+      settingsEditId = p.id;
+      activePayeeId = p.id;
+      store.set("activePayeeId", p.id);
+      renderPayeeChips();
+      renderSettingsPayeeChips();
+      syncSettingsPayeeForm();
+      updatePayeeUI();
+      updateQR();
+      $("setPayeeErr").textContent = "";
+      $("setPayeeErr").className = "err";
+    });
+    wrap.appendChild(b);
+  }
+  $("setPayeeEmpty").classList.toggle("hidden", payees.length > 0);
+  $("setPayeeDeleteBtn").classList.toggle("hidden", payees.length === 0 || settingsAdding);
+  $("setPayeeNewBtn").textContent = payees.length === 0 ? "＋ Add payee profile" : "＋ Add another profile";
+}
+function syncSettingsPayeeForm() {
+  const p = settingsAdding ? null : (payees.find((x) => x.id === settingsEditId) || currentPayee());
+  if (p && !settingsAdding) {
+    settingsEditId = p.id;
+    $("setVpa").value = p.vpa;
+    $("setName").value = p.name;
+    $("setPayeeFormTitle").textContent = "Edit payee profile";
+    $("setPayeeSave").textContent = "Save changes";
+  } else {
+    settingsEditId = null;
+    $("setVpa").value = "";
+    $("setName").value = "";
+    $("setPayeeFormTitle").textContent = "Add payee profile";
+    $("setPayeeSave").textContent = "Add profile";
+  }
+  $("setPayeeCancel").classList.toggle("hidden", payees.length === 0);
+  $("setPayeeEmpty").classList.toggle("hidden", payees.length > 0);
+  $("setPayeeDeleteBtn").classList.toggle("hidden", payees.length === 0 || settingsAdding || !payees.some((x) => x.id === settingsEditId));
+}
+function deleteSettingsPayee() {
+  if (settingsAdding) return;
+  const delId = settingsEditId || activePayeeId;
+  if (!delId || !payees.some((p) => p.id === delId)) return;
+  payees = payees.filter((p) => p.id !== delId);
+  if (activePayeeId === delId) activePayeeId = payees[0] ? payees[0].id : null;
+  persistPayees();
+  if (inlineEditId === delId) {
+    inlineOpen = false;
+    inlineEditId = null;
+    resetInlineFormLabels();
+  }
+  settingsAdding = payees.length === 0;
+  settingsEditId = settingsAdding ? null : activePayeeId;
+  if (!payees.length) {
+    inlineOpen = false;
+    inlineEditId = null;
+    $("inlineVpa").value = "";
+    $("inlineName").value = "";
+    resetInlineFormLabels();
+  }
+  renderPayeeChips();
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
+  updatePayeeUI();
+  updateQR();
+  $("setPayeeErr").textContent = payees.length ? "Profile removed." : "Profile removed. Add a new UPI ID below.";
+  $("setPayeeErr").className = "err ok";
 }
 
 // ---------- settings ----------
@@ -1904,8 +2142,10 @@ function openSettings() {
   chipRow($("setTheirChips"), CUSTOMER_LANGS, () => custLang.code, (l) => {
     custLang = l; store.set("custLang", l.code); applyLanguages();
   });
-  $("setVpa").value = payee.vpa || "";
-  $("setName").value = payee.name || "";
+  settingsAdding = payees.length === 0;
+  settingsEditId = settingsAdding ? null : activePayeeId;
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
   $("setPayeeErr").textContent = "";
   $("setPayeeErr").className = "err";
   $("sttEngine").value = sttEngine;
@@ -2102,12 +2342,19 @@ $("chimeChk").addEventListener("change", () => {
 $("inlineSave").addEventListener("click", () => {
   const vpa = $("inlineVpa").value.trim();
   const name = $("inlineName").value.trim();
-  const err = validatePayee(vpa, name);
-  if (err) { $("inlineErr").textContent = err; return; }
-  $("inlineErr").textContent = "";
-  savePayee(vpa, name);
+  const editId = inlineEditId;
+  const err = payeeErrorFor(vpa, name, editId);
+  if (err) { $("inlineErr").textContent = err; $("inlineErr").className = "err"; return; }
+  inlineOpen = false;
+  inlineEditId = null;
+  resetInlineFormLabels();
+  savePayee(vpa, name, editId);
+  updatePayeeUI();
   if (amount) speakCollect();
 });
+$("inlineCancel").addEventListener("click", closeInlineEdit);
+$("payeeAddBtn").addEventListener("click", openInlineAdd);
+$("payeeEditBtn").addEventListener("click", openInlineEdit);
 $("inlineVpa").addEventListener("keydown", (e) => { if (e.key === "Enter") $("inlineName").focus(); });
 $("inlineName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("inlineSave").click(); });
 
@@ -2118,15 +2365,35 @@ $("settingsSheet").addEventListener("click", (e) => { if (e.target === $("settin
 $("setPayeeSave").addEventListener("click", () => {
   const vpa = $("setVpa").value.trim();
   const name = $("setName").value.trim();
-  const err = validatePayee(vpa, name);
+  const editId = settingsAdding ? null : settingsEditId;
+  const err = payeeErrorFor(vpa, name, editId);
   if (err) { $("setPayeeErr").textContent = err; $("setPayeeErr").className = "err"; return; }
-  savePayee(vpa, name);
+  savePayee(vpa, name, editId);
+  settingsAdding = false;
+  settingsEditId = activePayeeId;
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
   $("setPayeeErr").textContent = "Saved ✓";
   $("setPayeeErr").className = "err ok";
-  updatePayeeUI();
-  updateQR();
   if (amount) speakCollect();
 });
+$("setPayeeNewBtn").addEventListener("click", () => {
+  settingsAdding = true;
+  settingsEditId = null;
+  $("setPayeeErr").textContent = "";
+  $("setPayeeErr").className = "err";
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
+  $("setVpa").focus();
+});
+$("setPayeeCancel").addEventListener("click", () => {
+  if (!payees.length) return;
+  settingsAdding = false;
+  settingsEditId = activePayeeId;
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
+});
+$("setPayeeDeleteBtn").addEventListener("click", deleteSettingsPayee);
 $("sttEngine").addEventListener("change", () => {
   sttEngine = $("sttEngine").value === "shruti" ? "shruti" : "browser";
   store.set("sttEngine", sttEngine);
@@ -2225,6 +2492,7 @@ window.addEventListener("offline", updateNet);
 
 // ---------- init ----------
 buildKeys();
+renderPayeeChips();
 updatePayeeUI();
 applyLanguages();
 renderCollect();

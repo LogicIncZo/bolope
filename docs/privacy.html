@@ -40,7 +40,7 @@
   <h2>What stays on your device</h2>
   <p>Everything BoloPe stores lives in your browser's <code>localStorage</code> for this site and in the browser's Cache Storage:</p>
   <ul>
-    <li>Your UPI ID (VPA) and payee name, if you enter them for the Collect QR.</li>
+    <li>Your saved payee profiles for the Collect QR — up to 12 pairs of UPI ID (VPA) and payee name — and which profile is active. Everything stays in this browser and never leaves the phone.</li>
     <li>Your language choices (I speak / They speak), microphone engine choice, auto-announce and slow-voice preferences, payment mode choices (UPI / Cash), recent amounts and onboarding state.</li>
     <li>Cached app assets (HTML, JavaScript, the QR encoder WebAssembly module, QR scanner code, icons, the small recorded fallback phrase clips, and — if you used the on-device voice — the speech model file).</li>
   </ul>
@@ -55,7 +55,7 @@
   </ul>
 
   <h2>Camera and QR scanning</h2>
-  <p>In Pay mode, scanning a UPI QR uses your camera or a photo you pick. In Collect, you can optionally scan your own UPI QR to fill your UPI ID and payee name instead of typing them. Decoding happens on the device; the camera image or photo is not uploaded anywhere. BoloPe only reads the UPI intent (<code>upi://pay?...</code>) encoded in the QR.</p>
+  <p>In Pay mode, scanning a UPI QR uses your camera or a photo you pick. In Collect, you can optionally scan your own UPI QR to fill a saved payee profile's UPI ID and payee name instead of typing them. Decoding happens on the device; the camera image or photo is not uploaded anywhere. BoloPe only reads the UPI intent (<code>upi://pay?...</code>) encoded in the QR.</p>
 
   <h2>Payments</h2>
   <p>BoloPe does not process payments and never connects to banks or UPI systems. If you choose UPI, it builds a <code>upi://pay?...</code> link and, when you tap "Open UPI app", hands that link to the payment app on your phone; the payment app's own privacy policy applies from there. If you choose Cash, BoloPe only shows the amount and speaks the cash phrase — no payment data is generated or sent.</p>
