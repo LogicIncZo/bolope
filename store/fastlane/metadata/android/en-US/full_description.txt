@@ -1,0 +1,29 @@
+Bolo Pay is a free, offline helper for shops where the merchant and customer do not share a language. Speak the amount, show a UPI QR, scan a QR to hear the amount, or show and say phrases — in 11 Indian languages.
+
+It is an open-source PWA built on the Blood WebAssembly QR encoder. No account, no ads, no tracking.
+
+Tutorial:
+
+1 · Start: On first open, pick “I speak” and “They speak”, then tap Start.
+
+2 · Collect: Tap the mic and say the amount, or tap the amount to type it. Show the QR to the customer; the phone says the amount in their language.
+
+3 · Pay: Open Pay and scan the merchant's UPI QR with the camera, or pick a QR photo. The phone reads the amount to you in your language. Tap Open UPI app to pay.
+
+4 · Talk: Open Talk to show an amount on the screen and hear it in either language. Tap a phrase card to say it to the other person.
+
+5 · Change languages: Change languages any time from Settings or the pill at the top of Collect.
+
+6 · Offline: Works offline after the first load. Add your UPI ID once in Collect to show your own QR.
+
+Privacy:
+
+• No account, no server, no analytics. Your UPI ID, name and settings stay in this phone's browser storage.
+
+• Browser voice sends the amount you speak to your browser's speech service (Google or Apple) while online. Choose On-device Shruti in Settings to keep audio on the phone after a one-time ~30 MB model download.
+
+• Scanning a QR happens on the phone; the camera image never leaves it. “Open UPI app” hands the payment link to your UPI app.
+
+• Clearing this site's data in your browser erases everything Bolo Pay stored. Source code: github.com/LogicIncZo/upiqr-blood.
+
+Open source (MIT): https://github.com/LogicIncZo/upiqr-blood

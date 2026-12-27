@@ -1,3 +1,7 @@
 /upiqr
 *.o
 node_modules/
+store/android.keystore
+store/fingerprint.txt
+store/releases/
+store/android-project/node_modules/

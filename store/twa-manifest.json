@@ -1,0 +1,48 @@
+{
+  "packageId": "io.github.logicinczo.bolopay",
+  "host": "logicinczo.github.io",
+  "name": "Bolo Pay",
+  "launcherName": "Bolo Pay",
+  "display": "standalone",
+  "themeColor": "#14532d",
+  "themeColorDark": "#14130f",
+  "navigationColor": "#14532d",
+  "navigationColorDark": "#14130f",
+  "navigationDividerColor": "#14532d",
+  "navigationDividerColorDark": "#14130f",
+  "backgroundColor": "#f6f4ef",
+  "enableNotifications": false,
+  "startUrl": "/upiqr-blood/pay.html",
+  "iconUrl": "https://logicinczo.github.io/upiqr-blood/icons/icon-512.png",
+  "maskableIconUrl": "https://logicinczo.github.io/upiqr-blood/icons/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "bolopay"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Collect",
+      "shortName": "Collect",
+      "url": "/upiqr-blood/pay.html",
+      "chosenIconUrl": "https://logicinczo.github.io/upiqr-blood/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://logicinczo.github.io/upiqr-blood/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://logicinczo.github.io/upiqr-blood/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

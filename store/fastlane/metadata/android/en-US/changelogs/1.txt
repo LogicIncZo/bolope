@@ -1,0 +1,1 @@
+First release: Collect (speak amount, show UPI QR), Pay (scan QR, hear amount), Talk (amount board + phrase cards), 11 languages, offline PWA.

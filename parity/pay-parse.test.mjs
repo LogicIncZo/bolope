@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, extractDigits, amountToWords, formatINR, CUSTOMER_LANGS, INPUT_LANGS, PHRASES, normalizeDigits } from "../docs/pay-parse.js";
+import { INFO_TEXT } from "../docs/info-i18n.js";
 
 const cases = [
   // digits
@@ -85,4 +86,17 @@ test("studio: pay phrases, rupee words and phrase cards cover all languages", ()
   assert.equal(PHRASES.length, 4);
   for (const ph of PHRASES) for (const l of CUSTOMER_LANGS) assert.ok(ph.tr[l.code], `${l.code} missing phrase`);
   for (const l of INPUT_LANGS) assert.ok(l.rupee.length > 0, l.code);
+});
+
+test("studio: About / Privacy / Tutorial text exists in all 11 languages", () => {
+  assert.deepEqual(Object.keys(INFO_TEXT).sort(), CUSTOMER_LANGS.map((l) => l.code).sort());
+  for (const l of CUSTOMER_LANGS) {
+    const t = INFO_TEXT[l.code];
+    assert.ok(t, l.code);
+    for (const k of ["about", "privacy", "tutorial", "listen", "stop", "close"]) assert.ok(t.ui[k] && t.ui[k].length > 0, `${l.code} ui.${k}`);
+    assert.ok(t.about.length >= 2 && t.about.every((x) => x.length > 20), `${l.code} about`);
+    assert.ok(t.privacy.length >= 4 && t.privacy.every((x) => x.length > 20), `${l.code} privacy`);
+    assert.equal(t.tutorial.length, 6, `${l.code} tutorial steps`);
+    for (const s of t.tutorial) assert.ok(s.title && s.text && s.text.length > 10, `${l.code} step`);
+  }
 });

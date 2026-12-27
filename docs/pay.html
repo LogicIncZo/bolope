@@ -109,6 +109,18 @@
   .onb-sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
   .onboard-card .row-label { margin-top: 4px; }
 
+  #infoOverlay { z-index: 60; }
+  .info-inner { width: 100%; max-width: 520px; margin: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-weight: 800; }
+  .info-tabs { display: flex; gap: 6px; margin: 10px 0; }
+  .ptab { flex: 1; border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 10px; padding: 9px 6px; font-size: 14px; font-weight: 700; }
+  .ptab[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .info-body { margin-top: 8px; }
+  .info-body p, .info-body li { font-size: 15px; line-height: 1.5; }
+  .info-body ul { padding-left: 20px; margin: 0; }
+  .info-step { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--bg); }
+  .info-step b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .info-step span { font-size: 14px; }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
   .tab { flex: 1; border: 0; background: transparent; color: var(--muted); border-radius: 12px; padding: 6px 4px; font-size: 18px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.1; }
   .tab span { font-size: 11px; font-weight: 700; }
@@ -228,6 +240,26 @@
     <div class="row-label" style="margin-top:14px">They speak</div>
     <div class="chips" id="onbTheirChips"></div>
     <button id="onbStart" class="primary">Start →</button>
+    <button id="onbInfo" class="ghost wide">About · Privacy · Tutorial</button>
+  </div>
+</div>
+
+<!-- about / privacy / tutorial -->
+<div id="infoOverlay" class="overlay hidden">
+  <div class="info-inner">
+    <div class="info-head"><span>Bolo Pay</span><button id="infoClose" class="ghost">Close</button></div>
+    <div class="chips" id="infoLangs"></div>
+    <div class="info-tabs">
+      <button type="button" class="ptab" data-sec="about" aria-pressed="true">About</button>
+      <button type="button" class="ptab" data-sec="privacy" aria-pressed="false">Privacy</button>
+      <button type="button" class="ptab" data-sec="tutorial" aria-pressed="false">Tutorial</button>
+    </div>
+    <div class="btn-row">
+      <button id="infoSpeak" class="primary">🔊 Listen</button>
+      <button id="infoStop" class="ghost">⏹ Stop</button>
+    </div>
+    <div id="infoBody" class="info-body"></div>
+    <p class="note">Privacy page: <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · Source: github.com/LogicIncZo/upiqr-blood · MIT</p>
   </div>
 </div>
 
@@ -264,6 +296,7 @@
 
     <div class="sec">
       <div class="sec-title">App</div>
+      <button id="infoBtn" class="ghost wide">ℹ️ About, privacy &amp; tutorials</button>
       <button id="installBtn" class="ghost wide hidden">📲 Install app</button>
       <button id="replayOnboard" class="ghost wide">Change languages</button>
       <p class="note">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
@@ -283,6 +316,7 @@
 <script src="vendor/jsQR.js"></script>
 <script type="module">
 import { parseAmount, amountToWords, formatINR, INPUT_LANGS, CUSTOMER_LANGS, PHRASES } from "./pay-parse.js";
+import { INFO_TEXT } from "./info-i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -1026,6 +1060,96 @@ function openSettings() {
   $("settingsSheet").classList.remove("hidden");
 }
 
+// ---------- About / Privacy / Tutorial (localized text + voice) ----------
+let infoSec = "about";
+let infoLangCode = inputLang.code;
+
+function openInfo(sec) {
+  infoSec = sec || "about";
+  infoLangCode = inputLang.code;
+  chipRow($("infoLangs"), CUSTOMER_LANGS, () => infoLangCode, (l) => { infoLangCode = l.code; renderInfo(); });
+  renderInfo();
+  $("infoOverlay").classList.remove("hidden");
+}
+
+function renderInfo() {
+  const t = INFO_TEXT[infoLangCode] || INFO_TEXT["en-IN"];
+  const ui = t.ui || INFO_TEXT["en-IN"].ui;
+  for (const b of document.querySelectorAll(".ptab")) {
+    b.textContent = ui[b.dataset.sec] || b.dataset.sec;
+    b.setAttribute("aria-pressed", String(b.dataset.sec === infoSec));
+  }
+  $("infoClose").textContent = ui.close;
+  $("infoSpeak").textContent = "🔊 " + ui.listen;
+  $("infoStop").textContent = "⏹ " + ui.stop;
+  const body = $("infoBody");
+  body.innerHTML = "";
+  if (infoSec === "about") {
+    for (const p of t.about) {
+      const el = document.createElement("p");
+      el.textContent = p;
+      body.appendChild(el);
+    }
+  } else if (infoSec === "privacy") {
+    const ul = document.createElement("ul");
+    for (const item of t.privacy) {
+      const li = document.createElement("li");
+      li.style.marginBottom = "8px";
+      li.textContent = item;
+      ul.appendChild(li);
+    }
+    body.appendChild(ul);
+  } else {
+    for (const step of t.tutorial) {
+      const d = document.createElement("div");
+      d.className = "info-step";
+      const b = document.createElement("b");
+      b.textContent = step.title;
+      const sp = document.createElement("span");
+      sp.textContent = step.text;
+      d.append(b, sp);
+      body.appendChild(d);
+    }
+  }
+}
+
+function infoChunks(text, max = 180) {
+  const parts = String(text).match(/[^.!?।॥]+[.!?।॥]+\s*|[^.!?।॥]+$/g) || [String(text)];
+  const out = [];
+  let cur = "";
+  for (const p of parts) {
+    if ((cur + p).length > max && cur) { out.push(cur.trim()); cur = p; }
+    else cur += p;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+function infoSpeak() {
+  if (!("speechSynthesis" in window)) return;
+  const t = INFO_TEXT[infoLangCode] || INFO_TEXT["en-IN"];
+  let texts = [];
+  if (infoSec === "about") texts = t.about;
+  else if (infoSec === "privacy") texts = t.privacy;
+  else texts = t.tutorial.flatMap((s) => [s.title, s.text]);
+  const lang = infoLangCode;
+  const pieces = texts.flatMap((x) => infoChunks(x));
+  try { speechSynthesis.cancel(); } catch {}
+  const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+  let v = voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === lang.toLowerCase());
+  if (!v) v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+  for (const piece of pieces) {
+    const u = new SpeechSynthesisUtterance(piece);
+    u.lang = lang;
+    if (v) u.voice = v;
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+  }
+}
+
+function infoStop() { try { speechSynthesis.cancel(); } catch {} }
+function closeInfo() { infoStop(); $("infoOverlay").classList.add("hidden"); }
+
 // ---------- modes ----------
 function setMode(m) {
   if (!["collect", "pay", "talk"].includes(m)) m = "collect";
@@ -1120,6 +1244,14 @@ $("talkSpeakTheirs").addEventListener("click", () => {
   if (!talkAmount) { openKeypad("talk"); return; }
   speakText(`${talkAmount} ${custLang.rupee}`, custLang.code, true);
 });
+
+$("infoBtn").addEventListener("click", () => { $("settingsSheet").classList.add("hidden"); openInfo("about"); });
+$("onbInfo").addEventListener("click", () => openInfo("about"));
+$("infoClose").addEventListener("click", closeInfo);
+$("infoOverlay").addEventListener("click", (e) => { if (e.target === $("infoOverlay")) closeInfo(); });
+$("infoSpeak").addEventListener("click", infoSpeak);
+$("infoStop").addEventListener("click", infoStop);
+for (const b of document.querySelectorAll(".ptab")) b.addEventListener("click", () => { infoSec = b.dataset.sec; renderInfo(); });
 
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setMode(b.dataset.mode));
 

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolo Pay — Privacy Policy</title>
+<meta name="description" content="Bolo Pay privacy policy: no accounts, no servers, no analytics. What stays on your phone, what leaves it and when.">
+<meta name="theme-color" content="#14532d">
+<style>
+  :root { --bg: #f6f4ef; --fg: #1c1a17; --muted: #5f5a52; --card: #fff; --line: #ddd6c9; --accent: #14532d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14130f; --fg: #f1ede4; --muted: #a7a094; --card: #1e1c17; --line: #35322a; --accent: #22c55e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 18px 64px; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 26px 0 6px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
+  .card p, .card li { font-size: 15px; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li { margin-bottom: 6px; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  a { color: var(--accent); }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; margin-bottom: 14px; }
+  .logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 800; }
+  @media (prefers-color-scheme: dark) { .logo { color: #06240f; } }
+  footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./pay.html"><span class="logo">₹</span> Bolo Pay</a>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Effective 27 December 2026 · Bolo Pay is a free, open-source offline PWA at <code>logicinczo.github.io/upiqr-blood/pay.html</code></p>
+
+  <div class="card">
+    <strong>In one sentence:</strong> Bolo Pay has no account, no server of its own, no analytics and no ads; the only data that can leave your phone are the speech you dictate to your browser's speech service when "Browser voice" is selected, and the one-time model download from Hugging Face when you pick an on-device voice.
+  </div>
+
+  <h2>What stays on your device</h2>
+  <p>Everything Bolo Pay stores lives in your browser's <code>localStorage</code> for this site and in the browser's Cache Storage:</p>
+  <ul>
+    <li>Your UPI ID (VPA) and payee name, if you enter them for the Collect QR.</li>
+    <li>Your language choices (I speak / They speak), microphone engine choice, auto-announce preference and onboarding state.</li>
+    <li>Cached app assets (HTML, JavaScript, the QR encoder WebAssembly module, QR scanner code, icons, and — if you used the on-device voice — the speech model file).</li>
+  </ul>
+  <p>This data never leaves your phone through Bolo Pay. You can erase it at any time by clearing this site's data in your browser settings.</p>
+
+  <h2>Microphone and speech recognition</h2>
+  <ul>
+    <li><strong>Browser voice (default, online):</strong> the Web Speech API is provided by your browser. In Chrome and Edge, audio is sent to Google's speech service; in Safari it uses Apple's recognition. This happens while you are online and the microphone is active. See your browser vendor's privacy policy for how they handle it. Bolo Pay does not receive your audio.</li>
+    <li><strong>On-device Shruti (optional):</strong> after a one-time download of the language model (about 30 MB) from Hugging Face, speech recognition runs entirely inside this page using WebAssembly and a Web Worker. Audio and transcripts stay on the phone. The download request exposes your IP address to Hugging Face, like any web download; no audio is sent.</li>
+    <li>You can always use the amount keypad instead of the microphone.</li>
+  </ul>
+
+  <h2>Camera and QR scanning</h2>
+  <p>In Pay mode, scanning a UPI QR uses your camera or a photo you pick. Decoding happens on the device; the camera image or photo is not uploaded anywhere. Bolo Pay only reads the UPI intent (<code>upi://pay?...</code>) encoded in the QR.</p>
+
+  <h2>Payments</h2>
+  <p>Bolo Pay does not process payments and never connects to banks or UPI systems. It builds a <code>upi://pay?...</code> link and, when you tap "Open UPI app", hands that link to the payment app on your phone. The payment app's own privacy policy applies from there.</p>
+
+  <h2>Network requests</h2>
+  <ul>
+    <li>The app is hosted on GitHub Pages; like any website, GitHub may log standard request data (IP address, user agent) when your browser loads the page.</li>
+    <li>Optional on-device voice models are downloaded from <code>huggingface.co</code> once per language, only if you choose that feature.</li>
+    <li>There are no analytics, no advertising networks, no tracking pixels, no crash reporters and no Bolo Pay servers.</li>
+  </ul>
+
+  <h2>Sharing and selling data</h2>
+  <p>Bolo Pay does not collect, share, sell or rent personal data. There is no account to sign up for and no way for the developers to identify you through the app.</p>
+
+  <h2>Children</h2>
+  <p>Bolo Pay is a general-purpose utility that does not collect personal data from anyone, including children.</p>
+
+  <h2>Changes</h2>
+  <p>Changes to this policy will be published on this page in the open source repository, with a new effective date.</p>
+
+  <h2>Source code and licences</h2>
+  <ul>
+    <li>Bolo Pay: MIT licence — <a href="https://github.com/LogicIncZo/upiqr-blood">github.com/LogicIncZo/upiqr-blood</a></li>
+    <li>QR encoder: Blood port of bhar4t/upiqr (MIT), compiled to WebAssembly.</li>
+    <li>QR decoder: jsQR (Apache-2.0).</li>
+    <li>Optional on-device speech: Udgam Labs Shruti models and Cactus needle engine (Apache-2.0).</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions or issues: open an issue at <a href="https://github.com/LogicIncZo/upiqr-blood/issues">github.com/LogicIncZo/upiqr-blood/issues</a>.</p>
+
+  <footer>Bolo Pay is a free, offline transaction helper by LogicIncZo / CashlessConsumer. <a href="./pay.html">Back to Bolo Pay</a></footer>
+</main>
+</body>
+</html>

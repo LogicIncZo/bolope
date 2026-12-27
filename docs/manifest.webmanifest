@@ -10,8 +10,59 @@
   "theme_color": "#14532d",
   "lang": "en-IN",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./pay.html",
+  "categories": [
+    "finance",
+    "utilities",
+    "productivity"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/1-onboarding.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Choose the two languages"
+    },
+    {
+      "src": "screenshots/2-collect-hindi.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Collect: amount, UPI QR and spoken alert"
+    },
+    {
+      "src": "screenshots/3-pay-scan.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Pay: scan a QR and hear the amount"
+    },
+    {
+      "src": "screenshots/4-talk-tamil.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Talk: amount board and phrase cards"
+    }
   ]
 }

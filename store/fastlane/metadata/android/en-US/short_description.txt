@@ -1,0 +1,1 @@
+Offline UPI QR + voice helper for shops without a common language
