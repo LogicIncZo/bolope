@@ -1,7 +1,7 @@
-// AudioWorklet for the Shruti browser example: hands microphone samples to the page as mono float blocks of 4,096
-// samples at the audio context's own rate (usually 44.1 or 48 kHz). The page converts them to 16 kHz. Nothing leaves
-// the device.
-class ShrutiCapture extends AudioWorkletProcessor {
+// AudioWorklet for on-device voice capture: hands microphone samples to the page as mono float blocks of 4,096
+// samples at the audio context's own rate (usually 44.1 or 48 kHz). The page converts them to 16 kHz and sends
+// them to the TinyASR worker. Nothing leaves the device.
+class BoloPeCapture extends AudioWorkletProcessor {
   constructor() {
     super()
     this.block = new Float32Array(4096)
@@ -46,4 +46,4 @@ class ShrutiCapture extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('shruti-capture', ShrutiCapture)
+registerProcessor('bolo-capture', BoloPeCapture)

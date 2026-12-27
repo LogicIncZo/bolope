@@ -20,10 +20,10 @@ Privacy:
 
 • No account, no server, no analytics. Your UPI ID, name and settings stay in this phone's browser storage.
 
-• Browser voice sends the amount you speak to your browser's speech service (Google or Apple) while online. Choose On-device Shruti in Settings to keep audio on the phone after a one-time ~30 MB model download.
+• Browser voice sends the amount you speak to your browser's speech service (Google or Apple) while online. Choose On-device TinyASR in Settings to keep audio on the phone after a one-time ~35 MB model download.
 
 • Scanning a QR happens on the phone; the camera image never leaves it. “Open UPI app” hands the payment link to your UPI app.
 
 • Clearing this site's data in your browser erases everything BoloPe stored. Source code: github.com/LogicIncZo/bolope.
 
-Open source (MIT): https://github.com/LogicIncZo/bolope
+Open source (GPL-3.0-or-later): https://github.com/LogicIncZo/bolope

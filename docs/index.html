@@ -819,10 +819,10 @@
       <div class="sec-title" data-i18n="voiceInput">Voice input (Collect mic)</div>
       <select id="sttEngine" aria-label="Speech engine" data-i18n-aria-label="speechEngineAria">
         <option value="browser" data-i18n="browserVoiceOpt">Browser voice (online)</option>
-        <option value="shruti" data-i18n="shrutiVoiceOpt">On-device Shruti (30 MB once, offline)</option>
+        <option value="tinyasr" data-i18n="tinyasrVoiceOpt">On-device TinyASR (~35 MB once, offline)</option>
       </select>
       <p class="note" data-i18n="voiceInputNote">Browser voice sends audio to your browser's speech service (Google/Apple). On-device keeps audio on this phone after a one-time model download. The keypad always works without either.</p>
-      <div id="shrutiNote" class="heard"></div>
+      <div id="tinyasrNote" class="heard"></div>
     </div>
     <div class="card sec">
       <div class="sec-title" data-i18n="voiceOutput">Voice output</div>
@@ -886,7 +886,7 @@
       <button id="infoStop" class="ghost">⏹ Stop</button>
     </div>
     <div id="infoBody" class="info-body"></div>
-    <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">🎬 66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · MIT</span> · <span class="app-version">v0.0.1</span></p>
+    <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">🎬 66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · GPL-3.0-or-later</span> · <span class="app-version">v0.0.1</span></p>
   </div>
 </div>
 
@@ -1048,7 +1048,8 @@ let announce = store.get("announce", true);
 let keypadValue = "";
 let keypadTarget = "collect";
 let lastTranscript = "";
-let sttEngine = store.get("sttEngine", "browser") === "shruti" ? "shruti" : "browser";
+const storedStt = store.get("sttEngine", "browser");
+let sttEngine = storedStt === "shruti" || storedStt === "tinyasr" ? "tinyasr" : "browser";
 let currentMode = "collect";
 let onbMy = inputLang.code;
 let onbTheir = custLang.code;
@@ -1907,8 +1908,8 @@ let listening = false;
 let lastInterim = "";
 
 function updateMicLabel() {
-  const idle = sttEngine === "shruti" ? tr("micIdleShruti") : tr("micIdleBrowser");
-  const active = sttEngine === "shruti" ? tr("micListeningShruti") : tr("micListening");
+  const idle = sttEngine === "tinyasr" ? tr("micIdleTinyasr") : tr("micIdleBrowser");
+  const active = sttEngine === "tinyasr" ? tr("micListeningTinyasr") : tr("micListening");
   $("micLabel").textContent = listening ? active : idle;
 }
 
@@ -1988,68 +1989,91 @@ function rejectTranscript(text) {
   openKeypad("collect");
 }
 
-// ---------- on-device STT: Udgam Labs Shruti (Cactus needle wasm, Apache-2.0) ----------
-const SHRUTI_SR = 16000;
-const SHRUTI_MODELS = {
-  "hi-IN": { model: "Hindi", url: "https://huggingface.co/udgamlabs/Shruti/resolve/main/shruti.cact", sha256: "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065", bytes: 29546527, lang: null },
-  "en-IN": { model: "Hindi", url: "https://huggingface.co/udgamlabs/Shruti/resolve/main/shruti.cact", sha256: "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065", bytes: 29546527, lang: "en" },
-  "ta-IN": { model: "Tamil", url: "https://huggingface.co/udgamlabs/shruti-tamil/resolve/main/shruti-tamil.cact", sha256: "8202f454350fb9ca2d2115ef5e81332c99de93b7c2f7c06fc9d2457995a4dec8", bytes: 29743335, lang: null },
-  "te-IN": { model: "Telugu", url: "https://huggingface.co/udgamlabs/shruti-telugu/resolve/main/shruti-telugu.cact", sha256: "197166720f32163bc2102ebf9dc0374d51ec9928175649071da92d943cca0d9e", bytes: 29742633, lang: null },
-  "kn-IN": { model: "Kannada", url: "https://huggingface.co/udgamlabs/shruti-kannada/resolve/main/shruti-kannada.cact", sha256: "492cdfdea934061edfefd14f2bd1e0255468adc8d0f0e3e9c2847cee69d5d5d8", bytes: 29742447, lang: null },
-  "ml-IN": { model: "Malayalam", url: "https://huggingface.co/udgamlabs/shruti-malayalam/resolve/main/shruti-malayalam.cact", sha256: "5c8e3904c6fcbe984a26140835026ebb30f0df29596860ca5b9dabdc64513372", bytes: 29743065, lang: null },
-  "mr-IN": { model: "Marathi", url: "https://huggingface.co/udgamlabs/shruti-marathi/resolve/main/shruti-marathi.cact", sha256: "f51a92944cc25515e703518cfef5ec9c52bf0db4cf91741530ebdded1df5bb05", bytes: 29659445, lang: null },
-  "bn-IN": { model: "Bengali", url: "https://huggingface.co/udgamlabs/shruti-bengali/resolve/main/shruti-bengali.cact", sha256: "0a423c25f534e2099b43bc4e826018978c44a9f523cea19125686883a2a7c572", bytes: 29742459, lang: null },
-  "gu-IN": { model: "Gujarati", url: "https://huggingface.co/udgamlabs/shruti-gujarati/resolve/main/shruti-gujarati.cact", sha256: "23fd52c8edb36b24383c70b82d6dd21bfa7b070ca1606b15510e75bbf3822e1f", bytes: 29742045, lang: null },
-  "pa-IN": { model: "Punjabi", url: "https://huggingface.co/udgamlabs/shruti-punjabi/resolve/main/shruti-punjabi.cact", sha256: "30d8f09ceac37a0d009f480896e3daac123dde94d1e2e913a0983ecdcde7fa36", bytes: 29742303, lang: null },
-  "or-IN": { model: "Odia", url: "https://huggingface.co/udgamlabs/shruti-odia/resolve/main/shruti-odia.cact", sha256: "e2818089abbd521b2224c01eec0d40e926673427d1abb0f78c27ebcfef71541d", bytes: 29742249, lang: null },
+// ---------- on-device STT: TinyASR (WebAssembly, GPL-3.0-or-later) ----------
+const TINYASR_SR = 16000;
+const TINYASR_BASE = "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/";
+const TINYASR_PACKS = {
+  "en-ru-uk.tzf.gz": { url: TINYASR_BASE + "en-ru-uk.tzf.gz", sha256: "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53", bytes: 33400935, model: "English" },
+  "hi-mr-ur.tzf.gz": { url: TINYASR_BASE + "hi-mr-ur.tzf.gz", sha256: "5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840", bytes: 31845599, model: "Hindi, Marathi, Urdu" },
+  "ta-te-kn-ml.tzf.gz": { url: TINYASR_BASE + "ta-te-kn-ml.tzf.gz", sha256: "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853", bytes: 38749394, model: "Tamil, Telugu, Kannada, Malayalam" },
+  "bn.tzf.gz": { url: TINYASR_BASE + "bn.tzf.gz", sha256: "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791", bytes: 35834382, model: "Bengali" },
+  "gu-bn-pa-si-or-as.tzf.gz": { url: TINYASR_BASE + "gu-bn-pa-si-or-as.tzf.gz", sha256: "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d", bytes: 38290793, model: "Gujarati, Punjabi, Odia" },
 };
-const shy = { worker: null, readyCode: null, mic: null, busy: false, waiting: new Map(), nextId: 1, activeCode: null };
+const TINYASR_MODELS = {
+  "en-IN": { file: "en-ru-uk.tzf.gz", lang: "en" },
+  "hi-IN": { file: "hi-mr-ur.tzf.gz", lang: "hi" },
+  "mr-IN": { file: "hi-mr-ur.tzf.gz", lang: "mr" },
+  "ta-IN": { file: "ta-te-kn-ml.tzf.gz", lang: "ta" },
+  "te-IN": { file: "ta-te-kn-ml.tzf.gz", lang: "te" },
+  "kn-IN": { file: "ta-te-kn-ml.tzf.gz", lang: "kn" },
+  "ml-IN": { file: "ta-te-kn-ml.tzf.gz", lang: "ml" },
+  "bn-IN": { file: "bn.tzf.gz", lang: "bn" },
+  "gu-IN": { file: "gu-bn-pa-si-or-as.tzf.gz", lang: "gu" },
+  "pa-IN": { file: "gu-bn-pa-si-or-as.tzf.gz", lang: "pa" },
+  "or-IN": { file: "gu-bn-pa-si-or-as.tzf.gz", lang: "or" },
+};
+const tiny = { worker: null, pack: null, activeCode: null, busy: false, mic: null, waiting: new Map(), nextId: 1 };
 const mb = (b) => (b / 1e6).toFixed(1);
 
-function resetShruti() {
-  if (shy.worker) { try { shy.worker.terminate(); } catch {} }
-  shy.worker = null;
-  shy.readyCode = null;
-  shy.waiting.clear();
+function resetTinyasr(reason) {
+  if (tiny.worker) { try { tiny.worker.terminate(); } catch {} }
+  tiny.worker = null;
+  tiny.pack = null;
+  for (const wr of tiny.waiting.values()) wr.reject(reason instanceof Error ? reason : new Error(tr("tinyasrNoSpeech")));
+  tiny.waiting.clear();
 }
 
-function ensureShruti(code) {
-  const cfg = SHRUTI_MODELS[code];
-  if (!cfg) return Promise.reject(new Error(tr("shrutiNoModel")));
-  if (shy.worker && shy.readyCode === code) return Promise.resolve();
-  resetShruti();
-  const w = new Worker("shruti-worker.js");
-  shy.worker = w;
+function ensureTinyasr(code) {
+  const cfg = TINYASR_MODELS[code];
+  if (!cfg) return Promise.reject(new Error(tr("tinyasrNoModel")));
+  const pack = TINYASR_PACKS[cfg.file];
+  if (!pack) return Promise.reject(new Error(tr("tinyasrNoModel")));
+  if (tiny.worker && tiny.pack === cfg.file) return Promise.resolve();
+  resetTinyasr();
+  const w = new Worker("tinyasr-worker.js");
+  tiny.worker = w;
   return new Promise((resolve, reject) => {
+    const fail = (err) => {
+      if (tiny.worker === w) resetTinyasr();
+      reject(err);
+    };
     w.onmessage = (e) => {
       const m = e.data || {};
       if (m.type === "progress") {
-        setHeard(tr("shrutiDownloading", { model: cfg.model, loaded: mb(m.loaded), total: mb(m.total) }), "");
+        if (m.stage === "model") {
+          if (m.cached) setHeard(tr("tinyasrPreparing", { model: pack.model }), "");
+          else setHeard(tr("tinyasrDownloading", { model: pack.model, loaded: mb(m.loaded), total: mb(m.total) }), "");
+        }
       } else if (m.type === "ready") {
-        shy.readyCode = code;
+        tiny.pack = cfg.file;
         resolve(m);
-      } else if (m.type === "error" && m.stage === "init") {
-        reject(new Error("Shruti engine: " + m.message));
-      } else if (m.type === "result" || m.type === "error") {
-        const wr = shy.waiting.get(m.id);
+      } else if (m.type === "error") {
+        if (m.stage === "load") fail(new Error("TinyASR engine: " + m.message));
+        else {
+          const wr = tiny.waiting.get(m.id);
+          if (wr) {
+            tiny.waiting.delete(m.id);
+            wr.reject(new Error(m.message));
+          }
+        }
+      } else if (m.type === "result") {
+        const wr = tiny.waiting.get(m.id);
         if (wr) {
-          shy.waiting.delete(m.id);
-          if (m.type === "result") wr.resolve(m);
-          else wr.reject(new Error(m.message));
+          tiny.waiting.delete(m.id);
+          wr.resolve(m);
         }
       }
     };
-    w.onerror = (e) => reject(new Error("Shruti worker failed: " + (e.message || "unknown error")));
-    w.postMessage({ type: "init", url: cfg.url, sha256: cfg.sha256, bytes: cfg.bytes });
+    w.onerror = w.onmessageerror = (e) => fail(new Error("TinyASR worker failed: " + (e.message || "unknown error")));
+    w.postMessage({ type: "load", file: cfg.file, url: pack.url, sha256: pack.sha256, bytes: pack.bytes });
   });
 }
 
-function shrutiTranscribe(pcm) {
-  const cfg = SHRUTI_MODELS[shy.activeCode];
+function tinyasrTranscribe(pcm, lang) {
   return new Promise((resolve, reject) => {
-    const id = shy.nextId++;
-    shy.waiting.set(id, { resolve, reject });
-    shy.worker.postMessage({ type: "transcribe", id, pcm, language: cfg ? cfg.lang : null }, [pcm.buffer]);
+    const id = tiny.nextId++;
+    tiny.waiting.set(id, { resolve, reject });
+    tiny.worker.postMessage({ type: "transcribe", id, pcm, lang }, [pcm.buffer]);
   });
 }
 
@@ -2069,14 +2093,14 @@ function trimSilence(pcm, threshold = 0.008, padSec = 0.15) {
   while (a <= b && Math.abs(pcm[a]) < threshold) a++;
   while (b >= a && Math.abs(pcm[b]) < threshold) b--;
   if (a > b) return pcm.slice(0, 0);
-  const pad = Math.floor(padSec * SHRUTI_SR);
+  const pad = Math.floor(padSec * TINYASR_SR);
   return pcm.slice(Math.max(0, a - pad), Math.min(pcm.length, b + 1 + pad));
 }
 
 async function decodeTo16k(data) {
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const audio = await new Offline(1, 1, SHRUTI_SR).decodeAudioData(data);
-  if (audio.sampleRate !== SHRUTI_SR) throw new Error(tr("shrutiConvertFail"));
+  const audio = await new Offline(1, 1, TINYASR_SR).decodeAudioData(data);
+  if (audio.sampleRate !== TINYASR_SR) throw new Error(tr("tinyasrConvertFail"));
   const out = new Float32Array(audio.length);
   for (let c = 0; c < audio.numberOfChannels; c++) {
     const d = audio.getChannelData(c);
@@ -2085,8 +2109,8 @@ async function decodeTo16k(data) {
   return out;
 }
 
-async function openShrutiMic() {
-  if (!window.isSecureContext || !navigator.mediaDevices) throw new Error(tr("shrutiMicHttps"));
+async function openTinyasrMic() {
+  if (!window.isSecureContext || !navigator.mediaDevices) throw new Error(tr("tinyasrMicHttps"));
   const ctx = new AudioContext();
   const resumed = ctx.resume();
   let media;
@@ -2095,12 +2119,12 @@ async function openShrutiMic() {
   } catch (e) {
     try { ctx.close(); } catch {}
     if (e && e.name === "NotAllowedError") throw new Error(tr("micPermissionDenied"));
-    if (e && e.name === "NotFoundError") throw new Error(tr("shrutiMicNotFound"));
-    throw new Error(tr("shrutiMicOpenFail"));
+    if (e && e.name === "NotFoundError") throw new Error(tr("tinyasrMicNotFound"));
+    throw new Error(tr("tinyasrMicOpenFail"));
   }
   await resumed;
   await ctx.audioWorklet.addModule("capture-worklet.js");
-  const node = new AudioWorkletNode(ctx, "shruti-capture");
+  const node = new AudioWorkletNode(ctx, "bolo-capture");
   const blocks = [];
   node.port.onmessage = (e) => blocks.push(e.data);
   const source = ctx.createMediaStreamSource(media);
@@ -2123,50 +2147,52 @@ async function openShrutiMic() {
   };
 }
 
-async function shrutiClick() {
-  if (shy.busy) return;
-  if (shy.mic) {
-    const m = shy.mic;
-    shy.mic = null;
+async function tinyasrClick() {
+  if (tiny.busy) return;
+  if (tiny.mic) {
+    const m = tiny.mic;
+    tiny.mic = null;
     setListening(false);
-    shy.busy = true;
-    setHeard(tr("shrutiTranscribing"), "");
+    tiny.busy = true;
+    setHeard(tr("tinyasrTranscribing"), "");
     try {
       const { pcm, rate } = await m.stop();
       const pcm16 = trimSilence(await decodeTo16k(pcmToWav16(pcm, rate)));
-      if (pcm16.length < 0.3 * SHRUTI_SR) throw new Error(tr("shrutiShort"));
-      const r = await shrutiTranscribe(pcm16);
+      if (pcm16.length < 0.3 * TINYASR_SR) throw new Error(tr("tinyasrShort"));
+      const cfg = TINYASR_MODELS[tiny.activeCode] || TINYASR_MODELS[inputLang.code];
+      const r = await tinyasrTranscribe(pcm16, cfg.lang);
       const text = (r && r.text) || "";
-      if (!text) throw new Error(tr("shrutiNoSpeech"));
+      if (!text) throw new Error(tr("tinyasrNoSpeech"));
       const parsed = parseBest([text]);
       if (parsed) acceptTranscript(parsed);
       else rejectTranscript(text);
     } catch (e) {
       setHeard(String((e && e.message) || e), "err");
     }
-    shy.busy = false;
+    tiny.busy = false;
     updateMicLabel();
     return;
   }
   const code = inputLang.code;
-  const cfg = SHRUTI_MODELS[code];
-  if (!cfg) { setHeard(tr("shrutiUnavailableLang"), "err"); return; }
-  shy.busy = true;
+  const cfg = TINYASR_MODELS[code];
+  if (!cfg) { setHeard(tr("tinyasrUnavailableLang"), "err"); return; }
+  tiny.busy = true;
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch {} }
   try {
-    if (!shy.worker || shy.readyCode !== code) {
-      setHeard(tr("shrutiPreparing", { model: cfg.model }), "");
-      await ensureShruti(code);
+    const pack = TINYASR_PACKS[cfg.file];
+    if (!tiny.worker || tiny.pack !== cfg.file) {
+      setHeard(tr("tinyasrPreparing", { model: pack.model }), "");
+      await ensureTinyasr(code);
     }
-    shy.activeCode = code;
-    shy.mic = await openShrutiMic();
+    tiny.activeCode = code;
+    tiny.mic = await openTinyasrMic();
     setListening(true);
-    setHeard(tr("micListeningShruti"), "");
+    setHeard(tr("micListeningTinyasr"), "");
   } catch (e) {
-    shy.mic = null;
+    tiny.mic = null;
     setHeard(String((e && e.message) || e), "err");
   }
-  shy.busy = false;
+  tiny.busy = false;
 }
 
 // ---------- keypad (collect / talk / pay) ----------
@@ -3121,7 +3147,7 @@ function updateNet() {
 }
 
 // ---------- wiring ----------
-$("mic").addEventListener("click", () => { if (sttEngine === "shruti") shrutiClick(); else startListening(); });
+$("mic").addEventListener("click", () => { if (sttEngine === "tinyasr") tinyasrClick(); else startListening(); });
 $("amount").addEventListener("click", () => openKeypad("collect"));
 $("keypadClose").addEventListener("click", () => closeKeypad(true));
 $("keypad").addEventListener("click", (e) => { if (e.target === $("keypad")) closeKeypad(true); });
@@ -3221,13 +3247,13 @@ $("setPayeeCancel").addEventListener("click", () => {
 });
 $("setPayeeDeleteBtn").addEventListener("click", deleteSettingsPayee);
 $("sttEngine").addEventListener("change", () => {
-  sttEngine = $("sttEngine").value === "shruti" ? "shruti" : "browser";
+  sttEngine = $("sttEngine").value === "tinyasr" ? "tinyasr" : "browser";
   store.set("sttEngine", sttEngine);
-  if (shy.mic) { try { shy.mic.stop(); } catch {} shy.mic = null; }
+  if (tiny.mic) { try { tiny.mic.stop().catch(() => {}); } catch {} tiny.mic = null; }
   if (listening && rec) { try { rec.stop(); } catch {} }
   setListening(false);
-  if (sttEngine === "shruti") setHeard(tr("shrutiFirstUse"), "");
-  else { resetShruti(); setHeard("", ""); }
+  if (sttEngine === "tinyasr") setHeard(tr("tinyasrFirstUse"), "");
+  else { resetTinyasr(); setHeard("", ""); }
   updateMicLabel();
 });
 $("replayOnboard").addEventListener("click", () => openOnboarding());

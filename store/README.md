@@ -70,7 +70,7 @@ URL. IzzyOnDroid builds/checks and publishes; Droidify users get it by enabling 
 repo (offered in Droidify by default).
 
 ### C. Official F-Droid — visible to every F-Droid/Droidify user
-1. File an RFP: https://gitlab.com/fdroid/rfp/-/issues/new (link source repo, license MIT, category).
+1. File an RFP: https://gitlab.com/fdroid/rfp/-/issues/new (link source repo, license GPL-3.0-or-later, category).
 2. After review, submit an `fdroiddata` merge request with a build recipe that builds the TWA
    from `store/twa-manifest.json` + `store/build-twa.sh` (the wrapper source is generated from the
    Bubblewrap template; commit `store/android-project` after the first local build if the reviewer
@@ -80,14 +80,15 @@ repo (offered in Droidify by default).
 ## Listing facts (also in `listing.md`)
 
 - **App name:** BoloPe · **Package:** `io.github.logicinczo.bolopay` · **Version:** 0.0.1 (1)
-- **License:** MIT (wrapper + app); dependencies: jsQR Apache-2.0, Shruti models/needle Apache-2.0
+- **License:** GPL-3.0-or-later (wrapper + app); dependencies: jsQR Apache-2.0, TinyASR GPL-3.0-or-later + Silero VAD MIT, upstream upiqr MIT
 - **Website / privacy policy:** https://bolope.cashlessconsumer.in/ ·
   https://bolope.cashlessconsumer.in/privacy.html
 - **Source / issues:** https://github.com/LogicIncZo/bolope
 - **Category:** Money (F-Droid); tags: UPI, QR, offline, languages, accessibility
 - **Anti-features:** none (no ads, no tracking, no IAP; core works fully offline. Optional
-  on-device voice downloads a model from Hugging Face once; optional browser voice uses the
-  browser's speech service — both disclosed in the description and privacy policy)
+  on-device voice downloads a pinned 32–38 MB TinyASR model pack once from raw.githubusercontent.com;
+  optional browser voice uses the browser's speech service — both disclosed in the description and
+  privacy policy)
 
 ## Bump checklist for the next release
 

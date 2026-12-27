@@ -10,7 +10,7 @@ This document defines the merchant and consumer personas separately and audits e
 - Instrumentation: `speechSynthesis.speak`, `HTMLMediaElement.play` and `navigator.wakeLock.request/release` were wrapped in the page to record *what* was spoken/played. No audible sound or real microphone/camera was used, so "spoken" below means the app called TTS/played the clip with the stated text, not that a human heard it.
 - Automated checks: `node --test parity/pay-parse.test.mjs` → 60/60 pass (includes UPI and cash phrases, exact English/Hindi/Tamil strings, 7 phrase cards, 11-language UI block parity, multi-page route hooks, display preference hooks, version consistency, all 77 clips + chime, manifest name/share target/shortcuts).
 - **Post-audit pass (later 2026-12-27):** UI design refresh plus an inset amount badge in the QR (ECC H first, then Q/M fallback). Verified in Chromium: the QR now decodes with the badge across 5 cases (Shop One/₹247, a 50-character shop name/₹150000, Tamil shop name/₹125, Hindi shop name/₹5, Big Bazaar/₹99999999), full-screen QR and the 1080×1440 WhatsApp share card both decode to the same UPI intent; role labels and mode hints were shortened (e.g. “How they pay”, “Show the QR — they scan and pay.”) and a bundled Bricolage Grotesque display font was added. Some strings quoted in the earlier rows are the wording from the first audit pass.
-- Not exercised in this pass: real camera QR scanning (`Scan UPI QR`), real microphone speech recognition (browser STT or Shruti), installing the PWA/TWA, and real UPI-app hand-off. QR platform paths were exercised via shared links/QR images and the same rendering/scanning code as earlier tests.
+- Not exercised in this pass: real camera QR scanning (`Scan UPI QR`), real microphone speech recognition (browser STT or TinyASR), installing the PWA/TWA, and real UPI-app hand-off. QR platform paths were exercised via shared links/QR images and the same rendering/scanning code as earlier tests.
 
 ---
 
@@ -35,7 +35,7 @@ This document defines the merchant and consumer personas separately and audits e
 
 **What BoloPe stores for this persona (local only):** `payee` (UPI ID + shop name), `collectPayMode` (`upi` / `cash` / `either`), `inputLang` / `custLang`, `recentAmounts` (last 4), `speechRate`, `chime`, `announce`, onboarding flag, STT engine choice.
 
-**Permissions:** microphone only if the merchant taps the mic (browser voice sends audio to the browser's speech service while online; Shruti keeps it local after ~30 MB per language); camera only if scanning own UPI QR. No account, no location, no contacts.
+**Permissions:** microphone only if the merchant taps the mic (browser voice sends audio to the browser's speech service while online; TinyASR keeps it local after a one-time ~35 MB model pack per language group); camera only if scanning own UPI QR. No account, no location, no contacts.
 
 **Success signals:** amount shown + said correctly; QR present only when UPI is chosen; cash phrase spoken without needing UPI details; customer can confirm payment back.
 
@@ -84,7 +84,7 @@ This document defines the merchant and consumer personas separately and audits e
 - Camera permission may be denied; fallback image/share-link paths matter.
 - May be on a slow phone; QR decode and scanning happen on-device (jsQR).
 - May have no UPI app or prefer cash; the cash path must not depend on a UPI QR.
-- Privacy: scanned images and audio stay on-device; browser voice sends audio to the browser speech service unless Shruti is chosen.
+- Privacy: scanned images and audio stay on-device; browser voice sends audio to the browser speech service unless TinyASR is chosen.
 
 **What BoloPe stores for this persona (local only):** language pair, `payMethod` (`upi` / `cash`), speech preferences; scanned QR data and shared-link stash are consumed and not persisted beyond the active result. No account.
 
@@ -141,7 +141,7 @@ This document defines the merchant and consumer personas separately and audits e
 2. **Manual cash merchant name** — allow optional shop name in the manual cash flow so the spoken phrase can say "Pay ₹75 in cash to <shop>".
 3. **English-only mode labels and helper notes** inside an otherwise 11-language voice product; localise `Payment mode`, `Cash/UPI` chip labels, notes and role tags or add native wording under the icons.
 4. **Recorded fallback clips cover only fixed phrases**; dynamic amount phrases in cash/UPI mode rely on device TTS or the device default voice. Extending the clip approach to a "please pay"/"in cash"/"by UPI" concatenation would help phones with no language voice.
-5. **Browser speech recognition is online/vendor-dependent**; Shruti is ~30 MB per language and has known accuracy misses. Word-number parsers exist only for English, Hindi/Hinglish and Tamil; other languages need digits from the recogniser or the keypad.
+5. **Browser speech recognition is online/vendor-dependent**; TinyASR downloads a 32–38 MB model pack once per language group and has known accuracy misses (Odia synthetic TTS clips failed evaluation). Word-number parsers now cover all 11 app languages, and the keypad remains the fallback.
 6. **Cache bump footgun observed live**: after editing `index.html` without bumping `CACHE`, the service worker kept serving the old page (v11 cache) until the cache version was bumped to v12. Automate the cache version or make navigation network-first.
 7. **No automated browser tests in-repo**; this audit was a scripted headless pass. Add Playwright tests for M5–M7 and C5–C8.
 8. **Accessibility / install**: no focus trap in dialogs, English-only error/helper strings, install prompt only on Chromium `beforeinstallprompt`; TWA assetlinks still pending. Demo video (`demo.mp4`) still shows the old "Bolo Pay" branding and UPI-only script until re-rendered.

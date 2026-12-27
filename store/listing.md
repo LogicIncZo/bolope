@@ -8,7 +8,7 @@
 | Package ID | `io.github.logicinczo.bolopay` |
 | Version | 0.0.1 (versionCode 1) |
 | Category | Money |
-| License | MIT |
+| License | GPL-3.0-or-later |
 | Website | https://bolope.cashlessconsumer.in/ |
 | Privacy policy | https://bolope.cashlessconsumer.in/privacy.html |
 | Source code | https://github.com/LogicIncZo/bolope |
@@ -50,11 +50,11 @@ have paid, I have paid in cash, can I pay in cash or UPI?) spoken on tap.
 
 **Offline & private:** after the first load everything is cached on the phone. No account, no
 server, no analytics. UPI ID and settings stay in the phone's browser. Optional on-device voice
-(Udgam Labs Shruti, Apache-2.0) downloads a ~30 MB model once and then keeps audio on the phone;
+(TinyASR, GPL-3.0-or-later) downloads a 32–38 MB model pack once and then keeps audio on the phone;
 the browser voice option uses the browser's speech service while online. The amount keypad works
 without either.
 
-**Open source:** MIT — https://github.com/LogicIncZo/bolope. QR encoder: Blood port of
+**Open source:** GPL-3.0-or-later — https://github.com/LogicIncZo/bolope. QR encoder: Blood port of
 bhar4t/upiqr (MIT) compiled to WebAssembly. QR decoder: jsQR (Apache-2.0).
 
 ## Screenshots (store/fastlane/metadata/android/en-US/images/phoneScreenshots/)
@@ -75,7 +75,7 @@ changelog for: en-US, hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa
 > BoloPe is an offline, multilingual UPI and cash payment helper for merchants and consumers who
 > do not share a language. It shows a dynamic UPI QR (generated locally with a WebAssembly QR
 > encoder) or speaks cash phrases without any QR, reads merchant QRs aloud, and speaks amounts and
-> phrases in 11 Indian languages. No accounts, no analytics, no tracking; MIT licensed; TWA wrapper
+> phrases in 11 Indian languages. No accounts, no analytics, no tracking; GPL-3.0-or-later licensed; TWA wrapper
 > around the PWA at https://bolope.cashlessconsumer.in/. Privacy policy:
 > https://bolope.cashlessconsumer.in/privacy.html. Source:
 > https://github.com/LogicIncZo/bolope.

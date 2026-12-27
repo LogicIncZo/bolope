@@ -48,6 +48,30 @@ for (const [text, lang, expected] of cases) {
   });
 }
 
+test("word parsers cover all 11 app languages", () => {
+  const extra = [
+    ["डेढ़ हज़ार रुपये", "hi-IN", "1500"], ["साढ़े तीन हज़ार", "hi-IN", "3500"],
+    ["ஆயிரத்து ஐநூறு ரூபாய்", "ta-IN", "1500"], ["ஐநூறு ரூபாய்", "ta-IN", "500"],
+    ["రెండు వందల నలభై ఏడు రూపాయలు", "te-IN", "247"], ["వెయ్యి ఐదు వందల రూపాయలు", "te-IN", "1500"],
+    ["ಇನ್ನೂರ ನಲವತ್ತೇಳು ರೂಪಾಯಿ", "kn-IN", "247"], ["ಒಂದೂವರೆ ಸಾವಿರ ರೂಪಾಯಿ", "kn-IN", "1500"],
+    ["ಒಂದು ಸಾವಿರ ಇನ್ನೂರು ಮೂವತ್ತನಾಲ್ಕು", "kn-IN", "1234"],
+    ["ആയിരത്തി അഞ്ഞൂറ് രൂപ", "ml-IN", "1500"], ["അമ്പത്തി എട്ട് രൂപ", "ml-IN", "58"],
+    ["ആയിരത്തി ഇരുനൂറ്റി മുപ്പത്തിനാല് രൂപ", "ml-IN", "1234"],
+    ["दोनशे सत्तेचाळीस रुपये", "mr-IN", "247"], ["एक हजार पाचशे रुपये", "mr-IN", "1500"],
+    ["बाराशे चौतीस रुपये", "mr-IN", "1234"],
+    ["দুশো সাতচল্লিশ টাকা", "bn-IN", "247"], ["এক হাজার পাঁচশ টাকা", "bn-IN", "1500"],
+    ["এক হাজার দুইশ চৌত্রিশ টাকা", "bn-IN", "1234"],
+    ["બસો સુડતાલીસ રૂપિયા", "gu-IN", "247"], ["એક હજાર બસો ચોત્રીસ રૂપિયા", "gu-IN", "1234"],
+    ["ਅਠਵੰਜਾ ਰੁਪਏ", "pa-IN", "58"], ["ਪੰਦਰ ਸੌ ਰੁਪਏ", "pa-IN", "1500"], ["ਬਾਰਾਂ ਸੌ ਚੌਂਤੀ ਰੁਪਏ", "pa-IN", "1234"],
+    ["ଦୁଇ ଶହ ସତଚାଳିଶ ଟଙ୍କା", "or-IN", "247"], ["ଏକ ହଜାର ପାଞ୍ଚ ଶହ ଟଙ୍କା", "or-IN", "1500"],
+  ];
+  for (const [text, lang, expected] of extra) {
+    const r = parseAmount(text, lang);
+    assert.equal(r ? r.amount : null, expected, `${lang}: ${text}`);
+  }
+  assert.ok(INPUT_LANGS.every((l) => l.words), "all app languages have word parsers");
+});
+
 test("amountToWords", () => {
   assert.equal(amountToWords(247), "two hundred forty-seven");
   assert.equal(amountToWords(125000), "one lakh twenty-five thousand");
@@ -320,4 +344,129 @@ test("studio: inset QR amount badge and display font assets exist", async () => 
   assert.ok(statSync(`${docs}fonts/OFL.txt`).size > 500, "font licence exists");
   const sw = readFileSync(`${docs}sw.js`, "utf8");
   assert.ok(sw.includes("./fonts/bricolage-grotesque-latin.woff2"), "font precached");
+});
+
+test("licensing: BoloPe is GPL-3.0-or-later and vendored notices stay compatible", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const license = readFileSync(`${root}LICENSE`, "utf8");
+  assert.equal(readFileSync(`${docs}LICENSE`, "utf8"), license, "docs/LICENSE matches root LICENSE");
+  assert.match(license, /GNU GENERAL PUBLIC LICENSE\s+Version 3, 29 June 2007/, "GPLv3 text");
+  assert.ok(license.includes("GNU General Public License"), "GPL title");
+  const readme = readFileSync(`${root}README.md`, "utf8");
+  assert.ok(readme.includes("GPL-3.0-or-later"), "README license");
+  assert.ok(readme.includes("LICENSE.upstream-upiqr"), "upstream MIT licence retained");
+  const priv = readFileSync(`${docs}privacy.html`, "utf8");
+  assert.ok(priv.includes("GPL-3.0-or-later"), "privacy license");
+  assert.ok(priv.includes('<a href="LICENSE">LICENSE</a>'), "privacy links LICENSE");
+  const tinyLicense = readFileSync(`${docs}vendor/tinyasr/LICENSE`, "utf8");
+  assert.match(tinyLicense, /GNU GENERAL PUBLIC LICENSE\s+Version 3, 29 June 2007/, "TinyASR GPLv3 licence");
+  const silero = readFileSync(`${docs}vendor/tinyasr/LICENSE-silero-vad.txt`, "utf8");
+  assert.ok(/MIT/i.test(silero), "Silero VAD MIT licence");
+  assert.ok(existsSync(`${docs}vendor/tinyasr/NOTICE-tinyasr.txt`), "TinyASR notice");
+  assert.ok(existsSync(`${docs}fonts/OFL.txt`), "Bricolage OFL licence");
+  assert.ok(existsSync(`${docs}vendor/jsQR.js`), "jsQR vendored");
+});
+
+test("TinyASR: engine, pinned model packs, worker and precache are wired for all 11 languages", async () => {
+  const { readFileSync, existsSync, statSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  const worker = readFileSync(`${docs}tinyasr-worker.js`, "utf8");
+  const sw = readFileSync(`${docs}sw.js`, "utf8");
+  const notice = readFileSync(`${docs}vendor/tinyasr/NOTICE-tinyasr.txt`, "utf8");
+
+  const commit = "39021c5372df3d311c9968583c60331e03ab097b";
+  const base = `https://raw.githubusercontent.com/dkaraush/tinyasr/${commit}/models/`;
+  assert.ok(notice.includes(commit), "notice pinned commit");
+  assert.ok(html.includes(`const TINYASR_BASE = "${base}";`), "index pins TinyASR base URL");
+  assert.ok(worker.includes(`https://raw.githubusercontent.com/dkaraush/tinyasr/${commit}/models/silero_vad.onnx.gz`), "worker pins VAD URL");
+  assert.ok(worker.includes(`var VAD_SHA256 = '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13'`), "worker pins VAD SHA-256");
+  assert.ok(worker.includes("var VAD_BYTES = 1936861"), "worker pins VAD size");
+  assert.ok(worker.includes("var CACHE_NAME = 'bolo-pay-tinyasr-v1'"), "worker cache name");
+  assert.ok(worker.includes("var BEAM = 1"), "greedy beam width 1");
+  assert.ok(worker.includes("DecompressionStream('gzip')"), "gzip model unpacking");
+  assert.ok(worker.includes("if (hex !== sha256) throw new Error("), "SHA-256 mismatch rejected");
+  for (const sym of ["tinyasr_load", "tinyasr_file_new", "tinyasr_file_push", "tinyasr_file_next", "tinyasr_file_finish"]) {
+    assert.ok(worker.includes(sym), `worker calls ${sym}`);
+  }
+  assert.ok(worker.includes("tinyasr-relaxed.wasm") && worker.includes("tinyasr.wasm"), "relaxed engine with fallback");
+
+  const expectedPacks = {
+    "en-ru-uk.tzf.gz": ["5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53", 33400935],
+    "hi-mr-ur.tzf.gz": ["5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840", 31845599],
+    "ta-te-kn-ml.tzf.gz": ["650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853", 38749394],
+    "bn.tzf.gz": ["acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791", 35834382],
+    "gu-bn-pa-si-or-as.tzf.gz": ["5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d", 38290793],
+  };
+  const packs = {};
+  for (const m of html.matchAll(/"([^"]+\.tzf\.gz)": \{ url: TINYASR_BASE \+ "([^"]+)", sha256: "([0-9a-f]{64})", bytes: (\d+), model: "([^"]+)" \}/g)) {
+    packs[m[1]] = { url: m[2], sha256: m[3], bytes: Number(m[4]), model: m[5] };
+  }
+  assert.deepEqual(Object.keys(packs).sort(), Object.keys(expectedPacks).sort(), "all five language-group packs");
+  for (const [file, [sha, bytes]] of Object.entries(expectedPacks)) {
+    assert.equal(packs[file].url, file, `${file} URL`);
+    assert.equal(packs[file].sha256, sha, `${file} SHA-256`);
+    assert.equal(packs[file].bytes, bytes, `${file} byte size`);
+    assert.ok(notice.includes(file) && notice.includes(sha) && notice.includes(String(bytes)), `${file} pinned in NOTICE`);
+  }
+
+  const expectedModels = {
+    "en-IN": ["en-ru-uk.tzf.gz", "en"],
+    "hi-IN": ["hi-mr-ur.tzf.gz", "hi"],
+    "mr-IN": ["hi-mr-ur.tzf.gz", "mr"],
+    "ta-IN": ["ta-te-kn-ml.tzf.gz", "ta"],
+    "te-IN": ["ta-te-kn-ml.tzf.gz", "te"],
+    "kn-IN": ["ta-te-kn-ml.tzf.gz", "kn"],
+    "ml-IN": ["ta-te-kn-ml.tzf.gz", "ml"],
+    "bn-IN": ["bn.tzf.gz", "bn"],
+    "gu-IN": ["gu-bn-pa-si-or-as.tzf.gz", "gu"],
+    "pa-IN": ["gu-bn-pa-si-or-as.tzf.gz", "pa"],
+    "or-IN": ["gu-bn-pa-si-or-as.tzf.gz", "or"],
+  };
+  const models = {};
+  for (const m of html.matchAll(/"([a-z]{2}-IN)": \{ file: "([^"]+)", lang: "([a-z]+)" \}/g)) {
+    models[m[1]] = [m[2], m[3]];
+  }
+  assert.deepEqual(Object.keys(models).sort(), INPUT_LANGS.map((l) => l.code).sort(), "model map covers all 11 app languages");
+  assert.deepEqual(models, expectedModels, "language to pack mapping");
+  assert.ok(html.includes('new Worker("tinyasr-worker.js")'), "page uses TinyASR worker");
+  assert.ok(html.includes('storedStt === "shruti" || storedStt === "tinyasr" ? "tinyasr"'), "old engine setting migrates");
+
+  for (const [file, sha] of [
+    ["tinyasr.wasm", "feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7"],
+    ["tinyasr-relaxed.wasm", "02f5b68c069a71596817992adfdfeb1657e979b39fdb9463c48ecbef7acf1e1d"],
+  ]) {
+    const p = `${docs}vendor/tinyasr/${file}`;
+    assert.ok(statSync(p).size > 500000, `${file} vendored`);
+    const got = createHash("sha256").update(readFileSync(p)).digest("hex");
+    assert.equal(got, sha, `${file} SHA-256`);
+    assert.ok(notice.includes(sha), `${file} hash in NOTICE`);
+  }
+
+  const assets = [...sw.matchAll(/^\s*"(\.\/[^"]+)",?\s*$/gm)].map((m) => m[1]);
+  for (const a of ["./tinyasr-worker.js", "./capture-worklet.js", "./vendor/tinyasr/tinyasr.wasm", "./vendor/tinyasr/tinyasr-relaxed.wasm", "./vendor/tinyasr/LICENSE", "./vendor/tinyasr/NOTICE-tinyasr.txt", "./vendor/tinyasr/LICENSE-silero-vad.txt"]) {
+    assert.ok(assets.includes(a), `SW precaches ${a}`);
+  }
+  assert.ok(!assets.some((a) => /shruti/i.test(a)), "no Shruti assets precached");
+  assert.ok(!existsSync(`${docs}shruti-worker.js`), "old Shruti worker removed");
+  assert.ok(!existsSync(`${docs}vendor/shruti`), "old Shruti vendor assets removed");
+  const cleanup = sw.split("\n").find((line) => line.includes("const old = keys.filter"));
+  assert.ok(cleanup && cleanup.includes('k.startsWith("bolo-pay-v")') && cleanup.includes('k === "bolo-pay-shruti-v1"'), "obsolete caches cleaned");
+  assert.ok(!/tinyasr|share/.test(cleanup), "TinyASR model cache and share stash preserved across updates");
+
+  for (const l of CUSTOMER_LANGS) {
+    const t = INFO_TEXT[l.code];
+    assert.ok(t.privacy.some((p) => p.includes("TinyASR")), `${l.code} privacy mentions TinyASR`);
+    assert.ok(!/Shruti|shruti|30 MB/.test(JSON.stringify(t)), `${l.code} info has no stale Shruti copy`);
+    const dir = l.code === "en-IN" ? "en-US" : l.code;
+    const desc = readFileSync(`${docs}../store/fastlane/metadata/android/${dir}/full_description.txt`, "utf8");
+    assert.ok(desc.includes("TinyASR"), `${dir} store description mentions TinyASR`);
+    assert.ok(desc.includes("GPL-3.0-or-later"), `${dir} store description license`);
+    assert.ok(!/Shruti|shruti|30 MB/.test(desc), `${dir} store description has no stale Shruti copy`);
+  }
 });

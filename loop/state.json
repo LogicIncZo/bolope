@@ -1,0 +1,131 @@
+{
+    "version": 1,
+    "repo": "LogicIncZo/bolope",
+    "milestone": "v0.0.1 — release readiness",
+    "branch": "main",
+    "gate": [
+        "blood-check",
+        "blood-lint",
+        "blood-test",
+        "node-tests",
+        "js-syntax",
+        "build"
+    ],
+    "issues": [
+        {
+            "id": 1,
+            "title": "[release] Commit licensing files and align GitHub license metadata (GPL-3.0-or-later)",
+            "kind": "release",
+            "status": "pending",
+            "acceptance": "Root LICENSE and docs/LICENSE are committed; GitHub detects GPL-3.0-or-later; README, privacy and store metadata agree while LICENSE.upstream-upiqr remains MIT; deployed https://bolope.cashlessconsumer.in/LICENSE returns 200 and the file is precached by sw.js.",
+            "tests": []
+        },
+        {
+            "id": 2,
+            "title": "[code-hygiene] Add CI workflow for Blood, PWA tests and release checks",
+            "kind": "hygiene",
+            "status": "pending",
+            "acceptance": "A GitHub Actions workflow on push/PR runs blood check, blood lint, blood test, node --test parity/pay-parse.test.mjs, JS syntax checks and the precache/asset validation test; upstream differential parity is a separate optional/manual job; the aggregate check can be required on main.",
+            "tests": []
+        },
+        {
+            "id": 3,
+            "title": "[bug] Add service-worker precache manifest validation and fix ASSETS coverage",
+            "kind": "bug",
+            "status": "pending",
+            "acceptance": "A test parses docs/sw.js ASSETS and asserts every entry exists under docs/ and is git-tracked; ./ root handling or network-first navigation with offline fallback is implemented and tested; a CACHE_REV bump guard/checklist exists; docs/LICENSE is tracked before being precached.",
+            "tests": []
+        },
+        {
+            "id": 4,
+            "title": "[code-hygiene] Remove tracked Python bytecode and expand .gitignore",
+            "kind": "hygiene",
+            "status": "pending",
+            "acceptance": "train/__pycache__ is removed from git and the working tree; .gitignore covers __pycache__/, *.pyc, .DS_Store and store/android-project/ (keeping keystore/fingerprint/releases ignored); git ls-files shows no generated artifacts tracked.",
+            "tests": []
+        },
+        {
+            "id": 5,
+            "title": "[code-hygiene] Point parity/bench defaults at bolopay and retire legacy upiqr binary",
+            "kind": "hygiene",
+            "status": "pending",
+            "acceptance": "parity/parity.mjs, parity/bench.mjs and docs default UPIQR_BIN to ../bolopay; the legacy root upiqr binary is removed; missing binaries fail with a clear message; parity and bench pass with UPIQR_BIN=../bolopay.",
+            "tests": []
+        },
+        {
+            "id": 6,
+            "title": "[code-hygiene] Fix documentation drift, broken links and manifest screenshot gap",
+            "kind": "documentation",
+            "status": "pending",
+            "acceptance": "The broken ../../Skills/blood/SKILL.md README link is fixed; test counts match the suite without brittle drift; docs/manifest.webmanifest lists the 5th tutorial screenshot or the unused file is removed and listing text aligned; dated snapshots are marked historical; parity/bench results files carry date/commit/command/environment provenance or move to CI artifacts.",
+            "tests": []
+        },
+        {
+            "id": 7,
+            "title": "[release] Harden store/build-twa.sh: signing password, pinned Bubblewrap, artifact naming",
+            "kind": "release",
+            "status": "pending",
+            "acceptance": "build-twa.sh requires the keystore password from an environment variable/secret and fails on defaults, pins the Bubblewrap CLI version, ignores generated store/android-project/, uses consistent bolope release artifact naming, adds preflight checks and never prints secrets.",
+            "tests": []
+        },
+        {
+            "id": 8,
+            "title": "[release] Define release process: version checks, changelog, tags, GitHub Release and Pages verification",
+            "kind": "release",
+            "status": "pending",
+            "acceptance": "A release check/script validates VERSION, appVersionName, appVersionCode, fastlane changelogs, README cache references and version docs; CHANGELOG and one release checklist exist; v0.0.1 is tagged and released; deployed Pages (sw.js cache rev, version.js, LICENSE) is verified against the tagged commit.",
+            "tests": []
+        },
+        {
+            "id": 9,
+            "title": "[release] Publish Digital Asset Links or explicitly defer TWA/F-Droid for v0.0.1",
+            "kind": "release",
+            "status": "pending",
+            "acceptance": "An explicit decision is recorded: either build/sign the TWA APK, publish docs/.well-known/assetlinks.json with release and F-Droid fingerprints and produce a release artifact, or mark TWA/F-Droid deferred for v0.0.1 and update store docs/listing; the placeholder fingerprint cannot be mistaken for publishable.",
+            "tests": []
+        },
+        {
+            "id": 10,
+            "title": "[security] Add Content-Security-Policy and static-host security hygiene for the PWA",
+            "kind": "security",
+            "status": "pending",
+            "acceptance": "A CSP meta policy on app pages restricts default-src to self, allows documented Hugging Face connects and blob:/data: media/canvas flows, and handles inline scripts/styles explicitly; headless Chromium core flows show no CSP violations; referrer policy and external-link/window.open audit done; GitHub Pages header limitation documented.",
+            "tests": []
+        },
+        {
+            "id": 11,
+            "title": "[release] Add browser E2E smoke tests for critical PWA paths",
+            "kind": "testing",
+            "status": "pending",
+            "acceptance": "A Playwright-equivalent smoke suite serves docs/ and covers onboarding, Collect quick amount QR, fullscreen QR and wake lock, Pay scan/share target, Talk playback, offline reload, SW cache preservation (bolo-pay-tinyasr-v1 and bolo-pay-share-v1) and no console errors; it runs in CI and local usage is documented.",
+            "tests": []
+        },
+        {
+            "id": 12,
+            "title": "[code-hygiene] Update GitHub repository metadata and add contribution/security templates",
+            "kind": "documentation",
+            "status": "pending",
+            "acceptance": "GitHub description and topics describe BoloPe plus the Blood library; SECURITY.md and CONTRIBUTING.md or issue templates are added and linked from README; dependabot config for GitHub Actions is added if CI exists.",
+            "tests": []
+        },
+        {
+            "id": 13,
+            "title": "[release] Re-render and verify demo video after rebrand and feature changes",
+            "kind": "release",
+            "status": "pending",
+            "acceptance": "docs/demo.mp4 is re-rendered or verified against current BoloPe branding/features; README and PERSONAS references are updated; the hosted https://bolope.cashlessconsumer.in/demo.mp4 is verified after deploy with source commit/date noted.",
+            "tests": []
+        },
+        {
+            "id": 14,
+            "title": "[release] Integrate TinyASR on-device STT, 11-language amount parser and GPL-3.0-or-later PWA",
+            "kind": "release",
+            "status": "done",
+            "acceptance": "TinyASR wasm and worker replace Shruti; five pinned model packs cover all 11 app languages via cache bolo-pay-tinyasr-v1; SW cache rev bumped and obsolete Shruti cache removed; amount parser covers all 11 languages; GPL-3.0-or-later LICENSE and docs/store/privacy metadata updated; deterministic contract tests, PWA smoke and headless Chromium English+Tamil fake-mic transcript to amount pass; commit and push main.",
+            "tests": [],
+            "verifiedAt": "2026-12-27T21:18:18.884Z",
+            "verifiedHead": "4ee5431",
+            "verifiedDirty": true
+        }
+    ]
+}
