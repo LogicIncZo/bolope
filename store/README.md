@@ -10,8 +10,8 @@ plus F-Droid metadata. Everything needed to produce both is in this folder.
 
 | File | Purpose |
 | --- | --- |
-| `twa-manifest.json` | Bubblewrap config for the TWA: package `io.github.logicinczo.bolopay`, host `bolope.cashlessconsumer.in`, start URL `/`, version 1.0.0 (code 1) |
-| `build-twa.sh` | One script: creates the signing key, scaffolds + builds the TWA with Bubblewrap, prints the SHA-256 fingerprint, copies `releases/bolo-pay-1.0.0.apk` |
+| `twa-manifest.json` | Bubblewrap config for the TWA: package `io.github.logicinczo.bolopay`, host `bolope.cashlessconsumer.in`, start URL `/`, version 0.0.1 (code 1) |
+| `build-twa.sh` | One script: creates the signing key, scaffolds + builds the TWA with Bubblewrap, prints the SHA-256 fingerprint, copies `releases/bolo-pay-0.0.1.apk` |
 | `assetlinks.template.json` | Digital Asset Links entry to host at `https://bolope.cashlessconsumer.in/.well-known/assetlinks.json` (root of the origin, not under `/bolopay/`) |
 | `fastlane/metadata/android/<locale>/` | `title.txt`, `short_description.txt`, `full_description.txt`, `changelogs/1.txt` for **11 locales** (en-US, hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa-IN, or-IN) + icon + 5 phone screenshots |
 | `listing.md` | Copy-paste listing fields (name, summary, category, anti-features, links) |
@@ -25,7 +25,7 @@ This box has `/opt/android-sdk` (platforms 34/35/37, build-tools 34/36) and JDK 
 ```bash
 cd /home/workspace/Projects/bolope
 bash store/build-twa.sh
-# -> store/releases/bolo-pay-1.0.0.apk and store/fingerprint.txt
+# -> store/releases/bolo-pay-0.0.1.apk and store/fingerprint.txt
 ```
 
 Two things to settle before the first build:
@@ -54,7 +54,7 @@ repo. Pick one (or all):
    pip install fdroidserver
    mkdir -p fdroid/repo && cd fdroid
    fdroid init                      # creates config.yml + keystore
-   cp ../store/releases/bolo-pay-1.0.0.apk repo/
+   cp ../store/releases/bolo-pay-0.0.1.apk repo/
    fdroid update --create-metadata  # writes metadata/io.github.logicinczo.bolopay.yml from embedded fastlane data
    # copy listing/summary/description from store/listing.md into the generated yml
    fdroid update -c
@@ -79,7 +79,7 @@ repo (offered in Droidify by default).
 
 ## Listing facts (also in `listing.md`)
 
-- **App name:** BoloPe · **Package:** `io.github.logicinczo.bolopay` · **Version:** 1.0.0 (1)
+- **App name:** BoloPe · **Package:** `io.github.logicinczo.bolopay` · **Version:** 0.0.1 (1)
 - **License:** MIT (wrapper + app); dependencies: jsQR Apache-2.0, Shruti models/needle Apache-2.0
 - **Website / privacy policy:** https://bolope.cashlessconsumer.in/ ·
   https://bolope.cashlessconsumer.in/privacy.html

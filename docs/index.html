@@ -288,6 +288,8 @@
   #qrFullPhrase { line-height: 1.35; }
   #qrFullClose { background: #14532d; padding: 12px 18px; font-family: var(--font-display); }
   #talkSpeakMine, #talkSpeakTheirs { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: 14.5px; }
+  .version-line { color: var(--muted); font-size: 12.5px; font-weight: 600; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .app-version { font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -295,7 +297,7 @@
   <div class="brand"><span class="logo">₹</span> BoloPe</div>
   <div class="top-right">
     <span id="offlineBadge" class="badge hidden"></span>
-    <button id="settingsBtn" class="ghost" aria-label="Settings">⚙ Settings</button>
+    <button id="settingsBtn" class="ghost" aria-label="Settings" data-i18n-aria-label="settings" data-i18n="settingsBtn">⚙ Settings</button>
   </div>
 </header>
 
@@ -303,35 +305,35 @@
   <!-- ===== COLLECT (merchant phone) ===== -->
   <section id="mode-collect" class="mode">
     <div class="collect-head">
-      <div class="role-tag">🏪 Merchant · Collect</div>
-      <div class="pair-pill"><button id="pairBtn" type="button">You: <b id="pairYou">—</b> → They: <b id="pairThey">—</b> · change</button></div>
+      <div class="role-tag" data-i18n="roleCollect">🏪 Merchant · Collect</div>
+      <div class="pair-pill"><button id="pairBtn" type="button"><span data-i18n="pairYou">You</span>: <b id="pairYou">—</b> → <span data-i18n="pairThey">They</span>: <b id="pairThey">—</b> · <span data-i18n="pairChange">change</span></button></div>
     </div>
 
     <section class="amount-card" aria-live="polite">
-      <button id="amount" class="amount empty" aria-label="Edit amount">₹ —</button>
-      <div class="words" id="words">Speak the amount or tap to type</div>
+      <button id="amount" class="amount empty" aria-label="Edit amount" data-i18n-aria-label="editAmount">₹ —</button>
+      <div class="words" id="words" data-i18n="collectWordsPrompt">Speak the amount or tap to type</div>
       <div class="words local hidden" id="wordsLocal"></div>
       <div class="heard" id="heard"></div>
     </section>
 
     <section class="dictate">
-      <button id="mic" class="mic" aria-label="Speak amount">🎤</button>
+      <button id="mic" class="mic" aria-label="Speak amount" data-i18n-aria-label="speakAmount">🎤</button>
       <div class="dictate-info">
-        <div class="mic-label" id="micLabel">Tap &amp; speak the amount</div>
+        <div class="mic-label" id="micLabel" data-i18n="micIdleBrowser">Tap &amp; speak the amount</div>
       </div>
     </section>
 
-    <section class="quick" aria-label="Quick amounts">
+    <section class="quick" aria-label="Quick amounts" data-i18n-aria-label="quickAmounts">
       <div id="recentWrap" class="hidden">
-        <div class="row-label">Recent</div>
+        <div class="row-label" data-i18n="recent">Recent</div>
         <div class="chips" id="recentChips"></div>
       </div>
-      <div class="row-label">Quick amount</div>
+      <div class="row-label" data-i18n="quickAmount">Quick amount</div>
       <div class="chips" id="quickChips"></div>
     </section>
 
-    <section class="mode-row" aria-label="Payment mode">
-      <div class="row-label">How they pay</div>
+    <section class="mode-row" aria-label="Payment mode" data-i18n-aria-label="paymentMode">
+      <div class="row-label" data-i18n="howTheyPay">How they pay</div>
       <div class="chips" id="collectModeChips"></div>
       <p class="note" id="collectModeNote"></p>
     </section>
@@ -339,131 +341,131 @@
     <section class="qr-card">
       <div id="payeeBar" class="payee-bar hidden">
         <div class="payee-bar-top">
-          <div class="row-label">Payee profile</div>
+          <div class="row-label" data-i18n="payeeProfile">Payee profile</div>
           <div class="payee-actions">
-            <button id="payeeAddBtn" type="button">＋ Add</button>
-            <button id="payeeEditBtn" type="button">✎ Edit</button>
+            <button id="payeeAddBtn" type="button" data-i18n="add">＋ Add</button>
+            <button id="payeeEditBtn" type="button" data-i18n="edit">✎ Edit</button>
           </div>
         </div>
         <div class="chips" id="payeeChips"></div>
       </div>
       <div id="inlinePayee" class="payee-inline hidden">
-        <div class="row-label" id="inlinePayeeTitle">Your UPI ID to show a QR</div>
-        <input id="inlineVpa" placeholder="yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <input id="inlineName" placeholder="Your shop or name" autocomplete="off">
-        <button id="inlineScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
+        <div class="row-label" id="inlinePayeeTitle" data-i18n="inlinePayeeTitle">Your UPI ID to show a QR</div>
+        <input id="inlineVpa" placeholder="yourname@bank" data-i18n-placeholder="vpaPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input id="inlineName" placeholder="Your shop or name" data-i18n-placeholder="namePlaceholder" autocomplete="off">
+        <button id="inlineScanBtn" type="button" class="ghost wide" data-i18n="scanOwnQr">📷 Scan your own UPI QR (optional)</button>
         <div id="inlineErr" class="err"></div>
-        <button id="inlineSave" class="primary">Save &amp; show QR</button>
-        <button id="inlineCancel" type="button" class="ghost wide hidden">Cancel</button>
-        <p class="note">Saved only in this browser. You can add up to 12 payee profiles and switch with one tap.</p>
+        <button id="inlineSave" class="primary" data-i18n="saveShowQr">Save &amp; show QR</button>
+        <button id="inlineCancel" type="button" class="ghost wide hidden" data-i18n="cancel">Cancel</button>
+        <p class="note" data-i18n="payeeSavedNote">Saved only in this browser. You can add up to 12 payee profiles and switch with one tap.</p>
       </div>
       <div class="qr-wrap" id="qrWrap">
-        <canvas id="qr" width="300" height="300" aria-label="UPI QR code"></canvas>
-        <div id="qrPlaceholder" class="qr-placeholder">Your QR will appear here</div>
+        <canvas id="qr" width="300" height="300" aria-label="UPI QR code" data-i18n-aria-label="qrCanvasAria"></canvas>
+        <div id="qrPlaceholder" class="qr-placeholder" data-i18n="qrPlaceholder">Your QR will appear here</div>
       </div>
       <div class="btn-row qr-actions">
-        <button id="fullQrBtn" type="button" class="ghost" disabled>⛶ Full screen QR</button>
-        <button id="slowBtn" type="button" class="ghost" aria-pressed="false">🐢 Slow voice</button>
+        <button id="fullQrBtn" type="button" class="ghost" disabled data-i18n="fullScreenQr">⛶ Full screen QR</button>
+        <button id="slowBtn" type="button" class="ghost" aria-pressed="false" data-i18n="slowVoice">🐢 Slow voice</button>
       </div>
       <div class="phrase-row">
-        <button id="sayBtn" class="say" aria-label="Play voice alert" disabled>🔊</button>
+        <button id="sayBtn" class="say" aria-label="Play voice alert" data-i18n-aria-label="playVoiceAlert" disabled>🔊</button>
         <div id="phrase" class="phrase">—</div>
-        <label class="switch"><input type="checkbox" id="announce" checked><span>Auto</span></label>
+        <label class="switch"><input type="checkbox" id="announce" checked><span data-i18n="auto">Auto</span></label>
       </div>
-      <button id="shareWaBtn" type="button" class="primary wide share-wa" disabled>📤 Share to WhatsApp</button>
+      <button id="shareWaBtn" type="button" class="primary wide share-wa" disabled data-i18n="shareWa">📤 Share to WhatsApp</button>
     </section>
   </section>
 
   <!-- ===== PAY (consumer phone) ===== -->
   <section id="mode-pay" class="mode hidden">
-    <div class="role-tag">🛒 Consumer · Pay</div>
+    <div class="role-tag" data-i18n="rolePay">🛒 Consumer · Pay</div>
     <div class="card">
-      <div class="row-label">Scan the merchant's UPI QR</div>
+      <div class="row-label" data-i18n="scanMerchantQr">Scan the merchant's UPI QR</div>
       <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
       <canvas id="scanCanvas" class="hidden"></canvas>
       <div class="btn-row">
-        <button id="scanBtn" class="primary">📷 Scan UPI QR</button>
-        <button id="pickBtn" class="ghost">🖼 Image</button>
+        <button id="scanBtn" class="primary" data-i18n="scanUpiQr">📷 Scan UPI QR</button>
+        <button id="pickBtn" class="ghost" data-i18n="imageBtn">🖼 Image</button>
         <input id="qrFile" type="file" accept="image/*" class="hidden">
       </div>
       <div id="scanMsg" class="heard"></div>
-      <button id="payCashBtn" type="button" class="ghost wide" style="margin-top:8px">💵 Pay cash — no QR needed</button>
-      <p class="note">The QR is read on this phone and spoken in your language. Paying cash needs no QR — tap above.</p>
+      <button id="payCashBtn" type="button" class="ghost wide" style="margin-top:8px" data-i18n="payCashNoQr">💵 Pay cash — no QR needed</button>
+      <p class="note" data-i18n="payScanNote">The QR is read on this phone and spoken in your language. Paying cash needs no QR — tap above.</p>
     </div>
 
     <div id="payResult" class="card pay-result hidden">
       <div class="payee-name" id="payName"></div>
       <div class="pay-vpa" id="payVpa"></div>
-      <button id="payAmount" class="amount empty" aria-label="Edit amount">₹ —</button>
+      <button id="payAmount" class="amount empty" aria-label="Edit amount" data-i18n-aria-label="editAmount">₹ —</button>
       <div class="words" id="payWords"></div>
       <div class="words local hidden" id="payWordsLocal"></div>
-      <div class="mode-row" aria-label="Paying by">
-        <div class="row-label">Paying by</div>
+      <div class="mode-row" aria-label="Paying by" data-i18n-aria-label="payingBy">
+        <div class="row-label" data-i18n="payingBy">Paying by</div>
         <div class="chips" id="payModeChips"></div>
         <p class="note" id="payModeNote"></p>
       </div>
       <div class="phrase-row">
-        <button id="paySay" class="say" aria-label="Speak payment phrase">🔊</button>
+        <button id="paySay" class="say" aria-label="Speak payment phrase" data-i18n-aria-label="paySayAria">🔊</button>
         <div id="payPhrase" class="phrase"></div>
       </div>
-      <a id="payOpen" class="primary hidden" href="#">Open UPI app to pay</a>
+      <a id="payOpen" class="primary hidden" href="#" data-i18n="openUpiApp">Open UPI app to pay</a>
       <button id="payTell" type="button" class="primary tell-btn">🔊 I've paid — play sound for them</button>
       <div id="payTellPhrase" class="phrase tell-phrase"></div>
-      <button id="payCopy" class="ghost wide">Copy payment link</button>
-      <button id="payAgain" class="ghost wide">Scan another QR</button>
+      <button id="payCopy" class="ghost wide" data-i18n="copyLink">Copy payment link</button>
+      <button id="payAgain" class="ghost wide" data-i18n="scanAnother">Scan another QR</button>
     </div>
   </section>
 
   <!-- ===== TALK (show & say) ===== -->
   <section id="mode-talk" class="mode hidden">
-    <div class="role-tag">🤝 Shared · Talk</div>
+    <div class="role-tag" data-i18n="roleTalk">🤝 Shared · Talk</div>
     <div class="card">
-      <div class="row-label">Amount board · show &amp; say</div>
-      <button id="talkAmount" class="amount empty" aria-label="Enter amount">₹ —</button>
-      <div class="words" id="talkWords">Type an amount and hand the phone over</div>
+      <div class="row-label" data-i18n="amountBoard">Amount board · show &amp; say</div>
+      <button id="talkAmount" class="amount empty" aria-label="Enter amount" data-i18n-aria-label="enterAmount">₹ —</button>
+      <div class="words" id="talkWords" data-i18n="talkWordsPrompt">Type an amount and hand the phone over</div>
       <div class="words local hidden" id="talkWordsLocal"></div>
-      <div class="mode-row" aria-label="Payment mode">
-        <div class="row-label">Payment mode</div>
+      <div class="mode-row" aria-label="Payment mode" data-i18n-aria-label="paymentMode">
+        <div class="row-label" data-i18n="paymentMode">Payment mode</div>
         <div class="chips" id="talkModeChips"></div>
         <div class="phrase" id="talkModeLine"></div>
       </div>
       <div class="btn-row">
-        <button id="talkSpeakMine" class="ghost">🔊 My language</button>
-        <button id="talkSpeakTheirs" class="primary">🔊 Their language</button>
+        <button id="talkSpeakMine" class="ghost" data-i18n="talkSpeakMine">🔊 My language</button>
+        <button id="talkSpeakTheirs" class="primary" data-i18n="talkSpeakTheirs">🔊 Their language</button>
       </div>
     </div>
     <div class="card">
-      <div class="row-label">Say it to them · <span id="talkLangName"></span></div>
+      <div class="row-label"><span data-i18n="sayToThem">Say it to them ·</span> <span id="talkLangName"></span></div>
       <div id="phraseCards"></div>
     </div>
   </section>
 </main>
 
-<nav class="tabs" aria-label="Modes">
-  <button type="button" class="tab" data-mode="collect" aria-pressed="true" aria-label="Merchant: collect a payment" title="Merchant — collect">₹<span>Collect</span></button>
-  <button type="button" class="tab" data-mode="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay">📷<span>Pay</span></button>
-  <button type="button" class="tab" data-mode="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk">💬<span>Talk</span></button>
+<nav class="tabs" aria-label="Modes" data-i18n-aria-label="modes">
+  <button type="button" class="tab" data-mode="collect" aria-pressed="true" aria-label="Merchant: collect a payment" title="Merchant — collect" data-i18n-aria-label="tabCollectAria" data-i18n-title="tabCollectTitle">₹<span data-i18n="tabCollect">Collect</span></button>
+  <button type="button" class="tab" data-mode="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay" data-i18n-aria-label="tabPayAria" data-i18n-title="tabPayTitle">📷<span data-i18n="tabPay">Pay</span></button>
+  <button type="button" class="tab" data-mode="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk" data-i18n-aria-label="tabTalkAria" data-i18n-title="tabTalkTitle">💬<span data-i18n="tabTalk">Talk</span></button>
 </nav>
 
 <!-- onboarding -->
 <div id="onboard" class="overlay hidden">
   <div class="onboard-card">
     <div class="onb-brand"><span class="logo">₹</span> BoloPe</div>
-    <h1>Pay without a common language</h1>
-    <p class="onb-sub">Speak the amount, take cash or show a UPI QR, and let the phone say it in the other person's language. Works offline. Nothing leaves your phone.</p>
-    <div class="row-label">I speak</div>
+    <h1 data-i18n="tagline">Pay without a common language</h1>
+    <p class="onb-sub" data-i18n="onbSub">Speak the amount, take cash or show a UPI QR, and let the phone say it in the other person's language. Works offline. Nothing leaves your phone.</p>
+    <div class="row-label" data-i18n="iSpeak">I speak</div>
     <div class="chips" id="onbMyChips"></div>
-    <div class="row-label" style="margin-top:14px">They speak</div>
+    <div class="row-label" style="margin-top:14px" data-i18n="theySpeak">They speak</div>
     <div class="chips" id="onbTheirChips"></div>
-    <button id="onbStart" class="primary">Start →</button>
-    <button id="onbInfo" class="ghost wide">About · Privacy · Tutorial</button>
+    <button id="onbStart" class="primary" data-i18n="startArrow">Start →</button>
+    <button id="onbInfo" class="ghost wide" data-i18n="onbInfo">About · Privacy · Tutorial</button>
   </div>
 </div>
 
 <!-- about / privacy / tutorial -->
 <div id="infoOverlay" class="overlay hidden">
   <div class="info-inner">
-    <div class="info-head"><span>BoloPe</span><button id="infoClose" class="ghost">Close</button></div>
+    <div class="info-head"><span>BoloPe</span><button id="infoClose" class="ghost" data-i18n="close">Close</button></div>
     <div class="chips" id="infoLangs"></div>
     <div class="info-tabs">
       <button type="button" class="ptab" data-sec="about" aria-pressed="true">About</button>
@@ -475,124 +477,125 @@
       <button id="infoStop" class="ghost">⏹ Stop</button>
     </div>
     <div id="infoBody" class="info-body"></div>
-    <p class="note">Privacy page: <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener">🎬 66s demo</a> · Source: github.com/LogicIncZo/bolope · MIT</p>
+    <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">🎬 66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · MIT</span> · <span class="app-version">v0.0.1</span></p>
   </div>
 </div>
 
 <!-- settings -->
-<div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Settings">
+<div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Settings" data-i18n-aria-label="settings">
   <div class="sheet-inner">
-    <div class="sheet-head"><span>Settings</span><button id="settingsClose" class="ghost">Close</button></div>
+    <div class="sheet-head"><span data-i18n="settings">Settings</span><button id="settingsClose" class="ghost" data-i18n="close">Close</button></div>
 
     <div class="sec">
-      <div class="sec-title">Languages</div>
-      <div class="row-label">I speak</div>
+      <div class="sec-title" data-i18n="languages">Languages</div>
+      <div class="row-label" data-i18n="iSpeak">I speak</div>
       <div class="chips" id="setMyChips"></div>
-      <div class="row-label" style="margin-top:10px">They speak</div>
+      <div class="row-label" style="margin-top:10px" data-i18n="theySpeak">They speak</div>
       <div class="chips" id="setTheirChips"></div>
     </div>
 
     <div class="sec">
-      <div class="sec-title">Your UPI IDs (for Collect)</div>
+      <div class="sec-title" data-i18n="yourUpiIds">Your UPI IDs (for Collect)</div>
       <div class="chips" id="setPayeeChips"></div>
-      <div id="setPayeeEmpty" class="note">No payee profile yet — add your UPI ID below.</div>
+      <div id="setPayeeEmpty" class="note" data-i18n="noPayeeYet">No payee profile yet — add your UPI ID below.</div>
       <div class="btn-row">
-        <button id="setPayeeNewBtn" type="button" class="ghost">＋ Add payee profile</button>
-        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden">🗑 Delete this profile</button>
+        <button id="setPayeeNewBtn" type="button" class="ghost" data-i18n="addPayeeProfile">＋ Add payee profile</button>
+        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden" data-i18n="deleteProfile">🗑 Delete this profile</button>
       </div>
       <div id="setPayeeForm" class="payee-inline">
-        <div class="row-label" id="setPayeeFormTitle">Add payee profile</div>
-        <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label class="field"><input id="setName" placeholder="Payee name · your shop or name" autocomplete="off"></label>
-        <button id="setScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
+        <div class="row-label" id="setPayeeFormTitle" data-i18n="addPayeeProfileTitle">Add payee profile</div>
+        <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" data-i18n-placeholder="setVpaPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="field"><input id="setName" placeholder="Payee name · your shop or name" data-i18n-placeholder="setNamePlaceholder" autocomplete="off"></label>
+        <button id="setScanBtn" type="button" class="ghost wide" data-i18n="scanOwnQr">📷 Scan your own UPI QR (optional)</button>
         <div id="setPayeeErr" class="err"></div>
-        <button id="setPayeeSave" class="primary">Save UPI ID</button>
-        <button id="setPayeeCancel" type="button" class="ghost wide hidden">Cancel</button>
+        <button id="setPayeeSave" class="primary" data-i18n="saveUpiId">Save UPI ID</button>
+        <button id="setPayeeCancel" type="button" class="ghost wide hidden" data-i18n="cancel">Cancel</button>
       </div>
     </div>
 
     <div class="sec">
-      <div class="sec-title">Voice input (Collect mic)</div>
-      <select id="sttEngine" aria-label="Speech engine">
-        <option value="browser">Browser voice (online)</option>
-        <option value="shruti">On-device Shruti (30 MB once, offline)</option>
+      <div class="sec-title" data-i18n="voiceInput">Voice input (Collect mic)</div>
+      <select id="sttEngine" aria-label="Speech engine" data-i18n-aria-label="speechEngineAria">
+        <option value="browser" data-i18n="browserVoiceOpt">Browser voice (online)</option>
+        <option value="shruti" data-i18n="shrutiVoiceOpt">On-device Shruti (30 MB once, offline)</option>
       </select>
-      <p class="note">Browser voice sends audio to your browser's speech service (Google/Apple). On-device keeps audio on this phone after a one-time model download. The keypad always works without either.</p>
+      <p class="note" data-i18n="voiceInputNote">Browser voice sends audio to your browser's speech service (Google/Apple). On-device keeps audio on this phone after a one-time model download. The keypad always works without either.</p>
       <div id="shrutiNote" class="heard"></div>
     </div>
 
     <div class="sec">
-      <div class="sec-title">Voice output</div>
-      <div class="row-label">Speaking speed</div>
-      <select id="voiceRateSel" aria-label="Speaking speed">
-        <option value="normal">Normal</option>
-        <option value="slow">Slow (for elders)</option>
+      <div class="sec-title" data-i18n="voiceOutput">Voice output</div>
+      <div class="row-label" data-i18n="speakingSpeed">Speaking speed</div>
+      <select id="voiceRateSel" aria-label="Speaking speed" data-i18n-aria-label="speakingSpeed">
+        <option value="normal" data-i18n="normal">Normal</option>
+        <option value="slow" data-i18n="slowElders">Slow (for elders)</option>
       </select>
-      <label class="switch" style="margin-top:10px"><input type="checkbox" id="chimeChk"><span>Chime before speaking</span></label>
-      <p class="note">If this phone has no voice for a language, phrase cards and “I have paid” play a small recorded clip instead (11 languages, stored offline).</p>
+      <label class="switch" style="margin-top:10px"><input type="checkbox" id="chimeChk"><span data-i18n="chimeBefore">Chime before speaking</span></label>
+      <p class="note" data-i18n="voiceFallbackNote">If this phone has no voice for a language, phrase cards and “I have paid” play a small recorded clip instead (11 languages, stored offline).</p>
     </div>
 
     <div class="sec">
-      <div class="sec-title">App</div>
-      <button id="infoBtn" class="ghost wide">ℹ️ About, privacy &amp; tutorials</button>
-      <button id="installBtn" class="ghost wide hidden">📲 Install app</button>
-      <button id="replayOnboard" class="ghost wide">Change languages</button>
-      <p class="note">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
+      <div class="sec-title" data-i18n="appSection">App</div>
+      <button id="infoBtn" class="ghost wide" data-i18n="aboutPrivacyBtn">ℹ️ About, privacy &amp; tutorials</button>
+      <button id="installBtn" class="ghost wide hidden" data-i18n="installApp">📲 Install app</button>
+      <button id="replayOnboard" class="ghost wide" data-i18n="changeLanguages">Change languages</button>
+      <p class="note" data-i18n="offlineCacheNote">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
+      <div class="version-line" id="appVersion">BoloPe · <span class="app-version">v0.0.1</span></div>
     </div>
   </div>
 </div>
 
 <!-- scan your own UPI QR (optional payee fill) -->
-<div id="payeeScanSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Scan your UPI QR">
+<div id="payeeScanSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Scan your UPI QR" data-i18n-aria-label="scanYourQr">
   <div class="sheet-inner">
-    <div class="sheet-head"><span>Scan your UPI QR</span><button id="psClose" class="ghost">Close</button></div>
+    <div class="sheet-head"><span data-i18n="scanYourQr">Scan your UPI QR</span><button id="psClose" class="ghost" data-i18n="close">Close</button></div>
     <video id="psVideo" class="scan-video hidden" playsinline muted></video>
     <canvas id="psCanvas" class="hidden"></canvas>
     <div class="btn-row">
-      <button id="psStart" type="button" class="primary">📷 Start camera</button>
-      <button id="psPick" type="button" class="ghost">🖼 Image</button>
+      <button id="psStart" type="button" class="primary" data-i18n="startCamera">📷 Start camera</button>
+      <button id="psPick" type="button" class="ghost" data-i18n="imageBtn">🖼 Image</button>
       <input id="psFile" type="file" accept="image/*" class="hidden">
     </div>
     <div id="psMsg" class="heard"></div>
-    <p class="note">Point at your own UPI QR (from any UPI app or a printed QR). It fills your UPI ID and name — check them and tap Save. The image never leaves this phone.</p>
+    <p class="note" data-i18n="pointAtOwnQr">Point at your own UPI QR (from any UPI app or a printed QR). It fills your UPI ID and name — check them and tap Save. The image never leaves this phone.</p>
   </div>
 </div>
 
 <!-- share to WhatsApp (BoloPe QR card + optional voice note) -->
-<div id="shareSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Share on WhatsApp">
+<div id="shareSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Share on WhatsApp" data-i18n-aria-label="shareOnWhatsApp">
   <div class="sheet-inner">
-    <div class="sheet-head"><span>Share on WhatsApp</span><button id="shareClose" class="ghost">Close</button></div>
-    <p class="note" id="shareIntro">A BoloPe payment card with your QR. Optionally add a voice note in your own voice.</p>
-    <div class="share-preview-wrap"><img id="sharePreview" alt="BoloPe payment QR card preview"></div>
+    <div class="sheet-head"><span data-i18n="shareOnWhatsApp">Share on WhatsApp</span><button id="shareClose" class="ghost" data-i18n="close">Close</button></div>
+    <p class="note" id="shareIntro" data-i18n="shareIntroDefault">A BoloPe payment card with your QR. Optionally add a voice note in your own voice.</p>
+    <div class="share-preview-wrap"><img id="sharePreview" alt="BoloPe payment QR card preview" data-i18n-alt="sharePreviewAlt"></div>
     <div class="sec share-voice">
-      <div class="sec-title">Voice note (optional)</div>
+      <div class="sec-title" data-i18n="voiceNoteOptional">Voice note (optional)</div>
       <div class="btn-row">
-        <button id="shareRecordBtn" type="button" class="ghost">🎙 Record voice note</button>
-        <button id="shareVoiceRemove" type="button" class="ghost hidden">🗑 Remove</button>
+        <button id="shareRecordBtn" type="button" class="ghost" data-i18n="recordVoiceNote">🎙 Record voice note</button>
+        <button id="shareVoiceRemove" type="button" class="ghost hidden" data-i18n="remove">🗑 Remove</button>
       </div>
       <div id="shareVoiceStatus" class="heard"></div>
       <audio id="shareVoiceAudio" class="hidden" controls></audio>
-      <p class="note">Record a short message in your language; it is attached to the WhatsApp share. Recording stays on this phone until you share it.</p>
+      <p class="note" data-i18n="voiceNoteNote">Record a short message in your language; it is attached to the WhatsApp share. Recording stays on this phone until you share it.</p>
     </div>
-    <button id="shareSendBtn" type="button" class="primary wide">📤 Share to WhatsApp</button>
+    <button id="shareSendBtn" type="button" class="primary wide" data-i18n="shareWa">📤 Share to WhatsApp</button>
     <div id="shareMsg" class="heard"></div>
-    <p class="note">Opens your phone's share sheet with the BoloPe card (and voice note if recorded) — choose WhatsApp. If file sharing isn't available, the files download and WhatsApp opens with a ready message.</p>
+    <p class="note" data-i18n="shareSheetNote">Opens your phone's share sheet with the BoloPe card (and voice note if recorded) — choose WhatsApp. If file sharing isn't available, the files download and WhatsApp opens with a ready message.</p>
   </div>
 </div>
 
 <!-- full-screen QR (keeps the screen awake) -->
-<div id="qrFull" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Show UPI QR full screen">
-  <button id="qrFullClose" type="button">Close ✕</button>
-  <canvas id="qrBig" width="300" height="300" aria-label="UPI QR code enlarged"></canvas>
+<div id="qrFull" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Show UPI QR full screen" data-i18n-aria-label="qrFullTitle">
+  <button id="qrFullClose" type="button" data-i18n="closeX">Close ✕</button>
+  <canvas id="qrBig" width="300" height="300" aria-label="UPI QR code enlarged" data-i18n-aria-label="qrBigAria"></canvas>
   <div id="qrFullAmount">₹ —</div>
   <div id="qrFullPhrase"></div>
-  <div id="qrFullHint">Screen stays awake while this is open</div>
+  <div id="qrFullHint" data-i18n="qrFullHint">Screen stays awake while this is open</div>
 </div>
 
 <!-- keypad -->
-<div id="keypad" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Enter amount">
+<div id="keypad" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Enter amount" data-i18n-aria-label="enterAmount">
   <div class="sheet-inner">
-    <div class="sheet-head"><span id="keypadTitle">Enter amount</span><button id="keypadClose" class="ghost">Done</button></div>
+    <div class="sheet-head"><span id="keypadTitle" data-i18n="enterAmount">Enter amount</span><button id="keypadClose" class="ghost" data-i18n="done">Done</button></div>
     <div class="keypad-display" id="keypadDisplay">₹0</div>
     <div class="keys" id="keys"></div>
   </div>
@@ -602,12 +605,45 @@
 <script type="module">
 import { parseAmount, amountToWords, formatINR, INPUT_LANGS, CUSTOMER_LANGS, PHRASES } from "./pay-parse.js";
 import { INFO_TEXT } from "./info-i18n.js";
+import { UI_TEXT } from "./ui-i18n.js";
+import { APP_VERSION } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem("boloPay." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("boloPay." + k, JSON.stringify(v)); } catch {} },
 };
+
+function applyVersion() {
+  document.documentElement.dataset.version = APP_VERSION;
+  for (const el of document.querySelectorAll(".app-version")) el.textContent = "v" + APP_VERSION;
+  let meta = document.querySelector('meta[name="application-version"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "application-version";
+    document.head.appendChild(meta);
+  }
+  meta.content = APP_VERSION;
+}
+
+// ---------- UI translation ----------
+let uiLangCode = "en-IN";
+function trIn(code, key, vars) {
+  const table = UI_TEXT[code] || UI_TEXT["en-IN"];
+  let s = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : (UI_TEXT["en-IN"][key] ?? key);
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split("{" + k + "}").join(String(v));
+  return s;
+}
+function tr(key, vars) { return trIn(uiLangCode, key, vars); }
+function applyStaticI18n(code = uiLangCode) {
+  document.documentElement.lang = code;
+  document.title = trIn(code, "appTitle");
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = trIn(code, el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.setAttribute("placeholder", trIn(code, el.dataset.i18nPlaceholder));
+  for (const el of document.querySelectorAll("[data-i18n-aria-label]")) el.setAttribute("aria-label", trIn(code, el.dataset.i18nAriaLabel));
+  for (const el of document.querySelectorAll("[data-i18n-title]")) el.setAttribute("title", trIn(code, el.dataset.i18nTitle));
+  for (const el of document.querySelectorAll("[data-i18n-alt]")) el.setAttribute("alt", trIn(code, el.dataset.i18nAlt));
+}
 
 function detectInputLang() {
   const nav = String(navigator.language || "en-IN").toLowerCase();
@@ -662,6 +698,7 @@ if (payees.length && store.get("activePayeeId", null) !== activePayeeId) store.s
 let inputLang = INPUT_LANGS.find((l) => l.code === store.get("inputLang", null)) || detectInputLang();
 let custLang = CUSTOMER_LANGS.find((l) => l.code === store.get("custLang", null)) ||
   CUSTOMER_LANGS.find((l) => l.code !== inputLang.code && ["ta-IN", "hi-IN", "en-IN"].includes(l.code)) || CUSTOMER_LANGS[0];
+uiLangCode = inputLang.code;
 let announce = store.get("announce", true);
 let keypadValue = "";
 let keypadTarget = "collect";
@@ -681,11 +718,13 @@ let qrFullOpen = false;
 let collectPayMode = ["upi", "cash", "either"].includes(store.get("collectPayMode", "upi")) ? store.get("collectPayMode", "upi") : "upi";
 let payMethod = store.get("payMethod", "upi") === "cash" ? "cash" : "upi";
 let talkPayMode = store.get("talkPayMode", "upi") === "cash" ? "cash" : "upi";
-const PAY_MODE_OPTIONS = {
-  collect: [["upi", "📱 UPI / QR"], ["cash", "💵 Cash"], ["either", "🔀 Cash or UPI"]],
-  pay: [["upi", "📱 UPI"], ["cash", "💵 Cash"]],
-  talk: [["upi", "📱 UPI"], ["cash", "💵 Cash"]],
-};
+function payModeOptions(kind) {
+  return {
+    collect: [["upi", tr("payModeUpiQr")], ["cash", tr("payModeCash")], ["either", tr("payModeEither")]],
+    pay: [["upi", tr("payModeUpi")], ["cash", tr("payModeCash")]],
+    talk: [["upi", tr("payModeUpi")], ["cash", tr("payModeCash")]],
+  }[kind];
+}
 const AMOUNT_PRESETS = ["10", "20", "50", "100", "200", "500", "1000"];
 const phraseAudioUrl = (lang, idx) => `audio/phrases/${String(lang).toLowerCase()}/${idx}.mp3`;
 
@@ -713,7 +752,7 @@ function modeChipRow(containerId, options, active, onPick) {
   }
 }
 function renderCollectModes() {
-  modeChipRow("collectModeChips", PAY_MODE_OPTIONS.collect, collectPayMode, (m) => {
+  modeChipRow("collectModeChips", payModeOptions("collect"), collectPayMode, (m) => {
     collectPayMode = m;
     store.set("collectPayMode", m);
     renderCollectModes();
@@ -721,13 +760,13 @@ function renderCollectModes() {
     if (amount) speakCollect();
   });
   $("collectModeNote").textContent =
-    collectPayMode === "cash" ? "No QR needed — they pay cash."
-    : collectPayMode === "either" ? "They can scan the QR or pay cash."
-    : "Show the QR — they scan and pay.";
+    collectPayMode === "cash" ? tr("collectModeNoteCash")
+    : collectPayMode === "either" ? tr("collectModeNoteEither")
+    : tr("collectModeNoteUpi");
 }
 function renderPayModes() {
   const manualCash = Boolean(payState && payState.manualCash);
-  const options = manualCash ? [["cash", "💵 Cash"]] : PAY_MODE_OPTIONS.pay;
+  const options = manualCash ? [["cash", tr("payModeCash")]] : payModeOptions("pay");
   modeChipRow("payModeChips", options, manualCash ? "cash" : payMethod, (m) => {
     if (manualCash && m !== "cash") return;
     payMethod = m;
@@ -737,12 +776,12 @@ function renderPayModes() {
     if (payState && payState.amount) speakPay();
   });
   $("payModeNote").textContent =
-    manualCash ? "No QR needed — enter the amount."
-    : payMethod === "cash" ? "Pay cash, then play the confirmation sound."
-    : "Open your UPI app to pay, then confirm.";
+    manualCash ? tr("payModeNoteManualCash")
+    : payMethod === "cash" ? tr("payModeNoteCash")
+    : tr("payModeNoteUpi");
 }
 function renderTalkModes() {
-  modeChipRow("talkModeChips", PAY_MODE_OPTIONS.talk, talkPayMode, (m) => {
+  modeChipRow("talkModeChips", payModeOptions("talk"), talkPayMode, (m) => {
     talkPayMode = m;
     store.set("talkPayMode", m);
     renderTalkModes();
@@ -761,7 +800,7 @@ async function initWasm() {
     wasm.__wasm_call_ctors?.();
     updateQR();
   } catch (e) {
-    $("qrPlaceholder").textContent = "Could not load upiqr.wasm — open this page over http(s).";
+    $("qrPlaceholder").textContent = tr("wasmLoadError");
   }
 }
 
@@ -840,7 +879,7 @@ function updateQR() {
   if (collectPayMode === "cash") {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
-    placeholder.textContent = "💵 Cash mode — no QR needed";
+    placeholder.textContent = tr("qrPlaceholderCash");
     $("sayBtn").disabled = !amount;
     $("fullQrBtn").disabled = true;
     $("fullQrBtn").classList.add("hidden");
@@ -853,7 +892,7 @@ function updateQR() {
   }
   $("fullQrBtn").classList.remove("hidden");
   $("shareWaBtn").classList.remove("hidden");
-  placeholder.textContent = "Your QR will appear here";
+  placeholder.textContent = tr("qrPlaceholder");
   if (!wasm || !amount || !hasPayee()) {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
@@ -891,7 +930,7 @@ function updateQR() {
   if (!cells) {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
-    placeholder.textContent = lastErr === -3 ? "Amount too large for the QR payload" : "Could not encode QR";
+    placeholder.textContent = lastErr === -3 ? tr("qrTooLarge") : tr("qrEncodeFailed");
     $("sayBtn").disabled = true;
     $("fullQrBtn").disabled = true;
     $("shareWaBtn").disabled = true;
@@ -1050,7 +1089,7 @@ function renderCollect() {
   } else {
     amtBtn.textContent = "₹ —";
     amtBtn.classList.add("empty");
-    $("words").textContent = "Speak the amount or tap to type";
+    $("words").textContent = tr("collectWordsPrompt");
     $("wordsLocal").textContent = "";
     $("wordsLocal").classList.add("hidden");
   }
@@ -1194,7 +1233,7 @@ function drawShareCard() {
   ctx.fillText("BoloPe", 196, 116);
   ctx.fillStyle = "#5f5a52";
   setShareFont(ctx, "600", 26);
-  ctx.fillText("Pay without a common language", 198, 152);
+  ctx.fillText(tr("tagline"), 198, 152);
   ctx.save();
   ctx.shadowColor = "rgba(20,83,45,0.12)";
   ctx.shadowBlur = 30;
@@ -1244,20 +1283,20 @@ function drawShareCard() {
   ctx.fillStyle = "#5f5a52";
   setShareFont(ctx, "500", 30);
   ctx.fillText(active.vpa, W / 2, qEnd + 106);
-  const foot = collectPayMode === "either" ? "Scan with any UPI app · or pay cash" : "Scan with any UPI app";
+  const foot = collectPayMode === "either" ? tr("shareCardScanEither") : tr("shareCardScanUpi");
   ctx.fillStyle = "#5f5a52";
   setShareFont(ctx, "600", 28);
   ctx.fillText(foot, W / 2, 1350);
   ctx.fillStyle = "#14532d";
   setShareFont(ctx, "700", 26);
-  ctx.fillText("BoloPe · offline payment card", W / 2, 1394);
+  ctx.fillText(tr("shareCardFooter") || "BoloPe · offline payment card", W / 2, 1394);
   return c;
 }
 function shareMessageText() {
   const active = currentPayee() || { name: "", vpa: "" };
   const lines = [`₹${formatINR(amount)} — ${active.name}`, collectPhrase(amount)];
-  if (collectPayMode !== "cash") lines.push(`UPI ID: ${active.vpa}`);
-  lines.push(collectPayMode === "either" ? "Scan the BoloPe QR, or pay cash." : "Scan the BoloPe QR to pay by UPI.");
+  if (collectPayMode !== "cash") lines.push(tr("upiIdLine", { vpa: active.vpa }));
+  lines.push(collectPayMode === "either" ? tr("shareMessageEither") : tr("shareMessageUpi"));
   return lines.join("\n");
 }
 function setShareMsg(text, cls) {
@@ -1282,12 +1321,12 @@ function audioExtFor(mime) {
 function updateShareUI() {
   const rec = $("shareRecordBtn");
   if (shareRecording) {
-    rec.textContent = "⏹ Stop recording";
+    rec.textContent = tr("stopRecording");
     rec.classList.add("recording");
     $("shareVoiceRemove").classList.add("hidden");
     $("shareSendBtn").disabled = true;
   } else {
-    rec.textContent = shareVoice ? "🎙 Re-record voice note" : "🎙 Record voice note";
+    rec.textContent = shareVoice ? tr("rerecordVoiceNote") : tr("recordVoiceNote");
     rec.classList.remove("recording");
     $("shareVoiceRemove").classList.toggle("hidden", !shareVoice);
     $("shareSendBtn").disabled = false;
@@ -1315,7 +1354,7 @@ function finalizeShareRecording() {
   const blob = new Blob(shareChunks, { type });
   shareChunks = [];
   if (!blob.size) {
-    $("shareVoiceStatus").textContent = "No voice recorded — try again.";
+    $("shareVoiceStatus").textContent = tr("noVoiceRecorded");
     updateShareUI();
     return;
   }
@@ -1326,7 +1365,7 @@ function finalizeShareRecording() {
   const a = $("shareVoiceAudio");
   a.src = shareVoiceUrl;
   a.classList.remove("hidden");
-  $("shareVoiceStatus").textContent = `Voice note ready · ${secs}s`;
+  $("shareVoiceStatus").textContent = tr("voiceNoteReady", { secs });
   updateShareUI();
 }
 function stopShareRecording(discard) {
@@ -1345,14 +1384,14 @@ function stopShareRecording(discard) {
 async function startShareRecording() {
   if (shareRecording) return;
   if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setShareMsg("Voice recording isn't available in this browser — you can still share the QR card.", "err");
+    setShareMsg(tr("voiceRecUnsupported"), "err");
     return;
   }
   setShareMsg("", "");
   try {
     shareStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
-    setShareMsg(e && e.name === "NotAllowedError" ? "Microphone permission denied — share the QR without a voice note, or allow the mic." : "Could not open the microphone — share the QR without a voice note.", "err");
+    setShareMsg(e && e.name === "NotAllowedError" ? tr("shareMicDenied") : tr("shareMicOpenFail"), "err");
     return;
   }
   const mime = preferredAudioMime();
@@ -1363,7 +1402,7 @@ async function startShareRecording() {
     catch {
       try { shareStream.getTracks().forEach((t) => t.stop()); } catch {}
       shareStream = null;
-      setShareMsg("Voice recording could not start — share the QR without a voice note.", "err");
+      setShareMsg(tr("voiceRecStartFail"), "err");
       return;
     }
   }
@@ -1376,17 +1415,17 @@ async function startShareRecording() {
   catch {
     try { shareStream.getTracks().forEach((t) => t.stop()); } catch {}
     shareStream = null; shareRecorder = null;
-    setShareMsg("Voice recording could not start — share the QR without a voice note.", "err");
+    setShareMsg(tr("voiceRecStartFail"), "err");
     return;
   }
   shareRecording = true;
   shareRecStart = Date.now();
-  $("shareVoiceStatus").textContent = "Recording… 0s (tap Stop when done)";
+  $("shareVoiceStatus").textContent = tr("recordingCount", { secs: 0 });
   updateShareUI();
   shareRecTimer = setInterval(() => {
     if (!shareRecording) return;
     const sec = Math.floor((Date.now() - shareRecStart) / 1000);
-    $("shareVoiceStatus").textContent = `Recording… ${sec}s (tap Stop when done)`;
+    $("shareVoiceStatus").textContent = tr("recordingCount", { secs: sec });
     if (Date.now() - shareRecStart >= SHARE_VOICE_MAX_MS) stopShareRecording(false);
   }, 250);
 }
@@ -1408,13 +1447,13 @@ async function openShareSheet() {
   const c = drawShareCard();
   if (!c) return;
   const blob = await new Promise((resolve) => { try { c.toBlob(resolve, "image/png"); } catch { resolve(null); } });
-  if (!blob) { setHeard("Could not build the QR card on this browser.", "err"); return; }
+  if (!blob) { setHeard(tr("shareCardBuildFail"), "err"); return; }
   if (shareCardUrl) { try { URL.revokeObjectURL(shareCardUrl); } catch {} }
   shareCardBlob = blob;
   shareCardUrl = URL.createObjectURL(blob);
   $("sharePreview").src = shareCardUrl;
   const active = currentPayee();
-  $("shareIntro").textContent = `BoloPe payment card for ₹${formatINR(amount)} to ${active ? active.name : ""}. Optionally add a voice note in your own voice.`;
+  $("shareIntro").textContent = tr("shareIntroDynamic", { amt: formatINR(amount), name: active ? active.name : "" });
   stopShareRecording(true);
   clearShareVoice();
   setShareMsg("", "");
@@ -1443,18 +1482,18 @@ async function shareOnWhatsApp() {
     files.push(new File([shareVoice.blob], `bolope-voice-note.${shareVoice.ext}`, { type: shareVoice.type }));
   }
   const text = shareMessageText();
-  const title = `BoloPe payment request — ₹${formatINR(amount)}`;
+  const title = tr("shareCardTitle", { amt: formatINR(amount) });
   setShareMsg("", "");
   if (navigator.share) {
     try {
       const canShareFiles = navigator.canShare ? navigator.canShare({ files }) : true;
       if (canShareFiles) {
         await navigator.share({ files, title, text });
-        setShareMsg("Shared ✓", "ok");
+        setShareMsg(tr("sharedOk"), "ok");
         return;
       }
     } catch (e) {
-      if (e && e.name === "AbortError") { setShareMsg("Share cancelled.", ""); return; }
+      if (e && e.name === "AbortError") { setShareMsg(tr("shareCancelled"), ""); return; }
     }
   }
   downloadShareBlob(shareCardBlob, qrName);
@@ -1462,7 +1501,7 @@ async function shareOnWhatsApp() {
   const waUrl = "https://wa.me/?text=" + encodeURIComponent(text);
   const win = window.open(waUrl, "_blank", "noopener");
   if (!win) location.href = waUrl;
-  setShareMsg(shareVoice ? "QR card and voice note downloaded — attach them in WhatsApp." : "QR card downloaded — attach it in WhatsApp.", "ok");
+  setShareMsg(shareVoice ? tr("shareDownloadedBoth") : tr("shareDownloadedCard"), "ok");
 }
 
 function setHeard(text, cls) {
@@ -1486,8 +1525,9 @@ let listening = false;
 let lastInterim = "";
 
 function updateMicLabel() {
-  const idle = sttEngine === "shruti" ? "Tap, speak, then tap to stop" : "Tap & speak the amount";
-  $("micLabel").textContent = listening ? "Listening… tap to stop" : idle;
+  const idle = sttEngine === "shruti" ? tr("micIdleShruti") : tr("micIdleBrowser");
+  const active = sttEngine === "shruti" ? tr("micListeningShruti") : tr("micListening");
+  $("micLabel").textContent = listening ? active : idle;
 }
 
 function setListening(on) {
@@ -1498,7 +1538,7 @@ function setListening(on) {
 
 function startListening() {
   if (!SR) {
-    setHeard("Voice input isn't available in this browser — type the amount.", "err");
+    setHeard(tr("voiceInputUnavailable"), "err");
     openKeypad("collect");
     return;
   }
@@ -1531,8 +1571,8 @@ function startListening() {
   };
   rec.onerror = (e) => {
     setListening(false);
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") setHeard("Microphone permission denied — tap the amount to type.", "err");
-    else if (e.error !== "aborted" && e.error !== "no-speech") setHeard(`Voice input error: ${e.error} — tap the amount to type.`, "err");
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") setHeard(tr("micPermissionDenied"), "err");
+    else if (e.error !== "aborted" && e.error !== "no-speech") setHeard(tr("voiceInputError", { err: e.error }), "err");
   };
   rec.onend = () => {
     setListening(false);
@@ -1562,7 +1602,7 @@ function acceptTranscript(parsed) {
 
 function rejectTranscript(text) {
   lastTranscript = text || "";
-  setHeard(`Heard “${String(text).trim()}” — couldn't read an amount. Tap the amount to type.`, "err");
+  setHeard(tr("heardRejected", { text: String(text).trim() }), "err");
   openKeypad("collect");
 }
 
@@ -1593,7 +1633,7 @@ function resetShruti() {
 
 function ensureShruti(code) {
   const cfg = SHRUTI_MODELS[code];
-  if (!cfg) return Promise.reject(new Error("No on-device model for this language."));
+  if (!cfg) return Promise.reject(new Error(tr("shrutiNoModel")));
   if (shy.worker && shy.readyCode === code) return Promise.resolve();
   resetShruti();
   const w = new Worker("shruti-worker.js");
@@ -1602,7 +1642,7 @@ function ensureShruti(code) {
     w.onmessage = (e) => {
       const m = e.data || {};
       if (m.type === "progress") {
-        setHeard(`Downloading Shruti ${cfg.model} · ${mb(m.loaded)} of ${mb(m.total)} MB (once, then offline)…`, "");
+        setHeard(tr("shrutiDownloading", { model: cfg.model, loaded: mb(m.loaded), total: mb(m.total) }), "");
       } else if (m.type === "ready") {
         shy.readyCode = code;
         resolve(m);
@@ -1654,7 +1694,7 @@ function trimSilence(pcm, threshold = 0.008, padSec = 0.15) {
 async function decodeTo16k(data) {
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const audio = await new Offline(1, 1, SHRUTI_SR).decodeAudioData(data);
-  if (audio.sampleRate !== SHRUTI_SR) throw new Error("This browser could not convert the audio to 16 kHz.");
+  if (audio.sampleRate !== SHRUTI_SR) throw new Error(tr("shrutiConvertFail"));
   const out = new Float32Array(audio.length);
   for (let c = 0; c < audio.numberOfChannels; c++) {
     const d = audio.getChannelData(c);
@@ -1664,7 +1704,7 @@ async function decodeTo16k(data) {
 }
 
 async function openShrutiMic() {
-  if (!window.isSecureContext || !navigator.mediaDevices) throw new Error("Microphone needs an https page in this browser.");
+  if (!window.isSecureContext || !navigator.mediaDevices) throw new Error(tr("shrutiMicHttps"));
   const ctx = new AudioContext();
   const resumed = ctx.resume();
   let media;
@@ -1672,9 +1712,9 @@ async function openShrutiMic() {
     media = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch (e) {
     try { ctx.close(); } catch {}
-    if (e && e.name === "NotAllowedError") throw new Error("Microphone permission denied — tap the amount to type.");
-    if (e && e.name === "NotFoundError") throw new Error("No microphone was found — tap the amount to type.");
-    throw new Error("Could not open the microphone — tap the amount to type.");
+    if (e && e.name === "NotAllowedError") throw new Error(tr("micPermissionDenied"));
+    if (e && e.name === "NotFoundError") throw new Error(tr("shrutiMicNotFound"));
+    throw new Error(tr("shrutiMicOpenFail"));
   }
   await resumed;
   await ctx.audioWorklet.addModule("capture-worklet.js");
@@ -1708,14 +1748,14 @@ async function shrutiClick() {
     shy.mic = null;
     setListening(false);
     shy.busy = true;
-    setHeard("Transcribing on this device…", "");
+    setHeard(tr("shrutiTranscribing"), "");
     try {
       const { pcm, rate } = await m.stop();
       const pcm16 = trimSilence(await decodeTo16k(pcmToWav16(pcm, rate)));
-      if (pcm16.length < 0.3 * SHRUTI_SR) throw new Error("Too short — tap, speak the amount, then tap again.");
+      if (pcm16.length < 0.3 * SHRUTI_SR) throw new Error(tr("shrutiShort"));
       const r = await shrutiTranscribe(pcm16);
       const text = (r && r.text) || "";
-      if (!text) throw new Error("No speech heard — try again, or tap the amount to type.");
+      if (!text) throw new Error(tr("shrutiNoSpeech"));
       const parsed = parseBest([text]);
       if (parsed) acceptTranscript(parsed);
       else rejectTranscript(text);
@@ -1728,18 +1768,18 @@ async function shrutiClick() {
   }
   const code = inputLang.code;
   const cfg = SHRUTI_MODELS[code];
-  if (!cfg) { setHeard("On-device voice isn't available for this language — switch to Browser voice in Settings or type the amount.", "err"); return; }
+  if (!cfg) { setHeard(tr("shrutiUnavailableLang"), "err"); return; }
   shy.busy = true;
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch {} }
   try {
     if (!shy.worker || shy.readyCode !== code) {
-      setHeard(`Preparing Shruti ${cfg.model} on this device…`, "");
+      setHeard(tr("shrutiPreparing", { model: cfg.model }), "");
       await ensureShruti(code);
     }
     shy.activeCode = code;
     shy.mic = await openShrutiMic();
     setListening(true);
-    setHeard("Listening… speak the amount, then tap to stop", "");
+    setHeard(tr("micListeningShruti"), "");
   } catch (e) {
     shy.mic = null;
     setHeard(String((e && e.message) || e), "err");
@@ -1752,7 +1792,7 @@ function openKeypad(target) {
   keypadTarget = target || "collect";
   const cur = keypadTarget === "talk" ? talkAmount : keypadTarget === "pay" ? (payState && payState.amount) : amount;
   keypadValue = cur && !/\./.test(cur) ? cur : "";
-  $("keypadTitle").textContent = keypadTarget === "talk" ? "Amount board" : "Enter amount";
+  $("keypadTitle").textContent = keypadTarget === "talk" ? tr("amountBoardTitle") : tr("enterAmount");
   $("keypadDisplay").textContent = "₹" + (keypadValue || "0");
   $("keypad").classList.remove("hidden");
 }
@@ -1816,7 +1856,7 @@ function stopScan() {
   try { v.pause(); } catch {}
   v.srcObject = null;
   v.classList.add("hidden");
-  $("scanBtn").textContent = "📷 Scan UPI QR";
+  $("scanBtn").textContent = tr("scanUpiQr");
 }
 
 function scanFrame() {
@@ -1836,29 +1876,29 @@ function scanFrame() {
 
 async function startScan() {
   if (scanStream) { stopScan(); setScanMsg("", ""); return; }
-  setScanMsg("Opening camera…", "");
+  setScanMsg(tr("openingCamera"), "");
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setScanMsg("Camera needs an https page — use “Image” to pick a QR photo.", "err");
+    setScanMsg(tr("cameraHttps"), "err");
     return;
   }
   try {
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
   } catch (e) {
     scanStream = null;
-    setScanMsg(e && e.name === "NotAllowedError" ? "Camera permission denied — use “Image” to pick a QR photo." : "Could not open the camera — use “Image” to pick a QR photo.", "err");
+    setScanMsg(e && e.name === "NotAllowedError" ? tr("cameraPermissionDenied") : tr("cameraOpenFail"), "err");
     return;
   }
   const v = $("scanVideo");
   v.srcObject = scanStream;
   v.classList.remove("hidden");
-  $("scanBtn").textContent = "⏹ Stop camera";
+  $("scanBtn").textContent = tr("stopCamera");
   try { await v.play(); } catch {}
   scanTimer = setInterval(scanFrame, 250);
-  setScanMsg("Point the camera at the UPI QR…", "");
+  setScanMsg(tr("pointAtUpiQr"), "");
 }
 
 async function scanImageFile(file) {
-  setScanMsg("Reading image…", "");
+  setScanMsg(tr("readingImage"), "");
   try {
     const bitmap = await createImageBitmap(file);
     const canvas = $("scanCanvas");
@@ -1869,7 +1909,7 @@ async function scanImageFile(file) {
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
-    if (!code || !code.data) throw new Error("No QR code found in that image.");
+    if (!code || !code.data) throw new Error(tr("noQrInImage"));
     handleScanText(code.data);
   } catch (e) {
     setScanMsg(String((e && e.message) || e), "err");
@@ -1879,9 +1919,9 @@ async function scanImageFile(file) {
 function handleScanText(text) {
   const raw = String(text || "").trim();
   let url;
-  try { url = new URL(raw); } catch { setScanMsg("That QR is not a UPI payment code.", "err"); return; }
+  try { url = new URL(raw); } catch { setScanMsg(tr("notUpiQr"), "err"); return; }
   if (!/^upi:/i.test(raw) || !url.searchParams.get("pa")) {
-    setScanMsg("That QR is not a UPI payment code.", "err");
+    setScanMsg(tr("notUpiQr"), "err");
     return;
   }
   const pa = url.searchParams.get("pa") || "";
@@ -1913,8 +1953,8 @@ function renderPay() {
   if (!payState) { $("payResult").classList.add("hidden"); return; }
   $("payResult").classList.remove("hidden");
   renderPayModes();
-  $("payName").textContent = payState.name || (payState.manualCash ? "Cash payment" : payState.vpa);
-  $("payVpa").textContent = payState.vpa || (payState.manualCash ? "No UPI QR scanned" : "");
+  $("payName").textContent = payState.name || (payState.manualCash ? tr("payNameManualCash") : payState.vpa);
+  $("payVpa").textContent = payState.vpa || (payState.manualCash ? tr("payVpaManualCash") : "");
   const a = payState.amount;
   const amtBtn = $("payAmount");
   if (a) {
@@ -1928,10 +1968,10 @@ function renderPay() {
   } else {
     amtBtn.textContent = "₹ —";
     amtBtn.classList.add("empty");
-    $("payWords").textContent = "Amount not in QR — tap to enter it";
+    $("payWords").textContent = tr("payWordsNoAmount");
     $("payWordsLocal").textContent = "";
     $("payWordsLocal").classList.add("hidden");
-    $("payPhrase").textContent = payMethod === "cash" ? "Tap the amount and enter what the merchant asks for — you are paying cash." : "Tap the amount and type what the merchant asks for.";
+    $("payPhrase").textContent = payMethod === "cash" ? tr("payPhraseNoAmountCash") : tr("payPhraseNoAmountUpi");
   }
   const isCash = payMethod === "cash";
   const href = payIntentString();
@@ -1942,9 +1982,7 @@ function renderPay() {
   $("payCopy").disabled = !href || isCash;
   $("payCopy").classList.toggle("hidden", isCash);
   const tell = paidPhrase(a || "");
-  $("payTell").textContent = isCash
-    ? "🔊 I've paid cash — play sound in " + custLang.native
-    : "🔊 I've paid — play sound in " + custLang.native;
+  $("payTell").textContent = tr(isCash ? "paidTellCash" : "paidTellUpi", { lang: custLang.native });
   $("payTellPhrase").textContent = tell;
 }
 
@@ -1971,30 +2009,30 @@ function psStopCamera() {
   try { v.pause(); } catch {}
   v.srcObject = null;
   v.classList.add("hidden");
-  $("psStart").textContent = "📷 Start camera";
+  $("psStart").textContent = tr("startCamera");
 }
 
 async function psStartCamera() {
   if (psStream) { psStopCamera(); psSetMsg("", ""); return; }
-  psSetMsg("Opening camera…", "");
+  psSetMsg(tr("openingCamera"), "");
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    psSetMsg("Camera needs an https page — use “Image” to pick a QR photo.", "err");
+    psSetMsg(tr("cameraHttps"), "err");
     return;
   }
   try {
     psStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
   } catch (e) {
     psStream = null;
-    psSetMsg(e && e.name === "NotAllowedError" ? "Camera permission denied — use “Image” to pick a QR photo." : "Could not open the camera — use “Image”.", "err");
+    psSetMsg(e && e.name === "NotAllowedError" ? tr("cameraPermissionDeniedShort") : tr("cameraOpenFailShort"), "err");
     return;
   }
   const v = $("psVideo");
   v.srcObject = psStream;
   v.classList.remove("hidden");
-  $("psStart").textContent = "⏹ Stop camera";
+  $("psStart").textContent = tr("stopCamera");
   try { await v.play(); } catch {}
   psTimer = setInterval(psFrame, 250);
-  psSetMsg("Point the camera at your UPI QR…", "");
+  psSetMsg(tr("pointAtOwnQrCamera"), "");
 }
 
 function psFrame() {
@@ -2013,7 +2051,7 @@ function psFrame() {
 }
 
 async function psScanImage(file) {
-  psSetMsg("Reading image…", "");
+  psSetMsg(tr("readingImage"), "");
   try {
     const bitmap = await createImageBitmap(file);
     const canvas = $("psCanvas");
@@ -2024,7 +2062,7 @@ async function psScanImage(file) {
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
-    if (!code || !code.data) throw new Error("No QR code found in that image.");
+    if (!code || !code.data) throw new Error(tr("noQrInImage"));
     psHandleText(code.data);
   } catch (e) {
     psSetMsg(String((e && e.message) || e), "err");
@@ -2034,15 +2072,15 @@ async function psScanImage(file) {
 function psHandleText(text) {
   const raw = String(text || "").trim();
   let url;
-  try { url = new URL(raw); } catch { psSetMsg("That QR is not a UPI payment code.", "err"); return; }
+  try { url = new URL(raw); } catch { psSetMsg(tr("notUpiQr"), "err"); return; }
   const pa = (url.searchParams.get("pa") || "").trim();
   const pn = (url.searchParams.get("pn") || "").trim();
-  if (!/^upi:/i.test(raw) || !pa) { psSetMsg("That QR is not a UPI payment code.", "err"); return; }
+  if (!/^upi:/i.test(raw) || !pa) { psSetMsg(tr("notUpiQr"), "err"); return; }
   $("inlineVpa").value = pa;
   $("inlineName").value = pn;
   $("setVpa").value = pa;
   $("setName").value = pn;
-  const note = pn ? "Filled from QR — check the details and tap Save." : "UPI ID filled from QR — add your name and tap Save.";
+  const note = pn ? tr("filledFromQr") : tr("filledVpaFromQr");
   $("inlineErr").textContent = note;
   $("inlineErr").className = "err ok";
   $("setPayeeErr").textContent = note;
@@ -2075,12 +2113,12 @@ function renderTalk() {
   } else {
     btn.textContent = "₹ —";
     btn.classList.add("empty");
-    $("talkWords").textContent = "Type an amount and hand the phone over";
+    $("talkWords").textContent = tr("talkWordsPrompt");
     $("talkWordsLocal").textContent = "";
     $("talkWordsLocal").classList.add("hidden");
   }
   $("talkLangName").textContent = custLang.native;
-  $("talkModeLine").textContent = a ? talkPhrase(custLang, a) : "Pick UPI or Cash, then enter an amount";
+  $("talkModeLine").textContent = a ? talkPhrase(custLang, a) : tr("talkModeLineEmpty");
   const wrap = $("phraseCards");
   wrap.innerHTML = "";
   PHRASES.forEach((p, idx) => {
@@ -2124,18 +2162,37 @@ function chipRow(container, langs, getCode, onPick) {
 }
 
 function applyLanguages() {
+  uiLangCode = inputLang.code;
+  applyStaticI18n(uiLangCode);
   $("pairYou").textContent = inputLang.native;
   $("pairThey").textContent = custLang.native;
+  renderCollectModes();
+  renderPayModes();
+  renderTalkModes();
   renderCollect();
   renderTalk();
   renderPay();
+  renderSettingsPayeeChips();
+  syncSettingsPayeeForm();
+  if (inlineOpen) {
+    $("inlinePayeeTitle").textContent = tr(inlineEditId ? "editPayeeProfileTitle" : "inlineAddTitle");
+    $("inlineSave").textContent = tr(inlineEditId ? "updateProfile" : "inlineAddSave");
+  }
+  syncVoiceUI();
   updateMicLabel();
+  updateNet();
 }
 
 function openOnboarding() {
   onbMy = inputLang.code;
   onbTheir = custLang.code;
-  chipRow($("onbMyChips"), INPUT_LANGS, () => onbMy, (l) => { onbMy = l.code; });
+  uiLangCode = inputLang.code;
+  applyStaticI18n(uiLangCode);
+  chipRow($("onbMyChips"), INPUT_LANGS, () => onbMy, (l) => {
+    onbMy = l.code;
+    uiLangCode = l.code;
+    applyStaticI18n(uiLangCode);
+  });
   chipRow($("onbTheirChips"), CUSTOMER_LANGS, () => onbTheir, (l) => { onbTheir = l.code; });
   $("onboard").classList.remove("hidden");
 }
@@ -2152,9 +2209,9 @@ function finishOnboarding() {
 
 // ---------- payee profiles ----------
 function validatePayee(vpa, name) {
-  if (!vpa || !name) return "Virtual payee's address/name is compulsory";
-  if (vpa.length < 5 || !vpa.includes("@")) return "Enter a valid UPI ID like name@bank";
-  if (name.length < 4) return "Payee name is too short (min 4 characters)";
+  if (!vpa || !name) return tr("payeeRequired");
+  if (vpa.length < 5 || !vpa.includes("@")) return tr("payeeInvalidVpa");
+  if (name.length < 4) return tr("payeeShortName");
   return "";
 }
 function payeeErrorFor(vpa, name, editId) {
@@ -2162,8 +2219,8 @@ function payeeErrorFor(vpa, name, editId) {
   if (err) return err;
   const norm = String(vpa).trim().toLowerCase();
   const dup = payees.find((p) => p.id !== editId && p.vpa.trim().toLowerCase() === norm);
-  if (dup) return `This UPI ID is already saved as “${dup.name}”.`;
-  if (!editId && payees.length >= MAX_PAYEES) return `You can save up to ${MAX_PAYEES} payee profiles.`;
+  if (dup) return tr("payeeDuplicate", { name: dup.name }) || `This UPI ID is already saved as “${dup.name}”.`;
+  if (!editId && payees.length >= MAX_PAYEES) return tr("payeeMax", { max: MAX_PAYEES });
   return "";
 }
 function persistPayees() {
@@ -2206,8 +2263,8 @@ function selectPayee(id) {
   updateQR();
 }
 function resetInlineFormLabels() {
-  $("inlinePayeeTitle").textContent = "Your UPI ID to show a QR";
-  $("inlineSave").textContent = "Save & show QR";
+  $("inlinePayeeTitle").textContent = tr("inlinePayeeTitle");
+  $("inlineSave").textContent = tr("saveShowQr");
   $("inlineCancel").classList.add("hidden");
   $("inlineErr").textContent = "";
   $("inlineErr").className = "err";
@@ -2218,8 +2275,8 @@ function openInlineAdd() {
   $("inlineVpa").value = "";
   $("inlineName").value = "";
   resetInlineFormLabels();
-  $("inlinePayeeTitle").textContent = "Add a UPI ID to show a QR";
-  $("inlineSave").textContent = "Add profile & show QR";
+  $("inlinePayeeTitle").textContent = tr("inlineAddTitle");
+  $("inlineSave").textContent = tr("inlineAddSave");
   $("inlineCancel").classList.remove("hidden");
   updatePayeeUI();
   $("inlineVpa").focus();
@@ -2232,8 +2289,8 @@ function openInlineEdit() {
   $("inlineVpa").value = p.vpa;
   $("inlineName").value = p.name;
   resetInlineFormLabels();
-  $("inlinePayeeTitle").textContent = "Edit payee profile";
-  $("inlineSave").textContent = "Update profile";
+  $("inlinePayeeTitle").textContent = tr("editPayeeProfileTitle");
+  $("inlineSave").textContent = tr("updateProfile");
   $("inlineCancel").classList.remove("hidden");
   updatePayeeUI();
   $("inlineVpa").focus();
@@ -2270,7 +2327,7 @@ function renderSettingsPayeeChips() {
   }
   $("setPayeeEmpty").classList.toggle("hidden", payees.length > 0);
   $("setPayeeDeleteBtn").classList.toggle("hidden", payees.length === 0 || settingsAdding);
-  $("setPayeeNewBtn").textContent = payees.length === 0 ? "＋ Add payee profile" : "＋ Add another profile";
+  $("setPayeeNewBtn").textContent = payees.length === 0 ? tr("addPayeeProfile") : tr("addAnotherProfile");
 }
 function syncSettingsPayeeForm() {
   const p = settingsAdding ? null : (payees.find((x) => x.id === settingsEditId) || currentPayee());
@@ -2278,14 +2335,14 @@ function syncSettingsPayeeForm() {
     settingsEditId = p.id;
     $("setVpa").value = p.vpa;
     $("setName").value = p.name;
-    $("setPayeeFormTitle").textContent = "Edit payee profile";
-    $("setPayeeSave").textContent = "Save changes";
+    $("setPayeeFormTitle").textContent = tr("editPayeeProfileTitle");
+    $("setPayeeSave").textContent = tr("saveChanges");
   } else {
     settingsEditId = null;
     $("setVpa").value = "";
     $("setName").value = "";
-    $("setPayeeFormTitle").textContent = "Add payee profile";
-    $("setPayeeSave").textContent = "Add profile";
+    $("setPayeeFormTitle").textContent = tr("addPayeeProfileTitle");
+    $("setPayeeSave").textContent = tr("addProfile");
   }
   $("setPayeeCancel").classList.toggle("hidden", payees.length === 0);
   $("setPayeeEmpty").classList.toggle("hidden", payees.length > 0);
@@ -2317,7 +2374,7 @@ function deleteSettingsPayee() {
   syncSettingsPayeeForm();
   updatePayeeUI();
   updateQR();
-  $("setPayeeErr").textContent = payees.length ? "Profile removed." : "Profile removed. Add a new UPI ID below.";
+  $("setPayeeErr").textContent = payees.length ? tr("profileRemoved") : tr("profileRemovedAdd");
   $("setPayeeErr").className = "err ok";
 }
 
@@ -2344,7 +2401,7 @@ function syncVoiceUI() {
   $("voiceRateSel").value = speechRate;
   $("chimeChk").checked = chimeOn;
   $("slowBtn").setAttribute("aria-pressed", String(speechRate === "slow"));
-  $("slowBtn").textContent = speechRate === "slow" ? "🐢 Slow voice · on" : "🐢 Slow voice";
+  $("slowBtn").textContent = speechRate === "slow" ? tr("slowVoiceOn") : tr("slowVoice");
 }
 
 // ---------- About / Privacy / Tutorial (localized text + voice) ----------
@@ -2353,7 +2410,7 @@ let infoLangCode = inputLang.code;
 
 function openInfo(sec) {
   infoSec = sec || "about";
-  infoLangCode = inputLang.code;
+  infoLangCode = uiLangCode;
   chipRow($("infoLangs"), CUSTOMER_LANGS, () => infoLangCode, (l) => { infoLangCode = l.code; renderInfo(); });
   renderInfo();
   $("infoOverlay").classList.remove("hidden");
@@ -2466,7 +2523,7 @@ async function readShared() {
   const text = [meta && meta.text, meta && meta.url, meta && meta.title].filter(Boolean).join(" ");
   const m = text.match(/upi:\/\/[^\s"'<>]+/i);
   if (m) handleScanText(m[0]);
-  else setScanMsg("Shared text has no UPI link — use Scan or Image to pick a QR.", "err");
+  else setScanMsg(tr("sharedNoLink"), "err");
   return true;
 }
 
@@ -2483,8 +2540,8 @@ function setMode(m) {
 
 function updateNet() {
   const b = $("offlineBadge");
-  if (!navigator.onLine) { b.textContent = "Offline · works"; b.classList.remove("hidden"); }
-  else if (navigator.serviceWorker && navigator.serviceWorker.controller) { b.textContent = "Offline ready"; b.classList.remove("hidden"); }
+  if (!navigator.onLine) { b.textContent = tr("offlineWorks"); b.classList.remove("hidden"); }
+  else if (navigator.serviceWorker && navigator.serviceWorker.controller) { b.textContent = tr("offlineReady"); b.classList.remove("hidden"); }
   else b.classList.add("hidden");
 }
 
@@ -2560,7 +2617,7 @@ $("setPayeeSave").addEventListener("click", () => {
   settingsEditId = activePayeeId;
   renderSettingsPayeeChips();
   syncSettingsPayeeForm();
-  $("setPayeeErr").textContent = "Saved ✓";
+  $("setPayeeErr").textContent = tr("savedOk");
   $("setPayeeErr").className = "err ok";
   if (amount) speakCollect();
 });
@@ -2587,7 +2644,7 @@ $("sttEngine").addEventListener("change", () => {
   if (shy.mic) { try { shy.mic.stop(); } catch {} shy.mic = null; }
   if (listening && rec) { try { rec.stop(); } catch {} }
   setListening(false);
-  if (sttEngine === "shruti") setHeard("On-device voice: first use downloads ~30 MB once, then works offline.", "");
+  if (sttEngine === "shruti") setHeard(tr("shrutiFirstUse"), "");
   else { resetShruti(); setHeard("", ""); }
   updateMicLabel();
 });
@@ -2615,7 +2672,7 @@ $("payAmount").addEventListener("click", () => { if (payState && !payState.amoun
 $("payCopy").addEventListener("click", async () => {
   const s = payIntentString();
   if (!s) return;
-  try { await navigator.clipboard.writeText(s); setScanMsg("Payment link copied", "ok"); }
+  try { await navigator.clipboard.writeText(s); setScanMsg(tr("paymentLinkCopied"), "ok"); }
   catch { setScanMsg(s, ""); }
 });
 
@@ -2678,6 +2735,7 @@ window.addEventListener("online", updateNet);
 window.addEventListener("offline", updateNet);
 
 // ---------- init ----------
+applyVersion();
 buildKeys();
 renderPayeeChips();
 updatePayeeUI();

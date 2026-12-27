@@ -6,7 +6,7 @@
 | --- | --- |
 | Name | BoloPe |
 | Package ID | `io.github.logicinczo.bolopay` |
-| Version | 1.0.0 (versionCode 1) |
+| Version | 0.0.1 (versionCode 1) |
 | Category | Money |
 | License | MIT |
 | Website | https://bolope.cashlessconsumer.in/ |

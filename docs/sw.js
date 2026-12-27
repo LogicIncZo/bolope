@@ -1,10 +1,14 @@
-const CACHE = "bolo-pay-v20";
+const APP_VERSION = "0.0.1";
+const CACHE_REV = 1;
+const CACHE = `bolo-pay-v${APP_VERSION}-r${CACHE_REV}`;
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
   "./index.html",
   "./encoder.html",
   "./pay-parse.js",
+  "./version.js",
   "./info-i18n.js",
+  "./ui-i18n.js",
   "./privacy.html",
   "./upiqr.wasm",
   "./vendor/jsQR.js",

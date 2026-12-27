@@ -1,6 +1,7 @@
 {
   "name": "BoloPe — offline payment studio",
   "short_name": "BoloPe",
+  "version": "0.0.1",
   "description": "Offline payment helper for merchants and consumers without a common language: speak the amount, take cash or UPI, show or scan a UPI QR, and hear it in the other language.",
   "start_url": "./",
   "scope": "./",

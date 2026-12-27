@@ -20,7 +20,7 @@
     "path": "./android.keystore",
     "alias": "bolope"
   },
-  "appVersionName": "1.0.0",
+  "appVersionName": "0.0.1",
   "appVersionCode": 1,
   "shortcuts": [
     {
@@ -44,5 +44,5 @@
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
-  "appVersion": "1.0.0"
+  "appVersion": "0.0.1"
 }

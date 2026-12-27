@@ -32,7 +32,8 @@ echo "  https://bolope.cashlessconsumer.in/.well-known/assetlinks.json"
 
 # 4. Collect the APK
 mkdir -p releases
-cp android-project/app-release-signed.apk releases/bolo-pay-1.0.0.apk
+APP_VERSION=$(tr -d '[:space:]' < ../VERSION)
+cp android-project/app-release-signed.apk "releases/bolo-pay-${APP_VERSION}.apk"
 ls -la releases/
-echo "APK: store/releases/bolo-pay-1.0.0.apk"
+echo "APK: store/releases/bolo-pay-${APP_VERSION}.apk"
 echo "Next: publish to an F-Droid repo (see store/README.md) so Droidify can list it."

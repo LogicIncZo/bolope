@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseAmount, extractDigits, amountToWords, formatINR, CUSTOMER_LANGS, INPUT_LANGS, PHRASES, normalizeDigits } from "../docs/pay-parse.js";
 import { INFO_TEXT } from "../docs/info-i18n.js";
+import { UI_TEXT } from "../docs/ui-i18n.js";
+import { APP_VERSION } from "../docs/version.js";
 
 const cases = [
   // digits
@@ -123,6 +125,65 @@ test("studio: About / Privacy / Tutorial text exists in all 11 languages", () =>
     assert.ok(JSON.stringify(t).includes("BoloPe") && !JSON.stringify(t).includes("Bolo Pay"), `${l.code} BoloPe brand`);
     assert.ok(t.tutorial[1].text.includes("UPI") && t.tutorial[2].text.includes("UPI"), `${l.code} tutorial cash/UPI mention`);
   }
+});
+
+test("studio: UI text exists in all 11 languages with matching keys and placeholders", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const codes = CUSTOMER_LANGS.map((l) => l.code).sort();
+  assert.deepEqual(Object.keys(UI_TEXT).sort(), codes);
+  const refKeys = Object.keys(UI_TEXT["en-IN"]).sort();
+  assert.ok(refKeys.length > 150, "UI string table should cover the whole app");
+  const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+  for (const code of codes) {
+    const t = UI_TEXT[code];
+    assert.deepEqual(Object.keys(t).sort(), refKeys, `${code} keys`);
+    for (const k of refKeys) {
+      assert.ok(typeof t[k] === "string" && t[k].trim().length > 0, `${code} ${k} non-empty`);
+      assert.equal(placeholders(t[k]), placeholders(UI_TEXT["en-IN"][k]), `${code} ${k} placeholders`);
+    }
+    assert.ok(!JSON.stringify(t).includes("Bolo Pay"), `${code} brand`);
+  }
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  assert.ok(html.includes('from "./ui-i18n.js"'), "app imports UI translations");
+  const used = new Set();
+  for (const m of html.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g)) used.add(m[1]);
+  for (const m of html.matchAll(/\btr\("([^"]+)"/g)) used.add(m[1]);
+  for (const m of html.matchAll(/\btrIn\([^,]+,\s*"([^"]+)"/g)) used.add(m[1]);
+  assert.ok(used.size > 100, "index.html should use the UI string table broadly");
+  for (const k of used) assert.ok(refKeys.includes(k), `index.html uses unknown UI key: ${k}`);
+  for (const key of ["tabCollect", "iSpeak", "settingsBtn", "payeeProfile", "shareWa", "qrFullHint", "keypadTitle"]) {
+    assert.ok(html.includes(key), `index.html references ${key}`);
+  }
+  const sw = readFileSync(`${docs}sw.js`, "utf8");
+  assert.ok(sw.includes("./ui-i18n.js"), "UI translations precached");
+});
+
+test("versioning: app version is consistent across VERSION, app, manifests, SW and package", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  assert.match(APP_VERSION, /^\d+\.\d+\.\d+$/, "semver");
+  assert.equal(readFileSync(`${root}VERSION`, "utf8").trim(), APP_VERSION);
+  const manifest = JSON.parse(readFileSync(`${docs}manifest.webmanifest`, "utf8"));
+  assert.equal(manifest.version, APP_VERSION);
+  const sw = readFileSync(`${docs}sw.js`, "utf8");
+  assert.ok(sw.includes(`const APP_VERSION = "${APP_VERSION}"`), "SW version");
+  assert.ok(sw.includes("bolo-pay-v${APP_VERSION}-r${CACHE_REV}"), "versioned SW cache");
+  assert.ok(sw.includes("./version.js"), "version module precached");
+  const twa = JSON.parse(readFileSync(`${root}store/twa-manifest.json`, "utf8"));
+  assert.equal(twa.appVersionName, APP_VERSION);
+  assert.equal(twa.appVersion, APP_VERSION);
+  assert.ok(twa.appVersionCode >= 1);
+  const pkg = readFileSync(`${root}package.blood`, "utf8");
+  assert.ok(pkg.includes(`version: "${APP_VERSION}"`), "package.blood version");
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  assert.ok(html.includes('from "./version.js"'), "app imports version");
+  assert.ok(html.includes("APP_VERSION"), "app uses APP_VERSION");
+  assert.ok(html.includes('id="appVersion"') && html.includes('class="app-version"'), "version UI hooks");
+  assert.ok(html.includes(`v${APP_VERSION}`), "version shown in UI");
 });
 
 test("studio: recorded phrase fallback audio exists for all 11 languages and 7 phrases", async () => {

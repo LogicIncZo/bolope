@@ -1,6 +1,6 @@
 Package {
     name: "bolopay"
-    version: "0.1.0"
+    version: "0.0.1"
     entry: "upiqr.cli.main"
     ffi: Ffi { symbols: ["upiqr_encode", "upiqr_max_cells"] }
 }
