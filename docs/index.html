@@ -1105,6 +1105,7 @@
       <button id="infoSpeak" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span id="infoSpeakText">Listen</span></button>
       <button id="infoStop" class="ghost"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span id="infoStopText">Stop</span></button>
     </div>
+    <p id="infoVoiceNote" class="note hidden" data-i18n="voiceUnavailableNote"></p>
     <div id="infoBody" class="info-body"></div>
     <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · GPL-3.0-or-later</span> · <span class="app-version">v0.0.1</span></p>
   </div>
@@ -1377,7 +1378,9 @@ function renderTalkModes() {
     store.set("talkPayMode", m);
     renderTalkModes();
     renderTalk();
-    if (talkAmount) speakText(talkPhrase(custLang, talkAmount), custLang.code, true);
+    if (talkAmount) speakText(talkPhrase(custLang, talkAmount), custLang.code, true, {
+      segments: () => speechTemplateUrls(custLang, talkPayMode === "cash" ? "sayCash" : "sayUpi", talkAmount),
+    });
   });
 }
 
@@ -1557,34 +1560,21 @@ function updateQR() {
 // ---------- speech synthesis + recorded fallback ----------
 let voicesCache = [];
 let voicesLoaded = false;
-let voicesWaiters = [];
 
 function refreshVoices() {
   try { voicesCache = speechSynthesis.getVoices ? speechSynthesis.getVoices() : []; } catch { voicesCache = []; }
-  if (voicesCache.length && !voicesLoaded) {
-    voicesLoaded = true;
-    const w = voicesWaiters; voicesWaiters = [];
-    for (const r of w) r(voicesCache);
-  }
+  if (voicesCache.length && !voicesLoaded) voicesLoaded = true;
   return voicesCache;
 }
 if ("speechSynthesis" in window) {
   try { speechSynthesis.addEventListener("voiceschanged", refreshVoices); } catch {}
   refreshVoices();
 }
-function voicesReady() {
-  if (voicesCache.length || !("speechSynthesis" in window)) return Promise.resolve(voicesCache);
-  return new Promise((resolve) => {
-    let done = false;
-    const fin = () => { if (done) return; done = true; resolve(refreshVoices()); };
-    voicesWaiters.push(fin);
-    setTimeout(fin, 700);
-  });
-}
-async function pickVoice(langCode) {
-  let voices = refreshVoices();
-  if (!voices.length) voices = await voicesReady();
+
+function findVoiceNow(langCode) {
+  const voices = refreshVoices();
   const want = String(langCode || "").replace("_", "-").toLowerCase();
+  if (!want) return null;
   return (
     voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === want) ||
     voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(want.slice(0, 2))) ||
@@ -1595,21 +1585,92 @@ function speechRateValue() { return speechRate === "slow" ? 0.68 : 0.92; }
 
 let speechSeq = 0;
 let clipAudio = null;
+let clipSeqToken = 0;
 const chimeAudio = new Audio("audio/chime.mp3");
 chimeAudio.preload = "auto";
+
+// Offline recorded speech fallback: template fragments + digit clips are
+// assembled with Web Audio so it works without any system TTS voice, stays
+// offline, and starts inside the tap gesture even when prefixed by the chime.
+let audioCtx = null;
+const speechBufferCache = new Map();
+let activeSpeechSources = [];
+
+function ensureAudioContext() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  try {
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch { return null; }
+}
+function loadSpeechBuffer(ctx, url) {
+  let entry = speechBufferCache.get(url);
+  if (!entry) {
+    entry = fetch(url)
+      .then((r) => {
+        if (!r.ok) throw new Error("audio " + r.status);
+        return r.arrayBuffer();
+      })
+      .then((buf) => new Promise((resolve, reject) => {
+        try {
+          ctx.decodeAudioData(buf, resolve, (e) => reject(e || new Error("decode")));
+        } catch (e) { reject(e); }
+      }));
+    speechBufferCache.set(url, entry);
+    entry.catch(() => speechBufferCache.delete(url));
+  }
+  return entry;
+}
+function playClipSequence(urls, seq) {
+  const token = ++clipSeqToken;
+  let i = 0;
+  const next = () => {
+    if (seq !== speechSeq || token !== clipSeqToken || i >= urls.length) return;
+    const a = new Audio(urls[i++]);
+    clipAudio = a;
+    a.addEventListener("ended", next, { once: true });
+    a.play().catch(() => {});
+  };
+  next();
+}
+async function playSpeechUrls(urls, seq) {
+  const ctx = ensureAudioContext();
+  if (!ctx) { playClipSequence(urls, seq); return; }
+  const list = chimeOn ? ["audio/chime.mp3", ...urls] : urls;
+  try {
+    const buffers = await Promise.all(list.map((u) => loadSpeechBuffer(ctx, u)));
+    if (seq !== speechSeq) return;
+    try { await ctx.resume(); } catch {}
+    if (seq !== speechSeq) return;
+    const slow = speechRate === "slow";
+    let when = ctx.currentTime + 0.02;
+    buffers.forEach((buf, idx) => {
+      const isChime = chimeOn && idx === 0;
+      const rate = isChime ? 1 : (slow ? 0.72 : 1);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      src.connect(ctx.destination);
+      src.start(when);
+      activeSpeechSources.push(src);
+      src.onended = () => { activeSpeechSources = activeSpeechSources.filter((x) => x !== src); };
+      when += (buf.duration / rate) + (isChime ? 0.05 : 0.02);
+    });
+  } catch {
+    if (seq === speechSeq) playClipSequence(urls, seq);
+  }
+}
 
 function stopSpeech() {
   speechSeq++;
   try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch {}
-  if (clipAudio) { try { clipAudio.pause(); } catch {} clipAudio = null; }
+  if (clipAudio) { try { clipAudio.pause(); clipAudio.currentTime = 0; } catch {} clipAudio = null; }
   if (chimeAudio) { try { chimeAudio.pause(); chimeAudio.currentTime = 0; } catch {} }
-}
-function playClip(url) {
-  try {
-    const a = new Audio(url);
-    clipAudio = a;
-    a.play().catch(() => {});
-  } catch {}
+  for (const src of activeSpeechSources) { try { src.stop(); } catch {} }
+  activeSpeechSources = [];
+  return speechSeq;
 }
 function chime() {
   return new Promise((resolve) => {
@@ -1624,34 +1685,74 @@ function chime() {
     setTimeout(fin, 450);
   });
 }
+
+// Recorded fallback URL builder. Each phrase template in pay-parse.js is split
+// around the amount into pre/post clips; digits and '.' have their own clips.
+// scripts/gen_speech_audio.py generates the matching files under audio/speech/.
+const SPEECH_MARK = "__BOLO_AMT__";
+function speechAmountUrls(langCode, amount) {
+  const base = `audio/speech/${String(langCode).toLowerCase()}/`;
+  const out = [];
+  for (const ch of String(amount == null ? "" : amount).replace(/,/g, "")) {
+    if (ch >= "0" && ch <= "9") out.push(`${base}d${ch}.mp3`);
+    else if (ch === ".") out.push(`${base}point.mp3`);
+  }
+  return out;
+}
+function speechTemplateText(lang, key) {
+  if (!lang) return "";
+  if (key === "paid") return lang.paid(SPEECH_MARK);
+  if (key === "paidCash") return lang.paidCash(SPEECH_MARK);
+  if (["sayUpi", "sayCash", "phrase", "cash", "either"].includes(key) && typeof lang[key] === "function") return lang[key](SPEECH_MARK);
+  return "";
+}
+function speechTemplateUrls(lang, key, amount) {
+  const text = speechTemplateText(lang, key);
+  const idx = text.indexOf(SPEECH_MARK);
+  if (!lang || idx < 0) return [];
+  const base = `audio/speech/${lang.code.toLowerCase()}/`;
+  const out = [];
+  if (text.slice(0, idx).trim()) out.push(`${base}${key}-pre.mp3`);
+  out.push(...speechAmountUrls(lang.code, amount));
+  if (text.slice(idx + SPEECH_MARK.length).trim()) out.push(`${base}${key}-post.mp3`);
+  return out;
+}
+
 function speakText(text, langCode, force, opts = {}) {
   if (!text) return;
   if (!force && !announce) return;
-  stopSpeech();
-  const seq = speechSeq;
-  (async () => {
-    if (chimeOn) await chime();
-    if (seq !== speechSeq) return;
-    const voice = await pickVoice(langCode);
-    if (seq !== speechSeq) return;
-    const rate = speechRateValue();
-    if ("speechSynthesis" in window) {
-      if (!voice && opts.clip) { playClip(opts.clip); return; }
+  const seq = stopSpeech();
+  const voice = findVoiceNow(langCode);
+  if (!voice) {
+    const urls = typeof opts.segments === "function" ? opts.segments() : opts.segments;
+    const clips = (urls && urls.length) ? urls : (opts.clip ? [opts.clip] : null);
+    if (clips && clips.length) { playSpeechUrls(clips, seq); return; }
+  }
+  if ("speechSynthesis" in window) {
+    (async () => {
+      if (chimeOn) await chime();
+      if (seq !== speechSeq) return;
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = langCode;
         if (voice) u.voice = voice;
-        u.rate = rate;
+        u.rate = speechRateValue();
         speechSynthesis.speak(u);
-        return;
       } catch {}
-    }
-    if (opts.clip) playClip(opts.clip);
-  })();
+    })();
+    return;
+  }
+  if (opts.clip) playSpeechUrls([opts.clip], seq);
 }
 
-function speakCollect() {
-  if (amount) speakText(collectPhrase(amount), custLang.code, false);
+function collectSpeechKey() {
+  return collectPayMode === "cash" ? "cash" : collectPayMode === "either" ? "either" : "phrase";
+}
+function speakCollect(force = false) {
+  if (!amount) return;
+  speakText(collectPhrase(amount), custLang.code, force, {
+    segments: () => speechTemplateUrls(custLang, collectSpeechKey(), amount),
+  });
 }
 
 function myLang() { return CUSTOMER_LANGS.find((l) => l.code === inputLang.code) || CUSTOMER_LANGS[0]; }
@@ -1659,7 +1760,11 @@ function myLang() { return CUSTOMER_LANGS.find((l) => l.code === inputLang.code)
 function speakPay() {
   if (!payState || !payState.amount) return;
   const who = payState.manualCash ? "" : (payState.name || payState.vpa);
-  speakText(paySayPhrase(payState.amount, who), inputLang.code, true);
+  const lang = myLang();
+  const key = payMethod === "cash" ? "sayCash" : "sayUpi";
+  speakText(paySayPhrase(payState.amount, who), inputLang.code, true, {
+    segments: () => speechTemplateUrls(lang, key, payState.amount),
+  });
 }
 
 // ---------- Collect display ----------
@@ -2788,7 +2893,12 @@ function renderPay() {
 function speakPaid() {
   if (!payState) return;
   const idx = payMethod === "cash" ? 5 : 4;
-  speakText(paidPhrase(payState.amount || ""), custLang.code, true, { clip: phraseAudioUrl(custLang.code, idx) });
+  const amount = payState.amount || "";
+  const key = payMethod === "cash" ? "paidCash" : "paid";
+  const opts = amount
+    ? { segments: () => speechTemplateUrls(custLang, key, amount) }
+    : { clip: phraseAudioUrl(custLang.code, idx) };
+  speakText(paidPhrase(amount), custLang.code, true, opts);
 }
 
 // ---------- scan your own UPI QR (optional fill for payee setup) ----------
@@ -3472,6 +3582,8 @@ function renderInfo() {
   $("infoClose").textContent = ui.close;
   $("infoSpeakText").textContent = ui.listen;
   $("infoStopText").textContent = ui.stop;
+  $("infoVoiceNote").textContent = tr("voiceUnavailableNote");
+  $("infoVoiceNote").classList.add("hidden");
   const body = $("infoBody");
   body.innerHTML = "";
   if (infoSec === "about") {
@@ -3516,28 +3628,30 @@ function infoChunks(text, max = 180) {
 }
 
 function infoSpeak() {
-  if (!("speechSynthesis" in window)) return;
+  const note = $("infoVoiceNote");
+  note.textContent = tr("voiceUnavailableNote");
+  if (!("speechSynthesis" in window)) { note.classList.remove("hidden"); return; }
   const t = INFO_TEXT[infoLangCode] || INFO_TEXT["en-IN"];
   let texts = [];
   if (infoSec === "about") texts = t.about;
   else if (infoSec === "privacy") texts = t.privacy;
   else texts = t.tutorial.flatMap((s) => [s.title, s.text]);
   const lang = infoLangCode;
+  const v = findVoiceNow(lang);
+  if (!v) { note.classList.remove("hidden"); return; }
+  note.classList.add("hidden");
   const pieces = texts.flatMap((x) => infoChunks(x));
-  try { speechSynthesis.cancel(); } catch {}
-  const voices = refreshVoices();
-  let v = voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === lang.toLowerCase());
-  if (!v) v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+  stopSpeech();
   for (const piece of pieces) {
     const u = new SpeechSynthesisUtterance(piece);
     u.lang = lang;
-    if (v) u.voice = v;
+    u.voice = v;
     u.rate = speechRateValue();
     speechSynthesis.speak(u);
   }
 }
 
-function infoStop() { try { speechSynthesis.cancel(); } catch {} }
+function infoStop() { stopSpeech(); }
 function closeInfo() { infoStop(); $("infoOverlay").classList.add("hidden"); }
 
 // ---------- Web Share Target (POST intercepted by sw.js) ----------
@@ -3596,7 +3710,7 @@ $("mic").addEventListener("click", () => {
 $("amount").addEventListener("click", () => openKeypad("collect"));
 $("keypadClose").addEventListener("click", () => closeKeypad(true));
 $("keypad").addEventListener("click", (e) => { if (e.target === $("keypad")) closeKeypad(true); });
-$("sayBtn").addEventListener("click", () => { if (amount) speakText(collectPhrase(amount), custLang.code, true); });
+$("sayBtn").addEventListener("click", () => speakCollect(true));
 $("announce").checked = announce;
 $("announce").addEventListener("change", () => {
   announce = $("announce").checked;
@@ -3740,11 +3854,16 @@ $("payCopy").addEventListener("click", async () => {
 $("talkAmount").addEventListener("click", () => openKeypad("talk"));
 $("talkSpeakMine").addEventListener("click", () => {
   if (!talkAmount) { openKeypad("talk"); return; }
-  speakText(talkPhrase(myLang(), talkAmount), inputLang.code, true);
+  const lang = myLang();
+  speakText(talkPhrase(lang, talkAmount), inputLang.code, true, {
+    segments: () => speechTemplateUrls(lang, talkPayMode === "cash" ? "sayCash" : "sayUpi", talkAmount),
+  });
 });
 $("talkSpeakTheirs").addEventListener("click", () => {
   if (!talkAmount) { openKeypad("talk"); return; }
-  speakText(talkPhrase(custLang, talkAmount), custLang.code, true);
+  speakText(talkPhrase(custLang, talkAmount), custLang.code, true, {
+    segments: () => speechTemplateUrls(custLang, talkPayMode === "cash" ? "sayCash" : "sayUpi", talkAmount),
+  });
 });
 
 $("inlineScanBtn").addEventListener("click", openPayeeScan);

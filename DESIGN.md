@@ -166,7 +166,7 @@ rendered with `currentColor`, `stroke-width: 1.9`, round caps and joins.
 - Respect `prefers-reduced-motion`. Support system text scaling via
   `--ui-scale`. Avoid colour-only state: active chips and pressed tabs change
   fill + text weight.
-- Platform speech fallbacks: recorded clips and chime remain offline-cached.
+- Platform speech fallbacks: fixed phrase clips, digit/template speech segments and chime remain offline-cached and play through Web Audio without a system TTS voice.
 
 ## 11. Implementation map
 

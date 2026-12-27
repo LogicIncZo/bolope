@@ -152,6 +152,17 @@
             "verifiedAt": "2026-12-27T23:08:01.681Z",
             "verifiedHead": "827500f",
             "verifiedDirty": true
+        },
+        {
+            "id": 17,
+            "title": "[bug] Speak amounts reliably on devices without system TTS voices (offline recorded fallback)",
+            "kind": "bug",
+            "status": "done",
+            "acceptance": "When the device/browser has no matching SpeechSynthesis voice, spoken amounts, collect/pay/talk phrases and paid confirmation still play using bundled offline speech-segment clips assembled from pre/post templates and digits in all 11 languages; chime and sequences respect slow voice; playback starts within the tap gesture via Web Audio with a safe fallback; SW precaches every segment and bumps cache rev; tests and PWA smoke pass; info Listen shows an availability note instead of silently doing nothing.",
+            "tests": [],
+            "verifiedAt": "2026-12-27T23:43:24.319Z",
+            "verifiedHead": "09e596f",
+            "verifiedDirty": true
         }
     ]
 }

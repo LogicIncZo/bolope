@@ -599,3 +599,72 @@ test("studio: design language — The Talking Counter tokens, mark, icons, scree
   assert.ok(cleanup && cleanup.includes("bolo-pay-v") && cleanup.includes("k !== CACHE"), "design pass keeps cache cleanup scoped");
   assert.ok(!/tinyasr|shruti|share/.test(cleanup), "design pass keeps model/share caches");
 });
+
+test("speech: offline recorded fallback covers dynamic amounts in all 11 languages", async () => {
+  const { readFileSync, existsSync, readdirSync, statSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  const sw = readFileSync(`${docs}sw.js`, "utf8");
+  const MARK = "__BOLO_AMT__";
+  const builders = {
+    phrase: (l) => l.phrase(MARK),
+    cash: (l) => l.cash(MARK),
+    either: (l) => l.either(MARK),
+    sayUpi: (l) => l.sayUpi(MARK),
+    sayCash: (l) => l.sayCash(MARK),
+    paid: (l) => l.paid(MARK),
+    paidCash: (l) => l.paidCash(MARK),
+  };
+  const expected = [];
+  for (const lang of CUSTOMER_LANGS) {
+    const dir = `${docs}audio/speech/${lang.code.toLowerCase()}/`;
+    for (let d = 0; d <= 9; d++) {
+      const f = `${dir}d${d}.mp3`;
+      assert.ok(existsSync(f) && statSync(f).size > 400, `${lang.code} digit ${d} clip`);
+      expected.push(`./audio/speech/${lang.code.toLowerCase()}/d${d}.mp3`);
+    }
+    const point = `${dir}point.mp3`;
+    assert.ok(existsSync(point) && statSync(point).size > 400, `${lang.code} decimal-point clip`);
+    expected.push(`./audio/speech/${lang.code.toLowerCase()}/point.mp3`);
+    for (const [key, make] of Object.entries(builders)) {
+      const text = String(make(lang));
+      const idx = text.indexOf(MARK);
+      assert.ok(idx >= 0, `${lang.code} ${key} includes amount placeholder`);
+      const pre = text.slice(0, idx), post = text.slice(idx + MARK.length);
+      for (const [side, part] of [["pre", pre], ["post", post]]) {
+        if (!part.trim()) continue;
+        const name = `${key}-${side}.mp3`;
+        const f = `${dir}${name}`;
+        assert.ok(existsSync(f) && statSync(f).size > 400, `${lang.code} ${name} clip`);
+        expected.push(`./audio/speech/${lang.code.toLowerCase()}/${name}`);
+      }
+    }
+  }
+  const assets = [...sw.matchAll(/^\s*"(\.\/[^"]+)",?\s*$/gm)].map((m) => m[1]);
+  for (const a of expected) assert.ok(assets.includes(a), `SW precaches ${a}`);
+  const onDisk = [];
+  const walk = (rel) => {
+    for (const ent of readdirSync(`${docs}${rel}`, { withFileTypes: true })) {
+      const p = `${rel}${ent.name}`;
+      if (ent.isDirectory()) walk(`${p}/`);
+      else if (p.endsWith(".mp3")) onDisk.push(`./${p}`);
+    }
+  };
+  walk("audio/speech/");
+  assert.equal(onDisk.length, expected.length, "speech clip manifest matches files on disk");
+  for (const p of onDisk) assert.ok(assets.includes(p), `SW precaches generated clip ${p}`);
+
+  for (const hook of [
+    "function speechTemplateUrls", "function speechAmountUrls", "function findVoiceNow",
+    "function ensureAudioContext", "function playSpeechUrls", "decodeAudioData",
+    "audio/speech/", 'id="infoVoiceNote"',
+  ]) assert.ok(html.includes(hook), `index implements speech fallback hook ${hook}`);
+  assert.ok((html.match(/speechTemplateUrls\(/g) || []).length >= 5, "collect/pay/talk/paid use template fallback");
+  assert.ok(Number(sw.match(/const CACHE_REV = (\d+)/)[1]) >= 12, "SW cache rev bumped for speech fallback");
+
+  for (const code of CUSTOMER_LANGS.map((l) => l.code)) {
+    const t = UI_TEXT[code];
+    assert.ok(typeof t.voiceUnavailableNote === "string" && t.voiceUnavailableNote.trim().length > 5, `${code} voiceUnavailableNote`);
+  }
+});
