@@ -1,5 +1,5 @@
 const APP_VERSION = "0.0.1";
-const CACHE_REV = 1;
+const CACHE_REV = 2;
 const CACHE = `bolo-pay-v${APP_VERSION}-r${CACHE_REV}`;
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
@@ -109,8 +109,18 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("bolo-pay-v") && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then((keys) => {
+        const old = keys.filter((k) => k.startsWith("bolo-pay-v") && k !== CACHE);
+        return Promise.all(old.map((k) => caches.delete(k))).then(() => old.length > 0);
+      })
+      .then((wasUpgrade) => self.clients.claim().then(() => {
+        if (!wasUpgrade) return;
+        return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+          for (const client of clients) {
+            if ("navigate" in client) { try { client.navigate(client.url).catch(() => {}); } catch {} }
+          }
+        });
+      }))
   );
 });
 

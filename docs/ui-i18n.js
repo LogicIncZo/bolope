@@ -5,6 +5,8 @@
 // Placeholders use {name} syntax and must match across all languages.
 export const UI_TEXT = {
   "en-IN": {
+    appLanguage: "App language",
+    appLanguageNote: "Used for buttons, labels and messages. Spoken phrases still follow I speak and They speak.",
     appTitle: "BoloPe — offline payment studio",
     settings: "Settings",
     settingsBtn: "⚙ Settings",
@@ -218,6 +220,8 @@ export const UI_TEXT = {
   },
 
   "hi-IN": {
+    appLanguage: "ऐप की भाषा",
+    appLanguageNote: "बटन, लेबल और संदेशों के लिए। बोले जाने वाले वाक्य अभी भी “मैं बोलता हूँ” और “वे बोलते हैं” के अनुसार रहेंगे।",
     appTitle: "BoloPe — ऑफ़लाइन भुगतान स्टूडियो",
     settings: "सेटिंग्स",
     settingsBtn: "⚙ सेटिंग्स",
@@ -431,6 +435,8 @@ export const UI_TEXT = {
   },
 
   "ta-IN": {
+    appLanguage: "ஆப் மொழி",
+    appLanguageNote: "பட்டன்கள், லேபிள்கள், செய்திகளுக்கு. பேசப்படும் வாக்கியங்கள் இன்னும் “நான் பேசுவது” மற்றும் “அவர்கள் பேசுவது” படியே இருக்கும்.",
     appTitle: "BoloPe — ஆஃப்லைன் பணப் பட்டியல்",
     settings: "அமைப்புகள்",
     settingsBtn: "⚙ அமைப்புகள்",
@@ -644,6 +650,8 @@ export const UI_TEXT = {
   },
 
   "te-IN": {
+    appLanguage: "యాప్ భాష",
+    appLanguageNote: "బటన్‌లు, లేబుల్‌లు, సందేశాల కోసం. మాట్లాడే వాక్యాలు ఇప్పటికీ “నేను మాట్లాడేది”, “వాళ్ళు మాట్లాడేది” ప్రకారమే ఉంటాయి.",
     appTitle: "BoloPe — ఆఫ్‌లైన్ పేమెంట్ స్టూడియో",
     settings: "సెట్టింగ్‌లు",
     settingsBtn: "⚙ సెట్టింగ్‌లు",
@@ -857,6 +865,8 @@ export const UI_TEXT = {
   },
 
   "kn-IN": {
+    appLanguage: "ಆ್ಯಪ್ ಭಾಷೆ",
+    appLanguageNote: "ಬಟನ್‌ಗಳು, ಲೇಬಲ್‌ಗಳು, ಸಂದೇಶಗಳಿಗೆ. ಮಾತನಾಡುವ ವಾಕ್ಯಗಳು ಇನ್ನೂ “ನಾನು ಮಾತನಾಡುವುದು” ಮತ್ತು “ಅವರು ಮಾತನಾಡುವುದು” ಪ್ರಕಾರವೇ ಇರುತ್ತವೆ.",
     appTitle: "BoloPe — ಆಫ್‌ಲೈನ್ ಪಾವತಿ ಸ್ಟುಡಿಯೋ",
     settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
     settingsBtn: "⚙ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
@@ -1070,6 +1080,8 @@ export const UI_TEXT = {
   },
 
   "ml-IN": {
+    appLanguage: "ആപ്പ് ഭാഷ",
+    appLanguageNote: "ബട്ടണുകൾ, ലേബലുകൾ, സന്ദേശങ്ങൾക്ക്. സംസാരിക്കുന്ന വാക്യങ്ങൾ ഇപ്പോഴും “ഞാൻ സംസാരിക്കുന്നത്”, “അവർ സംസാരിക്കുന്നത്” അനുസരിച്ചാണ്.",
     appTitle: "BoloPe — ഓഫ്‌ലൈൻ പേയ്‌മെന്റ് സ്റ്റുഡിയോ",
     settings: "ക്രമീകരണങ്ങൾ",
     settingsBtn: "⚙ ക്രമീകരണങ്ങൾ",
@@ -1283,6 +1295,8 @@ export const UI_TEXT = {
   },
 
   "mr-IN": {
+    appLanguage: "अॅप भाषा",
+    appLanguageNote: "बटणे, लेबले आणि संदेशांसाठी. बोललेली वाक्ये अजूनही “मी बोलतो” आणि “ते बोलतात” नुसारच राहतील.",
     appTitle: "BoloPe — ऑफलाइन पेमेंट स्टुडिओ",
     settings: "सेटिंग्ज",
     settingsBtn: "⚙ सेटिंग्ज",
@@ -1496,6 +1510,8 @@ export const UI_TEXT = {
   },
 
   "bn-IN": {
+    appLanguage: "অ্যাপের ভাষা",
+    appLanguageNote: "বোতাম, লেবেল ও বার্তার জন্য। বলা বাক্যগুলো এখনও “আমি বলি” ও “তারা বলে” অনুযায়ীই থাকবে।",
     appTitle: "BoloPe — অফলাইন পেমেন্ট স্টুডিও",
     settings: "সেটিংস",
     settingsBtn: "⚙ সেটিংস",
@@ -1709,6 +1725,8 @@ export const UI_TEXT = {
   },
 
   "gu-IN": {
+    appLanguage: "એપ ભાષા",
+    appLanguageNote: "બટન, લેબલ અને સંદેશા માટે. બોલાતાં વાક્યો હજી પણ “હું બોલું છું” અને “તેઓ બોલે છે” પ્રમાણે જ રહેશે.",
     appTitle: "BoloPe — ઑફલાઇન પેમેન્ટ સ્ટુડિયો",
     settings: "સેટિંગ્સ",
     settingsBtn: "⚙ સેટિંગ્સ",
@@ -1922,6 +1940,8 @@ export const UI_TEXT = {
   },
 
   "pa-IN": {
+    appLanguage: "ਐਪ ਭਾਸ਼ਾ",
+    appLanguageNote: "ਬਟਨ, ਲੇਬਲ ਅਤੇ ਸੁਨੇਹਿਆਂ ਲਈ। ਬੋਲੇ ਜਾਣ ਵਾਲੇ ਵਾਕ ਅਜੇ ਵੀ “ਮੈਂ ਬੋਲਦਾ ਹਾਂ” ਅਤੇ “ਉਹ ਬੋਲਦੇ ਹਨ” ਅਨੁਸਾਰ ਰਹਿਣਗੇ।",
     appTitle: "BoloPe — ਆਫ਼ਲਾਈਨ ਭੁਗਤਾਨ ਸਟੂਡੀਓ",
     settings: "ਸੈਟਿੰਗਾਂ",
     settingsBtn: "⚙ ਸੈਟਿੰਗਾਂ",
@@ -2135,6 +2155,8 @@ export const UI_TEXT = {
   },
 
   "or-IN": {
+    appLanguage: "ଆପ୍ ଭାଷା",
+    appLanguageNote: "ବଟନ, ଲେବଲ ଓ ସନ୍ଦେଶ ପାଇଁ। କୁହାଯାଉଥିବା ବାକ୍ୟ ଏବେ ବି “ମୁଁ କହେ” ଓ “ସେମାନେ କୁହନ୍ତି” ଅନୁସାରେ ରହିବ।",
     appTitle: "BoloPe — ଅଫଲାଇନ ପେମେଣ୍ଟ ଷ୍ଟୁଡିଓ",
     settings: "ସେଟିଂସ",
     settingsBtn: "⚙ ସେଟିଂସ",

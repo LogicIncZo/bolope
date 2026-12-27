@@ -297,6 +297,7 @@
   <div class="brand"><span class="logo">₹</span> BoloPe</div>
   <div class="top-right">
     <span id="offlineBadge" class="badge hidden"></span>
+    <button id="langBtn" class="ghost" aria-label="App language" title="App language" data-i18n-aria-label="appLanguage" data-i18n-title="appLanguage">🌐 <span id="langBtnCode">EN</span></button>
     <button id="settingsBtn" class="ghost" aria-label="Settings" data-i18n-aria-label="settings" data-i18n="settingsBtn">⚙ Settings</button>
   </div>
 </header>
@@ -486,9 +487,12 @@
   <div class="sheet-inner">
     <div class="sheet-head"><span data-i18n="settings">Settings</span><button id="settingsClose" class="ghost" data-i18n="close">Close</button></div>
 
-    <div class="sec">
+    <div class="sec" id="langSec">
       <div class="sec-title" data-i18n="languages">Languages</div>
-      <div class="row-label" data-i18n="iSpeak">I speak</div>
+      <div class="row-label" data-i18n="appLanguage">App language</div>
+      <div class="chips" id="setUiChips"></div>
+      <p class="note" data-i18n="appLanguageNote">Used for buttons, labels and messages. Spoken phrases still follow I speak and They speak.</p>
+      <div class="row-label" style="margin-top:10px" data-i18n="iSpeak">I speak</div>
       <div class="chips" id="setMyChips"></div>
       <div class="row-label" style="margin-top:10px" data-i18n="theySpeak">They speak</div>
       <div class="chips" id="setTheirChips"></div>
@@ -698,7 +702,7 @@ if (payees.length && store.get("activePayeeId", null) !== activePayeeId) store.s
 let inputLang = INPUT_LANGS.find((l) => l.code === store.get("inputLang", null)) || detectInputLang();
 let custLang = CUSTOMER_LANGS.find((l) => l.code === store.get("custLang", null)) ||
   CUSTOMER_LANGS.find((l) => l.code !== inputLang.code && ["ta-IN", "hi-IN", "en-IN"].includes(l.code)) || CUSTOMER_LANGS[0];
-uiLangCode = inputLang.code;
+uiLangCode = INPUT_LANGS.find((l) => l.code === store.get("uiLang", null))?.code || inputLang.code;
 let announce = store.get("announce", true);
 let keypadValue = "";
 let keypadTarget = "collect";
@@ -2161,11 +2165,13 @@ function chipRow(container, langs, getCode, onPick) {
   }
 }
 
-function applyLanguages() {
-  uiLangCode = inputLang.code;
+function renderLocalizedUi() {
   applyStaticI18n(uiLangCode);
-  $("pairYou").textContent = inputLang.native;
-  $("pairThey").textContent = custLang.native;
+  const cur = INPUT_LANGS.find((l) => l.code === uiLangCode) || INPUT_LANGS[0];
+  $("langBtnCode").textContent = cur.short;
+  for (const b of document.querySelectorAll("#setUiChips .chip")) {
+    b.setAttribute("aria-pressed", String(b.dataset.code === uiLangCode));
+  }
   renderCollectModes();
   renderPayModes();
   renderTalkModes();
@@ -2183,6 +2189,18 @@ function applyLanguages() {
   updateNet();
 }
 
+function applyUiLanguage() {
+  renderLocalizedUi();
+}
+
+function applyLanguages() {
+  const storedUi = INPUT_LANGS.find((l) => l.code === store.get("uiLang", null));
+  uiLangCode = storedUi ? storedUi.code : inputLang.code;
+  $("pairYou").textContent = inputLang.native;
+  $("pairThey").textContent = custLang.native;
+  renderLocalizedUi();
+}
+
 function openOnboarding() {
   onbMy = inputLang.code;
   onbTheir = custLang.code;
@@ -2192,6 +2210,7 @@ function openOnboarding() {
     onbMy = l.code;
     uiLangCode = l.code;
     applyStaticI18n(uiLangCode);
+    $("langBtnCode").textContent = l.short;
   });
   chipRow($("onbTheirChips"), CUSTOMER_LANGS, () => onbTheir, (l) => { onbTheir = l.code; });
   $("onboard").classList.remove("hidden");
@@ -2380,6 +2399,11 @@ function deleteSettingsPayee() {
 
 // ---------- settings ----------
 function openSettings() {
+  chipRow($("setUiChips"), INPUT_LANGS, () => uiLangCode, (l) => {
+    uiLangCode = l.code;
+    store.set("uiLang", l.code);
+    applyUiLanguage();
+  });
   chipRow($("setMyChips"), INPUT_LANGS, () => inputLang.code, (l) => {
     inputLang = l; store.set("inputLang", l.code); applyLanguages();
   });
@@ -2395,6 +2419,8 @@ function openSettings() {
   $("sttEngine").value = sttEngine;
   syncVoiceUI();
   $("settingsSheet").classList.remove("hidden");
+  const langSec = $("langSec");
+  if (langSec && langSec.scrollIntoView) { try { langSec.scrollIntoView({ block: "start" }); } catch {} }
 }
 
 function syncVoiceUI() {
@@ -2603,6 +2629,7 @@ $("inlineVpa").addEventListener("keydown", (e) => { if (e.key === "Enter") $("in
 $("inlineName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("inlineSave").click(); });
 
 $("settingsBtn").addEventListener("click", openSettings);
+$("langBtn").addEventListener("click", openSettings);
 $("pairBtn").addEventListener("click", openSettings);
 $("settingsClose").addEventListener("click", () => $("settingsSheet").classList.add("hidden"));
 $("settingsSheet").addEventListener("click", (e) => { if (e.target === $("settingsSheet")) $("settingsSheet").classList.add("hidden"); });
@@ -2759,10 +2786,15 @@ const needOnboard = store.get("onboarded", false) !== true || store.get("inputLa
 if (needOnboard) openOnboarding();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  let swHadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.register("./sw.js").then(() => {
     setTimeout(updateNet, 800);
   }).catch(() => {});
-  navigator.serviceWorker.addEventListener?.("controllerchange", updateNet);
+  navigator.serviceWorker.addEventListener?.("controllerchange", () => {
+    if (swHadController) { location.reload(); return; }
+    swHadController = true;
+    updateNet();
+  });
 }
 </script>
 </body>

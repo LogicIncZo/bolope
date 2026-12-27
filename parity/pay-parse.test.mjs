@@ -156,6 +156,9 @@ test("studio: UI text exists in all 11 languages with matching keys and placehol
   for (const key of ["tabCollect", "iSpeak", "settingsBtn", "payeeProfile", "shareWa", "qrFullHint", "keypadTitle"]) {
     assert.ok(html.includes(key), `index.html references ${key}`);
   }
+  for (const id of ["langBtn", "setUiChips"]) assert.ok(html.includes(`id="${id}"`), `language selector hook ${id}`);
+  assert.ok(html.includes("navigator.serviceWorker.addEventListener"), "service worker update hook");
+  assert.ok(html.includes("location.reload()"), "auto-reload on SW update");
   const sw = readFileSync(`${docs}sw.js`, "utf8");
   assert.ok(sw.includes("./ui-i18n.js"), "UI translations precached");
 });

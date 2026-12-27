@@ -18,7 +18,7 @@ This document defines the merchant and consumer personas separately and audits e
 
 **Who:** a small shop, stall, tea shop or service counter that takes payment by UPI QR, cash, or both. The phone is usually the shop's Android phone, sometimes handed to the customer to look at.
 
-**Languages:** speaks one language (audit: Hindi). Customers speak another (audit: Tamil). The UI follows *I speak* (11 languages); the amount and customer-facing voice must be in the customer's language.
+**Languages:** speaks one language (audit: Hindi). Customers speak another (audit: Tamil). The UI language defaults to *I speak* (11 languages) and can be set independently via the header 🌐 button or Settings → App language; the amount and customer-facing voice must be in the customer's language.
 
 **Goals (jobs to be done):**
 1. Tell the customer the exact amount quickly, even when they share no language.
