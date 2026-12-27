@@ -106,3 +106,20 @@ test("studio: About / Privacy / Tutorial text exists in all 11 languages", () =>
     for (const s of t.tutorial) assert.ok(s.title && s.text && s.text.length > 10, `${l.code} step`);
   }
 });
+
+test("studio: recorded phrase fallback audio exists for all 11 languages and 5 phrases", async () => {
+  const { statSync, readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  for (const l of CUSTOMER_LANGS) {
+    for (let i = 0; i < PHRASES.length; i++) {
+      const p = `${docs}audio/phrases/${l.code.toLowerCase()}/${i}.mp3`;
+      assert.ok(statSync(p).size > 1500, `${l.code} phrase ${i} clip too small: ${p}`);
+    }
+  }
+  assert.ok(statSync(`${docs}audio/chime.mp3`).size > 500, "chime.mp3 missing");
+  const manifest = JSON.parse(readFileSync(`${docs}manifest.webmanifest`, "utf8"));
+  assert.equal(manifest.share_target.action, "./share-target");
+  assert.equal(manifest.share_target.method, "POST");
+  assert.equal(manifest.shortcuts.length, 3);
+});

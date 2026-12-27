@@ -1,4 +1,5 @@
-const CACHE = "bolo-pay-v9";
+const CACHE = "bolo-pay-v10";
+const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
   "./index.html",
   "./encoder.html",
@@ -14,6 +15,62 @@ const ASSETS = [
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./audio/chime.mp3",
+  "./audio/phrases/en-in/0.mp3",
+  "./audio/phrases/en-in/1.mp3",
+  "./audio/phrases/en-in/2.mp3",
+  "./audio/phrases/en-in/3.mp3",
+  "./audio/phrases/en-in/4.mp3",
+  "./audio/phrases/hi-in/0.mp3",
+  "./audio/phrases/hi-in/1.mp3",
+  "./audio/phrases/hi-in/2.mp3",
+  "./audio/phrases/hi-in/3.mp3",
+  "./audio/phrases/hi-in/4.mp3",
+  "./audio/phrases/ta-in/0.mp3",
+  "./audio/phrases/ta-in/1.mp3",
+  "./audio/phrases/ta-in/2.mp3",
+  "./audio/phrases/ta-in/3.mp3",
+  "./audio/phrases/ta-in/4.mp3",
+  "./audio/phrases/te-in/0.mp3",
+  "./audio/phrases/te-in/1.mp3",
+  "./audio/phrases/te-in/2.mp3",
+  "./audio/phrases/te-in/3.mp3",
+  "./audio/phrases/te-in/4.mp3",
+  "./audio/phrases/kn-in/0.mp3",
+  "./audio/phrases/kn-in/1.mp3",
+  "./audio/phrases/kn-in/2.mp3",
+  "./audio/phrases/kn-in/3.mp3",
+  "./audio/phrases/kn-in/4.mp3",
+  "./audio/phrases/ml-in/0.mp3",
+  "./audio/phrases/ml-in/1.mp3",
+  "./audio/phrases/ml-in/2.mp3",
+  "./audio/phrases/ml-in/3.mp3",
+  "./audio/phrases/ml-in/4.mp3",
+  "./audio/phrases/mr-in/0.mp3",
+  "./audio/phrases/mr-in/1.mp3",
+  "./audio/phrases/mr-in/2.mp3",
+  "./audio/phrases/mr-in/3.mp3",
+  "./audio/phrases/mr-in/4.mp3",
+  "./audio/phrases/bn-in/0.mp3",
+  "./audio/phrases/bn-in/1.mp3",
+  "./audio/phrases/bn-in/2.mp3",
+  "./audio/phrases/bn-in/3.mp3",
+  "./audio/phrases/bn-in/4.mp3",
+  "./audio/phrases/gu-in/0.mp3",
+  "./audio/phrases/gu-in/1.mp3",
+  "./audio/phrases/gu-in/2.mp3",
+  "./audio/phrases/gu-in/3.mp3",
+  "./audio/phrases/gu-in/4.mp3",
+  "./audio/phrases/pa-in/0.mp3",
+  "./audio/phrases/pa-in/1.mp3",
+  "./audio/phrases/pa-in/2.mp3",
+  "./audio/phrases/pa-in/3.mp3",
+  "./audio/phrases/pa-in/4.mp3",
+  "./audio/phrases/or-in/0.mp3",
+  "./audio/phrases/or-in/1.mp3",
+  "./audio/phrases/or-in/2.mp3",
+  "./audio/phrases/or-in/3.mp3",
+  "./audio/phrases/or-in/4.mp3",
 ];
 
 self.addEventListener("install", (e) => {
@@ -25,12 +82,42 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("bolo-pay-v") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+function handleShare(request) {
+  return (async () => {
+    let meta = { text: "", title: "", url: "", ts: Date.now(), hasFile: false };
+    try {
+      const form = await request.formData();
+      meta.text = String(form.get("text") || "");
+      meta.title = String(form.get("title") || "");
+      meta.url = String(form.get("url") || "");
+      const f = form.get("qr");
+      if (f && typeof f !== "string" && f.size) {
+        meta.hasFile = true;
+        meta.fileName = f.name || "shared-qr.png";
+        meta.fileType = f.type || "image/png";
+        const cache = await caches.open(SHARE_CACHE);
+        await cache.put("./__share.file", new Response(f, { headers: { "content-type": meta.fileType } }));
+      }
+    } catch {}
+    try {
+      const cache = await caches.open(SHARE_CACHE);
+      await cache.put("./__share.json", new Response(JSON.stringify(meta), { headers: { "content-type": "application/json" } }));
+    } catch {}
+    return Response.redirect(new URL("./?shared=1", self.location.href).href, 303);
+  })();
+}
+
 self.addEventListener("fetch", (e) => {
+  const reqUrl = new URL(e.request.url);
+  if (e.request.method === "POST" && reqUrl.origin === location.origin && reqUrl.pathname.endsWith("/share-target")) {
+    e.respondWith(handleShare(e.request));
+    return;
+  }
   if (e.request.method !== "GET") return;
   e.respondWith(
     caches.match(e.request).then((hit) => {

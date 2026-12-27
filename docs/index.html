@@ -128,6 +128,20 @@
   .tab { flex: 1; border: 0; background: transparent; color: var(--muted); border-radius: 12px; padding: 6px 4px; font-size: 18px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.1; }
   .tab span { font-size: 11px; font-weight: 700; }
   .tab[aria-pressed="true"] { color: var(--accent); background: var(--chip); }
+
+  .quick { margin: 2px 0 4px; }
+  .quick .chips { padding-bottom: 4px; }
+  .quick .row-label { margin: 8px 0 6px; }
+  .words.local { color: var(--fg); font-weight: 700; font-size: 17px; margin-top: 2px; }
+  .qr-actions { justify-content: center; margin-top: 10px; }
+  .qr-actions .ghost { padding: 8px 13px; font-size: 13px; }
+  .qr-actions .ghost[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  #qrFull { z-index: 70; background: #ffffff; color: #111111; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: max(58px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); }
+  #qrFull canvas { width: min(94vw, 78dvh); height: auto; aspect-ratio: 1 / 1; image-rendering: pixelated; border-radius: 10px; }
+  #qrFullAmount { font-size: clamp(44px, 15vw, 110px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #qrFullPhrase { font-size: clamp(17px, 4.6vw, 26px); font-weight: 700; text-align: center; max-width: 92vw; }
+  #qrFullClose { position: absolute; right: 14px; top: max(14px, env(safe-area-inset-top)); background: #111; color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; }
+  #qrFullHint { color: #555; font-size: 13px; text-align: center; }
 </style>
 </head>
 <body>
@@ -147,6 +161,7 @@
     <section class="amount-card" aria-live="polite">
       <button id="amount" class="amount empty" aria-label="Edit amount">₹ —</button>
       <div class="words" id="words">Speak the amount or tap to type</div>
+      <div class="words local hidden" id="wordsLocal"></div>
       <div class="heard" id="heard"></div>
     </section>
 
@@ -155,6 +170,15 @@
       <div class="dictate-info">
         <div class="mic-label" id="micLabel">Tap &amp; speak the amount</div>
       </div>
+    </section>
+
+    <section class="quick" aria-label="Quick amounts">
+      <div id="recentWrap" class="hidden">
+        <div class="row-label">Recent</div>
+        <div class="chips" id="recentChips"></div>
+      </div>
+      <div class="row-label">Quick amount</div>
+      <div class="chips" id="quickChips"></div>
     </section>
 
     <section class="qr-card">
@@ -170,6 +194,10 @@
       <div class="qr-wrap" id="qrWrap">
         <canvas id="qr" width="300" height="300" aria-label="UPI QR code"></canvas>
         <div id="qrPlaceholder" class="qr-placeholder">Your QR will appear here</div>
+      </div>
+      <div class="btn-row qr-actions">
+        <button id="fullQrBtn" type="button" class="ghost" disabled>⛶ Show QR full screen</button>
+        <button id="slowBtn" type="button" class="ghost" aria-pressed="false">🐢 Slow voice</button>
       </div>
       <div class="phrase-row">
         <button id="sayBtn" class="say" aria-label="Play voice alert" disabled>🔊</button>
@@ -199,6 +227,7 @@
       <div class="pay-vpa" id="payVpa"></div>
       <button id="payAmount" class="amount empty" aria-label="Edit amount">₹ —</button>
       <div class="words" id="payWords"></div>
+      <div class="words local hidden" id="payWordsLocal"></div>
       <div class="phrase-row">
         <button id="paySay" class="say" aria-label="Speak payment phrase">🔊</button>
         <div id="payPhrase" class="phrase"></div>
@@ -217,6 +246,7 @@
       <div class="row-label">Amount board · show &amp; say</div>
       <button id="talkAmount" class="amount empty" aria-label="Enter amount">₹ —</button>
       <div class="words" id="talkWords">Type an amount and hand the phone over</div>
+      <div class="words local hidden" id="talkWordsLocal"></div>
       <div class="btn-row">
         <button id="talkSpeakMine" class="ghost">🔊 My language</button>
         <button id="talkSpeakTheirs" class="primary">🔊 Their language</button>
@@ -302,6 +332,17 @@
     </div>
 
     <div class="sec">
+      <div class="sec-title">Voice output</div>
+      <div class="row-label">Speaking speed</div>
+      <select id="voiceRateSel" aria-label="Speaking speed">
+        <option value="normal">Normal</option>
+        <option value="slow">Slow (for elders)</option>
+      </select>
+      <label class="switch" style="margin-top:10px"><input type="checkbox" id="chimeChk"><span>Chime before speaking</span></label>
+      <p class="note">If this phone has no voice for a language, phrase cards and “I have paid” play a small recorded clip instead (11 languages, stored offline).</p>
+    </div>
+
+    <div class="sec">
       <div class="sec-title">App</div>
       <button id="infoBtn" class="ghost wide">ℹ️ About, privacy &amp; tutorials</button>
       <button id="installBtn" class="ghost wide hidden">📲 Install app</button>
@@ -325,6 +366,15 @@
     <div id="psMsg" class="heard"></div>
     <p class="note">Point at your own UPI QR (from any UPI app or a printed QR). It fills your UPI ID and name — check them and tap Save. The image never leaves this phone.</p>
   </div>
+</div>
+
+<!-- full-screen QR (keeps the screen awake) -->
+<div id="qrFull" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Show UPI QR full screen">
+  <button id="qrFullClose" type="button">Close ✕</button>
+  <canvas id="qrBig" width="300" height="300" aria-label="UPI QR code enlarged"></canvas>
+  <div id="qrFullAmount">₹ —</div>
+  <div id="qrFullPhrase"></div>
+  <div id="qrFullHint">Screen stays awake while this is open</div>
 </div>
 
 <!-- keypad -->
@@ -370,6 +420,15 @@ let currentMode = "collect";
 let onbMy = inputLang.code;
 let onbTheir = custLang.code;
 let deferredPrompt = null;
+let recentAmounts = Array.isArray(store.get("recentAmounts", []))
+  ? store.get("recentAmounts", []).filter((x) => typeof x === "string").slice(0, 4)
+  : [];
+let speechRate = store.get("speechRate", "normal") === "slow" ? "slow" : "normal";
+let chimeOn = store.get("chime", true) !== false;
+let wakeLock = null;
+let qrFullOpen = false;
+const AMOUNT_PRESETS = ["10", "20", "50", "100", "200", "500", "1000"];
+const phraseAudioUrl = (lang, idx) => `audio/phrases/${String(lang).toLowerCase()}/${idx}.mp3`;
 
 // ---------- wasm QR ----------
 async function initWasm() {
@@ -403,8 +462,9 @@ function updateQR() {
   if (!wasm || !amount || !hasPayee()) {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
-    placeholder.textContent = amount ? "Your QR will appear here" : "Your QR will appear here";
     $("sayBtn").disabled = !amount;
+    $("fullQrBtn").disabled = true;
+    if (qrFullOpen) closeFullQr();
     updatePhrase();
     return;
   }
@@ -424,6 +484,8 @@ function updateQR() {
     placeholder.classList.remove("hidden");
     placeholder.textContent = side === -3 ? "Amount too large for the QR payload" : "Could not encode QR";
     $("sayBtn").disabled = true;
+    $("fullQrBtn").disabled = true;
+    if (qrFullOpen) closeFullQr();
     return;
   }
   const cells = new Uint8Array(wasm.memory.buffer).slice(op, op + side * side);
@@ -446,26 +508,105 @@ function updateQR() {
   canvas.classList.add("show");
   placeholder.classList.add("hidden");
   $("sayBtn").disabled = false;
+  $("fullQrBtn").disabled = false;
   updatePhrase();
+  if (qrFullOpen) renderFullQr();
 }
 
-// ---------- speech synthesis ----------
-function speakText(text, langCode, force) {
+// ---------- speech synthesis + recorded fallback ----------
+let voicesCache = [];
+let voicesLoaded = false;
+let voicesWaiters = [];
+
+function refreshVoices() {
+  try { voicesCache = speechSynthesis.getVoices ? speechSynthesis.getVoices() : []; } catch { voicesCache = []; }
+  if (voicesCache.length && !voicesLoaded) {
+    voicesLoaded = true;
+    const w = voicesWaiters; voicesWaiters = [];
+    for (const r of w) r(voicesCache);
+  }
+  return voicesCache;
+}
+if ("speechSynthesis" in window) {
+  try { speechSynthesis.addEventListener("voiceschanged", refreshVoices); } catch {}
+  refreshVoices();
+}
+function voicesReady() {
+  if (voicesCache.length || !("speechSynthesis" in window)) return Promise.resolve(voicesCache);
+  return new Promise((resolve) => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; resolve(refreshVoices()); };
+    voicesWaiters.push(fin);
+    setTimeout(fin, 700);
+  });
+}
+async function pickVoice(langCode) {
+  let voices = refreshVoices();
+  if (!voices.length) voices = await voicesReady();
+  const want = String(langCode || "").replace("_", "-").toLowerCase();
+  return (
+    voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === want) ||
+    voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(want.slice(0, 2))) ||
+    null
+  );
+}
+function speechRateValue() { return speechRate === "slow" ? 0.68 : 0.92; }
+
+let speechSeq = 0;
+let clipAudio = null;
+const chimeAudio = new Audio("audio/chime.mp3");
+chimeAudio.preload = "auto";
+
+function stopSpeech() {
+  speechSeq++;
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch {}
+  if (clipAudio) { try { clipAudio.pause(); } catch {} clipAudio = null; }
+  if (chimeAudio) { try { chimeAudio.pause(); chimeAudio.currentTime = 0; } catch {} }
+}
+function playClip(url) {
+  try {
+    const a = new Audio(url);
+    clipAudio = a;
+    a.play().catch(() => {});
+  } catch {}
+}
+function chime() {
+  return new Promise((resolve) => {
+    let settled = false;
+    const fin = () => { if (!settled) { settled = true; resolve(); } };
+    try {
+      chimeAudio.currentTime = 0;
+      const p = chimeAudio.play();
+      if (p && p.then) p.then(() => setTimeout(fin, 240)).catch(fin);
+      else setTimeout(fin, 240);
+    } catch { fin(); }
+    setTimeout(fin, 450);
+  });
+}
+function speakText(text, langCode, force, opts = {}) {
   if (!text) return;
   if (!force && !announce) return;
-  if (!("speechSynthesis" in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = langCode;
-    const want = String(langCode).toLowerCase();
-    const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
-    let v = voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === want);
-    if (!v) v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(want.slice(0, 2)));
-    if (v) u.voice = v;
-    u.rate = 0.92;
-    speechSynthesis.speak(u);
-  } catch {}
+  stopSpeech();
+  const seq = speechSeq;
+  (async () => {
+    if (chimeOn) await chime();
+    if (seq !== speechSeq) return;
+    const voice = await pickVoice(langCode);
+    if (seq !== speechSeq) return;
+    const rate = speechRateValue();
+    if ("speechSynthesis" in window) {
+      if (!voice && opts.clip) { playClip(opts.clip); return; }
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langCode;
+        if (voice) u.voice = voice;
+        u.rate = rate;
+        speechSynthesis.speak(u);
+        return;
+      } catch {}
+    }
+    if (opts.clip) playClip(opts.clip);
+  })();
 }
 
 function speakCollect() {
@@ -482,6 +623,7 @@ function speakPay() {
 function updatePhrase() {
   if (amount) $("phrase").textContent = custLang.phrase(amount);
   else $("phrase").textContent = custLang.phrase("—").replace("—", "…");
+  if (qrFullOpen) renderFullQr();
 }
 
 function renderCollect() {
@@ -490,13 +632,83 @@ function renderCollect() {
     amtBtn.textContent = "₹" + formatINR(amount);
     amtBtn.classList.remove("empty");
     $("words").textContent = amountToWords(Math.trunc(Number(amount)));
+    const loc = custLang.code !== "en-IN" ? `${amount} ${custLang.rupee}` : "";
+    $("wordsLocal").textContent = loc;
+    $("wordsLocal").classList.toggle("hidden", !loc);
   } else {
     amtBtn.textContent = "₹ —";
     amtBtn.classList.add("empty");
     $("words").textContent = "Speak the amount or tap to type";
+    $("wordsLocal").textContent = "";
+    $("wordsLocal").classList.add("hidden");
   }
   updateQR();
 }
+
+// ---------- quick amounts & recent amounts ----------
+function rememberAmount(a) {
+  if (!a) return;
+  const v = String(a);
+  recentAmounts = [v, ...recentAmounts.filter((x) => x !== v)].slice(0, 4);
+  store.set("recentAmounts", recentAmounts);
+  renderQuickChips();
+}
+function renderQuickChips() {
+  const recentWrap = $("recentWrap");
+  recentWrap.classList.toggle("hidden", recentAmounts.length === 0);
+  const rc = $("recentChips");
+  rc.innerHTML = "";
+  for (const v of recentAmounts) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = "₹" + formatINR(v);
+    b.addEventListener("click", () => setAmount(v, { speak: true }));
+    rc.appendChild(b);
+  }
+  const qc = $("quickChips");
+  qc.innerHTML = "";
+  for (const v of AMOUNT_PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = "₹" + v;
+    b.addEventListener("click", () => setAmount(v, { speak: true }));
+    qc.appendChild(b);
+  }
+}
+
+// ---------- full-screen QR (wake lock) ----------
+async function requestWake() {
+  try { if ("wakeLock" in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch {}
+}
+function releaseWake() {
+  try { if (wakeLock) wakeLock.release(); } catch {}
+  wakeLock = null;
+}
+function renderFullQr() {
+  if (!qrFullOpen) return;
+  const qr = $("qr"), big = $("qrBig");
+  if (!qr.classList.contains("show")) return;
+  big.width = qr.width; big.height = qr.height;
+  const ctx = big.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, big.width, big.height);
+  ctx.drawImage(qr, 0, 0);
+  $("qrFullAmount").textContent = amount ? "₹" + formatINR(amount) : "₹ —";
+  $("qrFullPhrase").textContent = amount ? custLang.phrase(amount) : custLang.phrase("—").replace("—", "…");
+}
+function openFullQr() {
+  if (!amount || !hasPayee() || !$("qr").classList.contains("show")) return;
+  qrFullOpen = true;
+  $("qrFull").classList.remove("hidden");
+  renderFullQr();
+  requestWake();
+}
+function closeFullQr() {
+  qrFullOpen = false;
+  $("qrFull").classList.add("hidden");
+  releaseWake();
+}
+document.addEventListener("visibilitychange", () => {
+  if (qrFullOpen && document.visibilityState === "visible") requestWake();
+});
 
 function setHeard(text, cls) {
   const el = $("heard");
@@ -506,6 +718,7 @@ function setHeard(text, cls) {
 
 function setAmount(next, opts = {}) {
   amount = next;
+  if (amount && opts.remember !== false) rememberAmount(amount);
   if (amount) setHeard("", "");
   renderCollect();
   if (opts.speak && amount) speakCollect();
@@ -793,7 +1006,7 @@ function applyKeypadPreview() {
   const v = keypadValue || null;
   if (keypadTarget === "talk") { talkAmount = v; renderTalk(); }
   else if (keypadTarget === "pay") { if (payState) { payState.amount = v; renderPay(); } }
-  else setAmount(v, { speak: false });
+  else setAmount(v, { speak: false, remember: false });
 }
 
 function closeKeypad(apply) {
@@ -952,11 +1165,16 @@ function renderPay() {
     amtBtn.textContent = "₹" + formatINR(a);
     amtBtn.classList.remove("empty");
     $("payWords").textContent = amountToWords(Math.trunc(Number(a)));
+    const loc = inputLang.code !== "en-IN" ? `${a} ${myLang().rupee}` : "";
+    $("payWordsLocal").textContent = loc;
+    $("payWordsLocal").classList.toggle("hidden", !loc);
     $("payPhrase").textContent = myLang().pay(a, payState.name || payState.vpa);
   } else {
     amtBtn.textContent = "₹ —";
     amtBtn.classList.add("empty");
     $("payWords").textContent = "Amount not in QR — tap to enter it";
+    $("payWordsLocal").textContent = "";
+    $("payWordsLocal").classList.add("hidden");
     $("payPhrase").textContent = "Tap the amount and type what the merchant asks for.";
   }
   const href = payIntentString();
@@ -972,7 +1190,7 @@ function renderPay() {
 
 function speakPaid() {
   if (!payState) return;
-  speakText(custLang.paid(payState.amount || ""), custLang.code, true);
+  speakText(custLang.paid(payState.amount || ""), custLang.code, true, { clip: phraseAudioUrl(custLang.code, 4) });
 }
 
 // ---------- scan your own UPI QR (optional fill for payee setup) ----------
@@ -1090,15 +1308,20 @@ function renderTalk() {
     btn.textContent = "₹" + formatINR(a);
     btn.classList.remove("empty");
     $("talkWords").textContent = amountToWords(Math.trunc(Number(a)));
+    const loc = custLang.code !== "en-IN" ? `${a} ${custLang.rupee}` : "";
+    $("talkWordsLocal").textContent = loc;
+    $("talkWordsLocal").classList.toggle("hidden", !loc);
   } else {
     btn.textContent = "₹ —";
     btn.classList.add("empty");
     $("talkWords").textContent = "Type an amount and hand the phone over";
+    $("talkWordsLocal").textContent = "";
+    $("talkWordsLocal").classList.add("hidden");
   }
   $("talkLangName").textContent = custLang.native;
   const wrap = $("phraseCards");
   wrap.innerHTML = "";
-  for (const p of PHRASES) {
+  PHRASES.forEach((p, idx) => {
     const text = p.tr[custLang.code] || p.en;
     const mine = p.tr[inputLang.code] || p.en;
     const card = document.createElement("div");
@@ -1109,15 +1332,15 @@ function renderTalk() {
     const t = document.createElement("div"); t.className = "pcard-text"; t.textContent = text;
     const g = document.createElement("div"); g.className = "pcard-gloss"; g.textContent = p.en;
     main.append(t, g);
-    main.addEventListener("click", () => speakText(text, custLang.code, true));
+    main.addEventListener("click", () => speakText(text, custLang.code, true, { clip: phraseAudioUrl(custLang.code, idx) }));
     const me = document.createElement("button");
     me.type = "button";
     me.className = "pcard-me";
     me.textContent = "🔊 " + inputLang.native;
-    me.addEventListener("click", () => speakText(mine, inputLang.code, true));
+    me.addEventListener("click", () => speakText(mine, inputLang.code, true, { clip: phraseAudioUrl(inputLang.code, idx) }));
     card.append(main, me);
     wrap.appendChild(card);
-  }
+  });
 }
 
 // ---------- languages & chips ----------
@@ -1141,7 +1364,7 @@ function chipRow(container, langs, getCode, onPick) {
 function applyLanguages() {
   $("pairYou").textContent = inputLang.native;
   $("pairThey").textContent = custLang.native;
-  updatePhrase();
+  renderCollect();
   renderTalk();
   renderPay();
   updateMicLabel();
@@ -1195,7 +1418,15 @@ function openSettings() {
   $("setPayeeErr").textContent = "";
   $("setPayeeErr").className = "err";
   $("sttEngine").value = sttEngine;
+  syncVoiceUI();
   $("settingsSheet").classList.remove("hidden");
+}
+
+function syncVoiceUI() {
+  $("voiceRateSel").value = speechRate;
+  $("chimeChk").checked = chimeOn;
+  $("slowBtn").setAttribute("aria-pressed", String(speechRate === "slow"));
+  $("slowBtn").textContent = speechRate === "slow" ? "🐢 Slow voice · on" : "🐢 Slow voice";
 }
 
 // ---------- About / Privacy / Tutorial (localized text + voice) ----------
@@ -1273,20 +1504,53 @@ function infoSpeak() {
   const lang = infoLangCode;
   const pieces = texts.flatMap((x) => infoChunks(x));
   try { speechSynthesis.cancel(); } catch {}
-  const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+  const voices = refreshVoices();
   let v = voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === lang.toLowerCase());
   if (!v) v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
   for (const piece of pieces) {
     const u = new SpeechSynthesisUtterance(piece);
     u.lang = lang;
     if (v) u.voice = v;
-    u.rate = 0.92;
+    u.rate = speechRateValue();
     speechSynthesis.speak(u);
   }
 }
 
 function infoStop() { try { speechSynthesis.cancel(); } catch {} }
 function closeInfo() { infoStop(); $("infoOverlay").classList.add("hidden"); }
+
+// ---------- Web Share Target (POST intercepted by sw.js) ----------
+async function readShared() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("shared")) return false;
+  const ok = params.get("shared") === "1";
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch {}
+  if (!ok) return true;
+  let meta = null, blob = null;
+  try {
+    if ("caches" in window) {
+      const cache = await caches.open("bolo-pay-share-v1");
+      const mr = await cache.match("./__share.json");
+      if (mr) meta = await mr.json();
+      const fr = await cache.match("./__share.file");
+      if (fr) blob = await fr.blob();
+      await cache.delete("./__share.json");
+      await cache.delete("./__share.file");
+    }
+  } catch {}
+  if (!meta && !blob) return true;
+  setMode("pay");
+  if (blob) {
+    const file = new File([blob], (meta && meta.fileName) || "shared-qr.png", { type: (meta && meta.fileType) || blob.type || "image/png" });
+    await scanImageFile(file);
+    return true;
+  }
+  const text = [meta && meta.text, meta && meta.url, meta && meta.title].filter(Boolean).join(" ");
+  const m = text.match(/upi:\/\/[^\s"'<>]+/i);
+  if (m) handleScanText(m[0]);
+  else setScanMsg("Shared text has no UPI link — use Scan or Image to pick a QR.", "err");
+  return true;
+}
 
 // ---------- modes ----------
 function setMode(m) {
@@ -1317,6 +1581,25 @@ $("announce").addEventListener("change", () => {
   announce = $("announce").checked;
   store.set("announce", announce);
   if (announce && amount) speakCollect();
+});
+
+$("fullQrBtn").addEventListener("click", openFullQr);
+$("qrFullClose").addEventListener("click", closeFullQr);
+$("qrFull").addEventListener("click", (e) => { if (e.target === $("qrFull")) closeFullQr(); });
+$("slowBtn").addEventListener("click", () => {
+  speechRate = speechRate === "slow" ? "normal" : "slow";
+  store.set("speechRate", speechRate);
+  syncVoiceUI();
+  if (amount) speakCollect();
+});
+$("voiceRateSel").addEventListener("change", () => {
+  speechRate = $("voiceRateSel").value === "slow" ? "slow" : "normal";
+  store.set("speechRate", speechRate);
+  syncVoiceUI();
+});
+$("chimeChk").addEventListener("change", () => {
+  chimeOn = $("chimeChk").checked;
+  store.set("chime", chimeOn);
 });
 
 $("inlineSave").addEventListener("click", () => {
@@ -1403,10 +1686,17 @@ for (const b of document.querySelectorAll(".ptab")) b.addEventListener("click", 
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setMode(b.dataset.mode));
 
 document.addEventListener("keydown", (e) => {
-  if ($("keypad").classList.contains("hidden")) return;
-  if (e.key >= "0" && e.key <= "9") pressKey(e.key);
-  else if (e.key === "Backspace") pressKey("⌫");
-  else if (e.key === "Escape" || e.key === "Enter") closeKeypad(true);
+  if (!$("keypad").classList.contains("hidden")) {
+    if (e.key >= "0" && e.key <= "9") pressKey(e.key);
+    else if (e.key === "Backspace") pressKey("⌫");
+    else if (e.key === "Escape" || e.key === "Enter") closeKeypad(true);
+    return;
+  }
+  if (e.key !== "Escape") return;
+  if (!$("qrFull").classList.contains("hidden")) closeFullQr();
+  else if (!$("infoOverlay").classList.contains("hidden")) closeInfo();
+  else if (!$("payeeScanSheet").classList.contains("hidden")) closePayeeScan();
+  else if (!$("settingsSheet").classList.contains("hidden")) $("settingsSheet").classList.add("hidden");
 });
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -1429,9 +1719,15 @@ buildKeys();
 updatePayeeUI();
 applyLanguages();
 renderCollect();
+renderQuickChips();
 renderTalk();
+syncVoiceUI();
 updateNet();
 initWasm();
+
+const bootMode = new URLSearchParams(location.search).get("mode");
+if (bootMode) setMode(bootMode);
+readShared();
 
 const needOnboard = store.get("onboarded", false) !== true || store.get("inputLang", null) === null || store.get("custLang", null) === null;
 if (needOnboard) openOnboarding();
