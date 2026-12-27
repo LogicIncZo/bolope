@@ -8,7 +8,7 @@ This document defines the merchant and consumer personas separately and audits e
 - Date: 2026-12-27. Build: local `docs/` served over `http://127.0.0.1:8145`, service worker cache `bolo-pay-v12` active.
 - Browser: headless Chromium via agent-browser, viewport 390×844 (portrait phone), two languages: merchant **hi-IN**, consumer **ta-IN**.
 - Instrumentation: `speechSynthesis.speak`, `HTMLMediaElement.play` and `navigator.wakeLock.request/release` were wrapped in the page to record *what* was spoken/played. No audible sound or real microphone/camera was used, so "spoken" below means the app called TTS/played the clip with the stated text, not that a human heard it.
-- Automated checks: `node --test parity/pay-parse.test.mjs` → 55/55 pass (includes UPI and cash phrases, exact English/Hindi/Tamil strings, 7 phrase cards, all 77 clips + chime, manifest name/share target/shortcuts).
+- Automated checks: `node --test parity/pay-parse.test.mjs` → 56/56 pass (includes UPI and cash phrases, exact English/Hindi/Tamil strings, 7 phrase cards, all 77 clips + chime, manifest name/share target/shortcuts).
 - Not exercised in this pass: real camera QR scanning (`Scan UPI QR`), real microphone speech recognition (browser STT or Shruti), installing the PWA/TWA, and real UPI-app hand-off. QR platform paths were exercised via shared links/QR images and the same rendering/scanning code as earlier tests.
 
 ---
@@ -54,11 +54,13 @@ This document defines the merchant and consumer personas separately and audits e
 | M8 | Persistence & offline cache | Mode choice survives reload; all assets cached for offline | After reload collected mode pressed = `either`; cache `bolo-pay-v12` held 94 request entries including 78 `/audio/` files (77 clips + chime); no page errors or console errors | Pass |
 | M9 | Hear confirmation from customer | Customer's "I've paid" sound byte reaches the merchant language | Audited on consumer side (C6/C7): merchant-language Tamil cash/UPI paid phrases rendered and clip indices 4/5 requested | Pass (depends on consumer) |
 | M10 | Language change | Phrase and labels update everywhere | Code path re-renders Collect/Pay/Talk after language changes (previous run); onboarding hi→ta verified here | Pass (code + prior run) |
+| M11 | Share payment request on WhatsApp | Generates a BoloPe-branded QR card offline; optional voice note; sends both via Web Share / WhatsApp, or falls back to downloads + `wa.me`; cash-only hides the action | Clicking `📤 Share to WhatsApp` opened the sheet with a 1080×1440 preview (blob PNG 129,850 bytes) for ₹247/Test Shop and Tamil phrase. With stubbed Web Share, files were `bolope-qr-247.png` + `bolope-voice-note.webm` and text carried ₹247, phrase, `UPI ID: testshop@upi`, "Scan the BoloPe QR…"; with Web Share removed, fallback recorded a PNG download and opened `https://wa.me/?text=…`. Voice note recording UI tested with a stubbed MediaRecorder (record → stop → preview/remove → attached file), including reset when the sheet closes while recording. Share button hidden/disabled in Cash-only mode; visible/enabled in UPI and Cash-or-UPI modes; Escape/Close resets preview and voice. | Pass (stub-tested; real mic + real WhatsApp hand-off not exercised) |
 
 **Merchant gaps / notes:**
 - Cash mode can still show the "Show QR full screen" *button hidden*, but the QR card remains as a placeholder card; acceptable, though a more compact cash card could reduce height on small screens.
 - Mode labels/notes are English-only (`Payment mode`, `Cash selected — …`). Voice output is localised, but a merchant who reads only Hindi/Tamil relies on emoji/icons; localise mode labels in a future pass.
 - No settlement proof: the merchant still has to check cash physically or the UPI app; BoloPe never confirms payment.
+- WhatsApp share: file hand-off relies on Web Share API Level 2 (`navigator.canShare({files})`) so Android opens the system share sheet and the user picks WhatsApp; browsers without it get downloads + `wa.me` text and must attach the card manually. Voice notes are recorded via `MediaRecorder` in the browser's available audio container (Ogg/Opus, M4A or WebM); some formats (notably WebM) may arrive in WhatsApp as an audio file rather than a voice-note bubble. Voice notes are not synthesized TTS (browser `speechSynthesis` output cannot be captured), and cash-only mode has no QR to share.
 
 ---
 
@@ -123,7 +125,7 @@ This document defines the merchant and consumer personas separately and audits e
 
 ## Cross-persona journey: the money moment
 
-1. **Merchant** opens Collect, sets amount, picks UPI / Cash / Cash or UPI, and the phone says it in the customer's language (M4–M7).
+1. **Merchant** opens Collect, sets amount, picks UPI / Cash / Cash or UPI, and the phone says it in the customer's language (M4–M7). In UPI or Cash-or-UPI mode, `📤 Share to WhatsApp` builds a BoloPe-branded QR card (plus an optional recorded voice note) and sends it through WhatsApp so the customer can scan it later (M11).
 2. **Consumer** either scans the merchant's UPI QR on their own phone (C2) and picks UPI or Cash (C5–C6), or uses the merchant's phone in Talk (T1–T3), or uses "Pay cash — no QR needed" (C7).
 3. **Consumer** confirms with the merchant-language paid sound (UPI: "I have paid X rupees — please check"; cash: "I have paid X rupees in cash — please check"), or the merchant checks the UPI app / cash directly.
 4. **Settlement check is manual.** BoloPe builds an intent link or speaks phrases; it does not connect to UPI/banks and cannot verify that money moved. This is correctly stated in the Privacy page and must stay visible in any merchant/consumer training material.
@@ -140,3 +142,4 @@ This document defines the merchant and consumer personas separately and audits e
 6. **Cache bump footgun observed live**: after editing `index.html` without bumping `CACHE`, the service worker kept serving the old page (v11 cache) until the cache version was bumped to v12. Automate the cache version or make navigation network-first.
 7. **No automated browser tests in-repo**; this audit was a scripted headless pass. Add Playwright tests for M5–M7 and C5–C8.
 8. **Accessibility / install**: no focus trap in dialogs, English-only error/helper strings, install prompt only on Chromium `beforeinstallprompt`; TWA assetlinks still pending. Demo video (`demo.mp4`) still shows the old "Bolo Pay" branding and UPI-only script until re-rendered.
+9. **WhatsApp share gaps**: Web Share files require a supporting browser (Android Chrome; otherwise downloads + manual attach). Real microphone capture and WhatsApp voice-note playback were not tested in the headless pass. The in-app About/Tutorial text (11 languages) and store screenshots/demo do not mention Share to WhatsApp yet; the policy page and README do.

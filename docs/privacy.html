@@ -51,6 +51,7 @@
     <li><strong>Browser voice (default, online):</strong> the Web Speech API is provided by your browser. In Chrome and Edge, audio is sent to Google's speech service; in Safari it uses Apple's recognition. This happens while you are online and the microphone is active. See your browser vendor's privacy policy for how they handle it. BoloPe does not receive your audio.</li>
     <li><strong>On-device Shruti (optional):</strong> after a one-time download of the language model (about 30 MB) from Hugging Face, speech recognition runs entirely inside this page using WebAssembly and a Web Worker. Audio and transcripts stay on the phone. The download request exposes your IP address to Hugging Face, like any web download; no audio is sent.</li>
     <li>You can always use the amount keypad instead of the microphone.</li>
+    <li><strong>Voice note in Share to WhatsApp (optional):</strong> the recording is held in memory on this phone only until you share it or close the sheet. It is never stored in <code>localStorage</code> and never sent to a BoloPe server.</li>
   </ul>
 
   <h2>Camera and QR scanning</h2>
@@ -58,6 +59,9 @@
 
   <h2>Payments</h2>
   <p>BoloPe does not process payments and never connects to banks or UPI systems. If you choose UPI, it builds a <code>upi://pay?...</code> link and, when you tap "Open UPI app", hands that link to the payment app on your phone; the payment app's own privacy policy applies from there. If you choose Cash, BoloPe only shows the amount and speaks the cash phrase — no payment data is generated or sent.</p>
+
+  <h2>Sharing on WhatsApp</h2>
+  <p>In Collect, “Share to WhatsApp” draws a BoloPe payment card with your QR in this browser. If you record an optional voice note, it is created on the phone as an audio file. Both files are handed to your phone's share sheet so you can choose WhatsApp; if file sharing is not available, the files are downloaded and a <code>wa.me</code> chat link opens with a ready text message. BoloPe has no server of its own; once you send a message or file through WhatsApp, WhatsApp's own privacy policy applies.</p>
 
   <h2>Network requests</h2>
   <ul>

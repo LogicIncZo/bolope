@@ -143,3 +143,19 @@ test("studio: recorded phrase fallback audio exists for all 11 languages and 7 p
   assert.equal(manifest.share_target.method, "POST");
   assert.equal(manifest.shortcuts.length, 3);
 });
+
+test("studio: WhatsApp share card and optional voice note hooks exist", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const docs = fileURLToPath(new URL("../docs/", import.meta.url));
+  const html = readFileSync(`${docs}index.html`, "utf8");
+  assert.ok(html.includes('id="shareWaBtn"'), "share button");
+  assert.ok(html.includes('id="shareSendBtn"'), "share sheet send button");
+  assert.ok(html.includes("function drawShareCard"), "BoloPe card renderer");
+  assert.ok(html.includes("BoloPe · offline payment card"), "card footer");
+  assert.ok(html.includes("MediaRecorder"), "voice note recorder");
+  assert.ok(html.includes("navigator.share"), "Web Share API");
+  assert.ok(html.includes("wa.me/?text="), "WhatsApp fallback link");
+  const priv = readFileSync(`${docs}privacy.html`, "utf8");
+  assert.ok(priv.includes("Voice note in Share to WhatsApp"), "privacy voice note");
+});

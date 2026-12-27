@@ -146,6 +146,12 @@
   .mode-row { margin: 8px 0 2px; }
   .mode-row .chips { padding-bottom: 4px; }
   .mode-row .note { margin: 6px 0 0; }
+  .share-wa { margin-top: 10px; }
+  #shareSheet { z-index: 50; }
+  .share-preview-wrap { margin: 10px 0; }
+  #sharePreview { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #f6f4ef; }
+  #shareVoiceAudio { width: 100%; margin-top: 8px; }
+  #shareRecordBtn.recording { background: #b91c1c; color: #fff; border-color: #b91c1c; }
 </style>
 </head>
 <body>
@@ -215,6 +221,7 @@
         <div id="phrase" class="phrase">—</div>
         <label class="switch"><input type="checkbox" id="announce" checked><span>Auto</span></label>
       </div>
+      <button id="shareWaBtn" type="button" class="primary wide share-wa" disabled>📤 Share to WhatsApp</button>
     </section>
   </section>
 
@@ -392,6 +399,28 @@
   </div>
 </div>
 
+<!-- share to WhatsApp (BoloPe QR card + optional voice note) -->
+<div id="shareSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Share on WhatsApp">
+  <div class="sheet-inner">
+    <div class="sheet-head"><span>Share on WhatsApp</span><button id="shareClose" class="ghost">Close</button></div>
+    <p class="note" id="shareIntro">A BoloPe payment card with your QR. Optionally add a voice note in your own voice.</p>
+    <div class="share-preview-wrap"><img id="sharePreview" alt="BoloPe payment QR card preview"></div>
+    <div class="sec share-voice">
+      <div class="sec-title">Voice note (optional)</div>
+      <div class="btn-row">
+        <button id="shareRecordBtn" type="button" class="ghost">🎙 Record voice note</button>
+        <button id="shareVoiceRemove" type="button" class="ghost hidden">🗑 Remove</button>
+      </div>
+      <div id="shareVoiceStatus" class="heard"></div>
+      <audio id="shareVoiceAudio" class="hidden" controls></audio>
+      <p class="note">Record a short message in your language; it is attached to the WhatsApp share. Recording stays on this phone until you share it.</p>
+    </div>
+    <button id="shareSendBtn" type="button" class="primary wide">📤 Share to WhatsApp</button>
+    <div id="shareMsg" class="heard"></div>
+    <p class="note">Opens your phone's share sheet with the BoloPe card (and voice note if recorded) — choose WhatsApp. If file sharing isn't available, the files download and WhatsApp opens with a ready message.</p>
+  </div>
+</div>
+
 <!-- full-screen QR (keeps the screen awake) -->
 <div id="qrFull" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Show UPI QR full screen">
   <button id="qrFullClose" type="button">Close ✕</button>
@@ -561,18 +590,22 @@ function updateQR() {
     $("sayBtn").disabled = !amount;
     $("fullQrBtn").disabled = true;
     $("fullQrBtn").classList.add("hidden");
+    $("shareWaBtn").disabled = true;
+    $("shareWaBtn").classList.add("hidden");
     if (qrFullOpen) closeFullQr();
     updatePayeeUI();
     updatePhrase();
     return;
   }
   $("fullQrBtn").classList.remove("hidden");
+  $("shareWaBtn").classList.remove("hidden");
   placeholder.textContent = "Your QR will appear here";
   if (!wasm || !amount || !hasPayee()) {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
     $("sayBtn").disabled = !amount;
     $("fullQrBtn").disabled = true;
+    $("shareWaBtn").disabled = true;
     if (qrFullOpen) closeFullQr();
     updatePhrase();
     return;
@@ -594,6 +627,7 @@ function updateQR() {
     placeholder.textContent = side === -3 ? "Amount too large for the QR payload" : "Could not encode QR";
     $("sayBtn").disabled = true;
     $("fullQrBtn").disabled = true;
+    $("shareWaBtn").disabled = true;
     if (qrFullOpen) closeFullQr();
     return;
   }
@@ -618,6 +652,7 @@ function updateQR() {
   placeholder.classList.add("hidden");
   $("sayBtn").disabled = false;
   $("fullQrBtn").disabled = false;
+  $("shareWaBtn").disabled = false;
   updatePhrase();
   if (qrFullOpen) renderFullQr();
 }
@@ -820,6 +855,344 @@ function closeFullQr() {
 document.addEventListener("visibilitychange", () => {
   if (qrFullOpen && document.visibilityState === "visible") requestWake();
 });
+
+// ---------- Share to WhatsApp: BoloPe QR card + optional voice note ----------
+const SHARE_FONT = '"Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const SHARE_VOICE_MAX_MS = 60000;
+let shareCardBlob = null;
+let shareCardUrl = null;
+let shareVoice = null;
+let shareVoiceUrl = null;
+let shareRecording = false;
+let shareRecorder = null;
+let shareStream = null;
+let shareChunks = [];
+let shareRecTimer = null;
+let shareRecStart = 0;
+let shareVoiceDiscard = false;
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+function setShareFont(ctx, weight, size) { ctx.font = `${weight} ${size}px ${SHARE_FONT}`; }
+function fitShareText(ctx, text, weight, maxW, maxSize, minSize) {
+  let size = maxSize;
+  while (size > minSize) {
+    setShareFont(ctx, weight, size);
+    if (ctx.measureText(text).width <= maxW) break;
+    size -= 2;
+  }
+  setShareFont(ctx, weight, size);
+  return size;
+}
+function wrapShareText(ctx, text, maxW) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const t = cur ? cur + " " + w : w;
+    if (!cur || ctx.measureText(t).width <= maxW) cur = t;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function drawShareCard() {
+  if (!wasm || !amount || collectPayMode === "cash" || !hasPayee()) return null;
+  const qr = $("qr");
+  if (!qr.classList.contains("show")) return null;
+  const W = 1080, H = 1440;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#f6f4ef";
+  ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = "alphabetic";
+  roundRectPath(ctx, 64, 56, 104, 104, 26);
+  ctx.fillStyle = "#14532d";
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  setShareFont(ctx, "800", 68);
+  ctx.fillText("₹", 116, 126);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#14532d";
+  setShareFont(ctx, "800", 64);
+  ctx.fillText("BoloPe", 196, 116);
+  ctx.fillStyle = "#5f5a52";
+  setShareFont(ctx, "600", 26);
+  ctx.fillText("Pay without a common language", 198, 152);
+  ctx.save();
+  ctx.shadowColor = "rgba(20,83,45,0.12)";
+  ctx.shadowBlur = 30;
+  ctx.shadowOffsetY = 10;
+  roundRectPath(ctx, 48, 198, 984, 1086, 44);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+  roundRectPath(ctx, 48, 198, 984, 1086, 44);
+  ctx.strokeStyle = "#ddd6c9";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  const cardBottom = 1284;
+  const amtText = "₹" + formatINR(amount);
+  ctx.textAlign = "center";
+  fitShareText(ctx, amtText, "800", 860, 150, 64);
+  ctx.fillStyle = "#1c1a17";
+  ctx.fillText(amtText, W / 2, 356);
+  const phrase = collectPhrase(amount);
+  let fs = 44, lines = [];
+  for (const size of [44, 38, 32, 28, 24]) {
+    fs = size;
+    setShareFont(ctx, "600", fs);
+    lines = wrapShareText(ctx, phrase, 840);
+    if (lines.length <= 3) break;
+  }
+  ctx.fillStyle = "#14532d";
+  setShareFont(ctx, "600", fs);
+  let py = 416;
+  const lh = Math.round(fs * 1.32);
+  for (const line of lines) { ctx.fillText(line, W / 2, py); py += lh; }
+  const qrY = Math.round(Math.max(500, py + 10));
+  const qrSize = Math.round(Math.min(600, Math.max(320, cardBottom - 170 - qrY)));
+  const qx = Math.round((W - qrSize) / 2);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(qr, qx, qrY, qrSize, qrSize);
+  ctx.imageSmoothingEnabled = true;
+  ctx.strokeStyle = "#e6e0d4";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(qx + 1, qrY + 1, qrSize - 2, qrSize - 2);
+  const qEnd = qrY + qrSize;
+  fitShareText(ctx, payee.name, "800", 840, 44, 26);
+  ctx.fillStyle = "#1c1a17";
+  ctx.fillText(payee.name, W / 2, qEnd + 62);
+  ctx.fillStyle = "#5f5a52";
+  setShareFont(ctx, "500", 30);
+  ctx.fillText(payee.vpa, W / 2, qEnd + 106);
+  const foot = collectPayMode === "either" ? "Scan with any UPI app · or pay cash" : "Scan with any UPI app";
+  ctx.fillStyle = "#5f5a52";
+  setShareFont(ctx, "600", 28);
+  ctx.fillText(foot, W / 2, 1350);
+  ctx.fillStyle = "#14532d";
+  setShareFont(ctx, "700", 26);
+  ctx.fillText("BoloPe · offline payment card", W / 2, 1394);
+  return c;
+}
+function shareMessageText() {
+  const lines = [`₹${formatINR(amount)} — ${payee.name}`, collectPhrase(amount)];
+  if (collectPayMode !== "cash") lines.push(`UPI ID: ${payee.vpa}`);
+  lines.push(collectPayMode === "either" ? "Scan the BoloPe QR, or pay cash." : "Scan the BoloPe QR to pay by UPI.");
+  return lines.join("\n");
+}
+function setShareMsg(text, cls) {
+  const el = $("shareMsg");
+  el.textContent = text || "";
+  el.className = "heard" + (cls ? " " + cls : "");
+}
+function preferredAudioMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  const types = ["audio/ogg;codecs=opus", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+  for (const t of types) {
+    try { if (MediaRecorder.isTypeSupported(t)) return t; } catch {}
+  }
+  return "";
+}
+function audioExtFor(mime) {
+  if (/ogg/i.test(mime)) return "ogg";
+  if (/mp4|m4a|aac/i.test(mime)) return "m4a";
+  if (/webm/i.test(mime)) return "webm";
+  return "audio";
+}
+function updateShareUI() {
+  const rec = $("shareRecordBtn");
+  if (shareRecording) {
+    rec.textContent = "⏹ Stop recording";
+    rec.classList.add("recording");
+    $("shareVoiceRemove").classList.add("hidden");
+    $("shareSendBtn").disabled = true;
+  } else {
+    rec.textContent = shareVoice ? "🎙 Re-record voice note" : "🎙 Record voice note";
+    rec.classList.remove("recording");
+    $("shareVoiceRemove").classList.toggle("hidden", !shareVoice);
+    $("shareSendBtn").disabled = false;
+  }
+}
+function clearShareVoice() {
+  if (shareVoiceUrl) { try { URL.revokeObjectURL(shareVoiceUrl); } catch {} shareVoiceUrl = null; }
+  shareVoice = null;
+  const a = $("shareVoiceAudio");
+  try { a.pause(); } catch {}
+  a.removeAttribute("src");
+  a.classList.add("hidden");
+  $("shareVoiceStatus").textContent = "";
+}
+function finalizeShareRecording() {
+  const rec = shareRecorder;
+  shareRecorder = null;
+  try { if (shareStream) shareStream.getTracks().forEach((t) => t.stop()); } catch {}
+  shareStream = null;
+  const discard = shareVoiceDiscard;
+  shareVoiceDiscard = false;
+  if (discard) { shareChunks = []; updateShareUI(); return; }
+  const mime = (rec && rec.mimeType) || "audio/webm";
+  const type = mime.split(";")[0] || "audio/webm";
+  const blob = new Blob(shareChunks, { type });
+  shareChunks = [];
+  if (!blob.size) {
+    $("shareVoiceStatus").textContent = "No voice recorded — try again.";
+    updateShareUI();
+    return;
+  }
+  if (shareVoiceUrl) { try { URL.revokeObjectURL(shareVoiceUrl); } catch {} }
+  shareVoiceUrl = URL.createObjectURL(blob);
+  const secs = Math.max(1, Math.round((Date.now() - shareRecStart) / 1000));
+  shareVoice = { blob, type, mime, ext: audioExtFor(mime), url: shareVoiceUrl };
+  const a = $("shareVoiceAudio");
+  a.src = shareVoiceUrl;
+  a.classList.remove("hidden");
+  $("shareVoiceStatus").textContent = `Voice note ready · ${secs}s`;
+  updateShareUI();
+}
+function stopShareRecording(discard) {
+  if (!shareRecording) {
+    if (discard) { clearShareVoice(); updateShareUI(); }
+    return;
+  }
+  shareVoiceDiscard = Boolean(discard);
+  shareRecording = false;
+  if (shareRecTimer) { clearInterval(shareRecTimer); shareRecTimer = null; }
+  try {
+    if (shareRecorder && shareRecorder.state !== "inactive") shareRecorder.stop();
+    else finalizeShareRecording();
+  } catch { finalizeShareRecording(); }
+}
+async function startShareRecording() {
+  if (shareRecording) return;
+  if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setShareMsg("Voice recording isn't available in this browser — you can still share the QR card.", "err");
+    return;
+  }
+  setShareMsg("", "");
+  try {
+    shareStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    setShareMsg(e && e.name === "NotAllowedError" ? "Microphone permission denied — share the QR without a voice note, or allow the mic." : "Could not open the microphone — share the QR without a voice note.", "err");
+    return;
+  }
+  const mime = preferredAudioMime();
+  try {
+    shareRecorder = mime ? new MediaRecorder(shareStream, { mimeType: mime }) : new MediaRecorder(shareStream);
+  } catch {
+    try { shareRecorder = new MediaRecorder(shareStream); }
+    catch {
+      try { shareStream.getTracks().forEach((t) => t.stop()); } catch {}
+      shareStream = null;
+      setShareMsg("Voice recording could not start — share the QR without a voice note.", "err");
+      return;
+    }
+  }
+  clearShareVoice();
+  shareChunks = [];
+  shareVoiceDiscard = false;
+  shareRecorder.addEventListener("dataavailable", (e) => { if (e.data && e.data.size) shareChunks.push(e.data); });
+  shareRecorder.addEventListener("stop", finalizeShareRecording);
+  try { shareRecorder.start(); }
+  catch {
+    try { shareStream.getTracks().forEach((t) => t.stop()); } catch {}
+    shareStream = null; shareRecorder = null;
+    setShareMsg("Voice recording could not start — share the QR without a voice note.", "err");
+    return;
+  }
+  shareRecording = true;
+  shareRecStart = Date.now();
+  $("shareVoiceStatus").textContent = "Recording… 0s (tap Stop when done)";
+  updateShareUI();
+  shareRecTimer = setInterval(() => {
+    if (!shareRecording) return;
+    const sec = Math.floor((Date.now() - shareRecStart) / 1000);
+    $("shareVoiceStatus").textContent = `Recording… ${sec}s (tap Stop when done)`;
+    if (Date.now() - shareRecStart >= SHARE_VOICE_MAX_MS) stopShareRecording(false);
+  }, 250);
+}
+function closeShareSheet() {
+  stopShareRecording(true);
+  if (shareRecording) shareRecording = false;
+  clearShareVoice();
+  $("shareSheet").classList.add("hidden");
+  if (shareCardUrl) { try { URL.revokeObjectURL(shareCardUrl); } catch {} shareCardUrl = null; }
+  $("sharePreview").removeAttribute("src");
+  shareCardBlob = null;
+  setShareMsg("", "");
+  updateShareUI();
+}
+async function openShareSheet() {
+  if (!amount || collectPayMode === "cash" || !hasPayee()) return;
+  if (!$("qr").classList.contains("show")) return;
+  const c = drawShareCard();
+  if (!c) return;
+  const blob = await new Promise((resolve) => { try { c.toBlob(resolve, "image/png"); } catch { resolve(null); } });
+  if (!blob) { setHeard("Could not build the QR card on this browser.", "err"); return; }
+  if (shareCardUrl) { try { URL.revokeObjectURL(shareCardUrl); } catch {} }
+  shareCardBlob = blob;
+  shareCardUrl = URL.createObjectURL(blob);
+  $("sharePreview").src = shareCardUrl;
+  $("shareIntro").textContent = `BoloPe payment card for ₹${formatINR(amount)} to ${payee.name}. Optionally add a voice note in your own voice.`;
+  stopShareRecording(true);
+  clearShareVoice();
+  setShareMsg("", "");
+  updateShareUI();
+  $("shareSheet").classList.remove("hidden");
+}
+function downloadShareBlob(blob, filename) {
+  try {
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 4000);
+  } catch {}
+}
+async function shareOnWhatsApp() {
+  if (!shareCardBlob || shareRecording) return;
+  const safeAmt = String(amount || "").replace(/[^0-9.]/g, "") || "amount";
+  const qrName = `bolope-qr-${safeAmt}.png`;
+  const files = [new File([shareCardBlob], qrName, { type: "image/png" })];
+  if (shareVoice) {
+    files.push(new File([shareVoice.blob], `bolope-voice-note.${shareVoice.ext}`, { type: shareVoice.type }));
+  }
+  const text = shareMessageText();
+  const title = `BoloPe payment request — ₹${formatINR(amount)}`;
+  setShareMsg("", "");
+  if (navigator.share) {
+    try {
+      const canShareFiles = navigator.canShare ? navigator.canShare({ files }) : true;
+      if (canShareFiles) {
+        await navigator.share({ files, title, text });
+        setShareMsg("Shared ✓", "ok");
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") { setShareMsg("Share cancelled.", ""); return; }
+    }
+  }
+  downloadShareBlob(shareCardBlob, qrName);
+  if (shareVoice) downloadShareBlob(shareVoice.blob, `bolope-voice-note.${shareVoice.ext}`);
+  const waUrl = "https://wa.me/?text=" + encodeURIComponent(text);
+  const win = window.open(waUrl, "_blank", "noopener");
+  if (!win) location.href = waUrl;
+  setShareMsg(shareVoice ? "QR card and voice note downloaded — attach them in WhatsApp." : "QR card downloaded — attach it in WhatsApp.", "ok");
+}
 
 function setHeard(text, cls) {
   const el = $("heard");
@@ -1704,6 +2077,12 @@ $("announce").addEventListener("change", () => {
 $("fullQrBtn").addEventListener("click", openFullQr);
 $("qrFullClose").addEventListener("click", closeFullQr);
 $("qrFull").addEventListener("click", (e) => { if (e.target === $("qrFull")) closeFullQr(); });
+$("shareWaBtn").addEventListener("click", openShareSheet);
+$("shareClose").addEventListener("click", closeShareSheet);
+$("shareSheet").addEventListener("click", (e) => { if (e.target === $("shareSheet")) closeShareSheet(); });
+$("shareRecordBtn").addEventListener("click", () => { if (shareRecording) stopShareRecording(false); else startShareRecording(); });
+$("shareVoiceRemove").addEventListener("click", () => { if (shareRecording) stopShareRecording(true); else { clearShareVoice(); updateShareUI(); } });
+$("shareSendBtn").addEventListener("click", shareOnWhatsApp);
 $("slowBtn").addEventListener("click", () => {
   speechRate = speechRate === "slow" ? "normal" : "slow";
   store.set("speechRate", speechRate);
@@ -1822,7 +2201,8 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key !== "Escape") return;
-  if (!$("qrFull").classList.contains("hidden")) closeFullQr();
+  if (!$("shareSheet").classList.contains("hidden")) closeShareSheet();
+  else if (!$("qrFull").classList.contains("hidden")) closeFullQr();
   else if (!$("infoOverlay").classList.contains("hidden")) closeInfo();
   else if (!$("payeeScanSheet").classList.contains("hidden")) closePayeeScan();
   else if (!$("settingsSheet").classList.contains("hidden")) $("settingsSheet").classList.add("hidden");

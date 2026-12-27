@@ -33,7 +33,8 @@ tracking.
 Cash, or Cash or UPI — BoloPe shows a dynamic UPI QR when needed, displays ₹amount in large type
 and speaks the amount and payment mode in the customer's language. Your UPI ID is asked once,
 only when a QR is needed — type it or scan your own UPI QR to fill it in. Cash mode needs no UPI
-ID or QR.
+ID or QR. Tap "Share to WhatsApp" to generate a BoloPe-branded QR card and optionally attach a
+voice note.
 
 **Pay (consumer):** scan the merchant's UPI QR with the camera (or pick a QR photo), or tap "Pay
 cash — no QR needed". Choose UPI or Cash. BoloPe shows the payee and amount, reads "Pay 499 rupees"
