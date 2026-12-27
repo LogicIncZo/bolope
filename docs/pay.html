@@ -45,6 +45,7 @@
   .mic.listening { animation: pulse 1.1s ease-out infinite; background: #b91c1c; color: #fff; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(185, 28, 28, 0); } }
   .dictate-info { display: flex; flex-direction: column; gap: 6px; }
+  .sel-row { display: flex; flex-wrap: wrap; gap: 6px 10px; }
   .mic-label { font-size: 14px; font-weight: 700; }
   .lang-inline { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .lang-inline select { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: 13px; }
@@ -105,9 +106,17 @@
     <button id="mic" class="mic" aria-label="Speak amount">🎤</button>
     <div class="dictate-info">
       <div class="mic-label" id="micLabel">Tap &amp; speak the amount</div>
-      <label class="lang-inline">I speak
-        <select id="inputLang" aria-label="Language I speak"></select>
-      </label>
+      <div class="sel-row">
+        <label class="lang-inline">I speak
+          <select id="inputLang" aria-label="Language I speak"></select>
+        </label>
+        <label class="lang-inline">Voice
+          <select id="sttEngine" aria-label="Speech engine">
+            <option value="browser">Browser (online)</option>
+            <option value="shruti">On-device (30 MB once)</option>
+          </select>
+        </label>
+      </div>
     </div>
   </section>
 
@@ -170,6 +179,7 @@ let custLang = CUSTOMER_LANGS.find((l) => l.code === store.get("custLang", "en-I
 let announce = store.get("announce", true);
 let keypadValue = "";
 let lastTranscript = "";
+let sttEngine = store.get("sttEngine", "browser") === "shruti" ? "shruti" : "browser";
 
 // ---------- wasm ----------
 async function initWasm() {
@@ -308,10 +318,15 @@ let rec = null;
 let listening = false;
 let lastInterim = "";
 
+function updateMicLabel() {
+  const idle = sttEngine === "shruti" ? "Tap, speak, then tap to stop" : "Tap & speak the amount";
+  $("micLabel").textContent = listening ? "Listening… tap to stop" : idle;
+}
+
 function setListening(on) {
   listening = on;
   $("mic").classList.toggle("listening", on);
-  $("micLabel").textContent = on ? "Listening… tap to stop" : "Tap & speak the amount";
+  updateMicLabel();
 }
 
 function startListening() {
@@ -382,6 +397,208 @@ function rejectTranscript(text) {
   lastTranscript = text || "";
   setHeard(`Heard “${String(text).trim()}” — couldn't read an amount. Tap the amount to type.`, "err");
   openKeypad();
+}
+
+// ---------- on-device STT: Udgam Labs Shruti (Cactus needle wasm, Apache-2.0) ----------
+// Models: udgamlabs/Shruti family on Hugging Face, ~30 MB per language, cached in Cache Storage.
+// Audio is recorded locally with an AudioWorklet and transcribed inside a Web Worker; nothing is uploaded.
+
+const SHRUTI_SR = 16000;
+const SHRUTI_MODELS = {
+  "hi-IN": { model: "Hindi", url: "https://huggingface.co/udgamlabs/Shruti/resolve/main/shruti.cact", sha256: "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065", bytes: 29546527, lang: null },
+  "en-IN": { model: "Hindi", url: "https://huggingface.co/udgamlabs/Shruti/resolve/main/shruti.cact", sha256: "b189e954aaed4a9fd41acbad3ac05e486381e96325b22a4c695b9ea5153d7065", bytes: 29546527, lang: "en" },
+  "ta-IN": { model: "Tamil", url: "https://huggingface.co/udgamlabs/shruti-tamil/resolve/main/shruti-tamil.cact", sha256: "8202f454350fb9ca2d2115ef5e81332c99de93b7c2f7c06fc9d2457995a4dec8", bytes: 29743335, lang: null },
+  "te-IN": { model: "Telugu", url: "https://huggingface.co/udgamlabs/shruti-telugu/resolve/main/shruti-telugu.cact", sha256: "197166720f32163bc2102ebf9dc0374d51ec9928175649071da92d943cca0d9e", bytes: 29742633, lang: null },
+  "kn-IN": { model: "Kannada", url: "https://huggingface.co/udgamlabs/shruti-kannada/resolve/main/shruti-kannada.cact", sha256: "492cdfdea934061edfefd14f2bd1e0255468adc8d0f0e3e9c2847cee69d5d5d8", bytes: 29742447, lang: null },
+  "ml-IN": { model: "Malayalam", url: "https://huggingface.co/udgamlabs/shruti-malayalam/resolve/main/shruti-malayalam.cact", sha256: "5c8e3904c6fcbe984a26140835026ebb30f0df29596860ca5b9dabdc64513372", bytes: 29743065, lang: null },
+  "mr-IN": { model: "Marathi", url: "https://huggingface.co/udgamlabs/shruti-marathi/resolve/main/shruti-marathi.cact", sha256: "f51a92944cc25515e703518cfef5ec9c52bf0db4cf91741530ebdded1df5bb05", bytes: 29659445, lang: null },
+  "bn-IN": { model: "Bengali", url: "https://huggingface.co/udgamlabs/shruti-bengali/resolve/main/shruti-bengali.cact", sha256: "0a423c25f534e2099b43bc4e826018978c44a9f523cea19125686883a2a7c572", bytes: 29742459, lang: null },
+  "gu-IN": { model: "Gujarati", url: "https://huggingface.co/udgamlabs/shruti-gujarati/resolve/main/shruti-gujarati.cact", sha256: "23fd52c8edb36b24383c70b82d6dd21bfa7b070ca1606b15510e75bbf3822e1f", bytes: 29742045, lang: null },
+  "pa-IN": { model: "Punjabi", url: "https://huggingface.co/udgamlabs/shruti-punjabi/resolve/main/shruti-punjabi.cact", sha256: "30d8f09ceac37a0d009f480896e3daac123dde94d1e2e913a0983ecdcde7fa36", bytes: 29742303, lang: null },
+  "or-IN": { model: "Odia", url: "https://huggingface.co/udgamlabs/shruti-odia/resolve/main/shruti-odia.cact", sha256: "e2818089abbd521b2224c01eec0d40e926673427d1abb0f78c27ebcfef71541d", bytes: 29742249, lang: null },
+};
+
+const shy = { worker: null, readyCode: null, mic: null, busy: false, waiting: new Map(), nextId: 1, activeCode: null };
+const mb = (b) => (b / 1e6).toFixed(1);
+
+function resetShruti() {
+  if (shy.worker) { try { shy.worker.terminate(); } catch {} }
+  shy.worker = null;
+  shy.readyCode = null;
+  shy.waiting.clear();
+}
+
+function ensureShruti(code) {
+  const cfg = SHRUTI_MODELS[code];
+  if (!cfg) return Promise.reject(new Error("No on-device model for this language."));
+  if (shy.worker && shy.readyCode === code) return Promise.resolve();
+  resetShruti();
+  const w = new Worker("shruti-worker.js");
+  shy.worker = w;
+  return new Promise((resolve, reject) => {
+    w.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.type === "progress") {
+        setHeard(`Downloading Shruti ${cfg.model} · ${mb(m.loaded)} of ${mb(m.total)} MB (once, then offline)…`, "");
+      } else if (m.type === "ready") {
+        shy.readyCode = code;
+        resolve(m);
+      } else if (m.type === "error" && m.stage === "init") {
+        reject(new Error("Shruti engine: " + m.message));
+      } else if (m.type === "result" || m.type === "error") {
+        const wr = shy.waiting.get(m.id);
+        if (wr) {
+          shy.waiting.delete(m.id);
+          if (m.type === "result") wr.resolve(m);
+          else wr.reject(new Error(m.message));
+        }
+      }
+    };
+    w.onerror = (e) => reject(new Error("Shruti worker failed: " + (e.message || "unknown error")));
+    w.postMessage({ type: "init", url: cfg.url, sha256: cfg.sha256, bytes: cfg.bytes });
+  });
+}
+
+function shrutiTranscribe(pcm) {
+  const cfg = SHRUTI_MODELS[shy.activeCode];
+  return new Promise((resolve, reject) => {
+    const id = shy.nextId++;
+    shy.waiting.set(id, { resolve, reject });
+    shy.worker.postMessage({ type: "transcribe", id, pcm, language: cfg ? cfg.lang : null }, [pcm.buffer]);
+  });
+}
+
+function pcmToWav16(pcm, rate) {
+  const v = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const text = (at, s) => { for (let i = 0; i < s.length; i++) v.setUint8(at + i, s.charCodeAt(i)); };
+  text(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); text(8, "WAVE"); text(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); text(36, "data");
+  v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 0x7fff, true);
+  return v.buffer;
+}
+
+// Drop leading/trailing near-silence so the small model does not loop on a quiet tail.
+function trimSilence(pcm, threshold = 0.008, padSec = 0.15) {
+  let a = 0, b = pcm.length - 1;
+  while (a <= b && Math.abs(pcm[a]) < threshold) a++;
+  while (b >= a && Math.abs(pcm[b]) < threshold) b--;
+  if (a > b) return pcm.slice(0, 0);
+  const pad = Math.floor(padSec * SHRUTI_SR);
+  return pcm.slice(Math.max(0, a - pad), Math.min(pcm.length, b + 1 + pad));
+}
+
+async function decodeTo16k(data) {
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const audio = await new Offline(1, 1, SHRUTI_SR).decodeAudioData(data);
+  if (audio.sampleRate !== SHRUTI_SR) throw new Error("This browser could not convert the audio to 16 kHz.");
+  const out = new Float32Array(audio.length);
+  for (let c = 0; c < audio.numberOfChannels; c++) {
+    const d = audio.getChannelData(c);
+    for (let i = 0; i < d.length; i++) out[i] += d[i] / audio.numberOfChannels;
+  }
+  return out;
+}
+
+async function openShrutiMic() {
+  if (!window.isSecureContext || !navigator.mediaDevices) throw new Error("Microphone needs an https page in this browser.");
+  const ctx = new AudioContext();
+  const resumed = ctx.resume();
+  let media;
+  try {
+    media = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    try { ctx.close(); } catch {}
+    if (e && e.name === "NotAllowedError") throw new Error("Microphone permission denied — tap the amount to type.");
+    if (e && e.name === "NotFoundError") throw new Error("No microphone was found — tap the amount to type.");
+    throw new Error("Could not open the microphone — tap the amount to type.");
+  }
+  await resumed;
+  await ctx.audioWorklet.addModule("capture-worklet.js");
+  const node = new AudioWorkletNode(ctx, "shruti-capture");
+  const blocks = [];
+  node.port.onmessage = (e) => blocks.push(e.data);
+  const source = ctx.createMediaStreamSource(media);
+  const mute = ctx.createGain();
+  mute.gain.value = 0;
+  source.connect(node); node.connect(mute); mute.connect(ctx.destination);
+  return {
+    async stop() {
+      node.port.postMessage("stop");
+      await new Promise((r) => setTimeout(r, 80));
+      try { source.disconnect(); node.disconnect(); mute.disconnect(); } catch {}
+      media.getTracks().forEach((t) => t.stop());
+      const rate = ctx.sampleRate;
+      try { await ctx.close(); } catch {}
+      const pcm = new Float32Array(blocks.reduce((n, b) => n + b.length, 0));
+      let at = 0;
+      for (const b of blocks) { pcm.set(b, at); at += b.length; }
+      return { pcm, rate };
+    },
+  };
+}
+
+async function shrutiClick() {
+  if (shy.busy) return;
+  if (shy.mic) {
+    const m = shy.mic;
+    shy.mic = null;
+    setListening(false);
+    shy.busy = true;
+    setHeard("Transcribing on this device…", "");
+    try {
+      const { pcm, rate } = await m.stop();
+      const pcm16 = trimSilence(await decodeTo16k(pcmToWav16(pcm, rate)));
+      if (pcm16.length < 0.3 * SHRUTI_SR) throw new Error("Too short — tap, speak the amount, then tap again.");
+      const r = await shrutiTranscribe(pcm16);
+      const text = (r && r.text) || "";
+      if (!text) throw new Error("No speech heard — try again, or tap the amount to type.");
+      const parsed = parseBest([text]);
+      if (parsed) acceptTranscript(parsed);
+      else rejectTranscript(text);
+    } catch (e) {
+      setHeard(String((e && e.message) || e), "err");
+    }
+    shy.busy = false;
+    updateMicLabel();
+    return;
+  }
+  const code = inputLang.code;
+  const cfg = SHRUTI_MODELS[code];
+  if (!cfg) { setHeard("On-device voice isn't available for this language — switch Voice to Browser or type the amount.", "err"); return; }
+  shy.busy = true;
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch {} }
+  try {
+    if (!shy.worker || shy.readyCode !== code) {
+      setHeard(`Preparing Shruti ${cfg.model} on this device…`, "");
+      await ensureShruti(code);
+    }
+    shy.activeCode = code;
+    shy.mic = await openShrutiMic();
+    setListening(true);
+    setHeard("Listening… speak the amount, then tap to stop", "");
+  } catch (e) {
+    shy.mic = null;
+    setHeard(String((e && e.message) || e), "err");
+  }
+  shy.busy = false;
+}
+
+function buildEngineSelect() {
+  const sel = $("sttEngine");
+  sel.value = sttEngine;
+  sel.addEventListener("change", () => {
+    sttEngine = sel.value === "shruti" ? "shruti" : "browser";
+    store.set("sttEngine", sttEngine);
+    if (shy.mic) { try { shy.mic.stop(); } catch {} shy.mic = null; }
+    if (listening && rec) { try { rec.stop(); } catch {} }
+    setListening(false);
+    if (sttEngine === "shruti") setHeard("On-device voice: first use downloads ~30 MB once, then works offline.", "");
+    else { resetShruti(); setHeard("", ""); }
+    updateMicLabel();
+  });
+  updateMicLabel();
 }
 
 // ---------- keypad ----------
@@ -487,7 +704,7 @@ function buildInputLangs() {
 
 // ---------- wiring ----------
 
-$("mic").addEventListener("click", startListening);
+$("mic").addEventListener("click", () => { if (sttEngine === "shruti") shrutiClick(); else startListening(); });
 $("amount").addEventListener("click", openKeypad);
 $("keypadClose").addEventListener("click", () => closeKeypad(true));
 $("keypad").addEventListener("click", (e) => { if (e.target === $("keypad")) closeKeypad(true); });
@@ -516,6 +733,7 @@ document.addEventListener("keydown", (e) => {
 buildKeys();
 buildChips();
 buildInputLangs();
+buildEngineSelect();
 updatePhrase();
 if (!payee.vpa || !payee.name) $("setupBanner").classList.remove("hidden");
 render();

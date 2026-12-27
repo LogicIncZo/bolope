@@ -66,6 +66,28 @@ Flow (one screen, mobile-first):
 
 Files: `docs/pay.html` (UI + speech), `docs/pay-parse.js` (number parsing + language tables), `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/`. Tests: `node --test parity/pay-parse.test.mjs` (51 cases: digits, English, Hindi, Hinglish, literary/colloquial Tamil, errors, phrase tables).
 
+### Optional on-device voice: Udgam Labs Shruti (fully offline STT)
+
+The **Voice** select switches the seller's mic between the browser's recogniser (instant, but online and vendor-dependent) and **Udgam Labs' Shruti family** — 22 small open-weights (Apache-2.0) speech-to-text models, one per Eighth Schedule language plus English, ~29.5–29.7 MB each, running in the Cactus needle WebAssembly engine (`needle.js` 62 KB + `needle.wasm` 930 KB, vendored under `docs/vendor/shruti/` with its licences). We skipped the ONNX/`shruti-onnx` path: it splits each model into 32 MB of files and needs ~1 GB of memory once loaded in onnxruntime-web — too heavy for a phone PWA. The needle engine is the one Udgam uses in its own browser demo (about 63 MB on a phone, ~1.5 s for a 10 s clip incl. load on a 2021 Galaxy F62).
+
+How it works in Bolo Pay:
+- First use for a language downloads its model once from Hugging Face (`udgamlabs/Shruti*`), verifies SHA-256, and keeps it in Cache Storage (`bolo-pay-shruti-v1`) — offline afterwards. Progress is shown in the transcript line. Models are wired for Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia; English uses the Hindi model with `language: "en"`.
+- Recording uses an AudioWorklet (`docs/capture-worklet.js`), converted to 16 kHz mono WAV (`decodeTo16k`), leading/trailing silence trimmed, then transcribed inside `docs/shruti-worker.js`. Only the transcript reaches the page; audio and text never leave the device.
+- The transcript feeds the same `parseAmount()` path as browser STT.
+
+Measured on this box (Chromium, TTS clips from edge-tts, 2026-12-27):
+
+| Clip | Shruti transcript | Parse |
+| --- | --- | --- |
+| Hindi "दो सौ सैंतालीस रुपये" | दो सौ सैंतालीस रुपये (471 ms for 2.86 s audio) | 247 |
+| Hindi "पंद्रह सौ रुपये" | पंद्रह सौ रुपये (356 ms) | 1500 |
+| Tamil colloquial "ரெண்டு நூத்து நாப்பத்தி ஏழு ரூபாய்" | இரண்டு நூத்து நாப்பத்தி ஏழு ரூபாய் (544 ms) | 247 |
+| English "Two hundred and forty seven rupees" (Hindi model, `en`) | two hundred and forty seven rupees (446 ms) | 247 |
+
+End-to-end UI test (fake mic feeding the worklet): Shruti Hindi and Tamil colloquial dictation both produced ₹247, the QR and the customer-language phrase. **Known miss:** literary Tamil "இருநூற்று நாற்பத்தேழு ரூபாய்" was transcribed "இரு நூற்றி நார்பத்தியான ரூபாய்" (the 47 was lost; parser returned 200 from "இரு நூற்று"). The vendor notes the Tamil build has outsized errors; spoken/colloquial numbers transcribe correctly, and the transcript is always shown beside the amount for the seller to check (keypad one tap away).
+
+Parsing side — why no model is needed: `docs/pay-parse.js` is 24 KB (7.2 KB gzip) of pure JS covering digits in Indic scripts plus English, Hindi/Hinglish and Tamil number words, offline. Udgam's own digits post-processor (`udgam-textnorm`, `numbers: "digits"`) is not published on npm yet and only applies to the ONNX path; Lekhani (< 1 MB roman→script transliteration) and Paar (17.7 MB translation) don't help amount parsing. Parser was hardened after Shruti testing: romanised/English dictionaries require at least one exact word, so a misheard English phrase cannot be fuzzy-summed into a Hindi amount (`those are santalis…` → rejected, regression test added).
+
 Notes and limits:
 - Speech recognition availability depends on the browser (Chrome on Android is the target; iOS Safari support is partial). When unavailable or wrong, the keypad still works, and the QR + spoken alert do not depend on recognition at all.
 - Word parsers are implemented for English, Hindi/Hinglish and Tamil; other speech languages rely on the recogniser returning digits, otherwise the transcript is shown with the keypad. Adding a language = adding a word map in `docs/pay-parse.js`.
@@ -81,7 +103,8 @@ Notes and limits:
 - Every Blood-produced PNG is decoded by the upstream test decoder **jsQR** back to the exact intent string (the upstream round-trip test's own oracle).
 - Upstream's own test suite: 51/51 pass (`npm test`).
 - wasm encoder (`docs/upiqr.wasm`): 25/25 matrix parity checks vs original TypeScript (`parity/wasm-check.mjs`).
-- Bolo Pay amount parser: 51/51 checks (`node --test parity/pay-parse.test.mjs`), covering digits in Indic scripts, English, Hindi, Hinglish and Tamil words, and error/edge cases.
+- Bolo Pay amount parser: 52/52 checks (`node --test parity/pay-parse.test.mjs`), covering digits in Indic scripts, English, Hindi, Hinglish and Tamil words, fuzzy-match rejection and error/edge cases.
+- On-device Shruti voice tested in-browser: Hindi, colloquial Tamil and English clips → transcript → parser → ₹247/₹1500 (see table above).
 
 Reproduce:
 

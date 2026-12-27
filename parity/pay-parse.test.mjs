@@ -66,3 +66,10 @@ test("language tables", () => {
   assert.equal(CUSTOMER_LANGS[2].phrase("247"), "தயவுசெய்து 247 ரூபாய் செலுத்த ஸ்கேன் செய்யுங்கள்");
   assert.equal(INPUT_LANGS.length, 11);
 });
+
+test("fuzzy romanised matches alone do not produce an amount", () => {
+  assert.equal(parseAmount("those are santalis rupee those are santalis", "ta-IN"), null);
+  assert.equal(parseAmount("santalis", "en-IN"), null);
+  // Devanagari single fuzzy word is still allowed (speech spellings vary)
+  assert.equal(parseAmount("सैंतालिस", "hi-IN").amount, "47");
+});

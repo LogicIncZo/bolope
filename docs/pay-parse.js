@@ -144,18 +144,20 @@ function lookupValue(token, dict) {
 }
 
 function wordsToNumber(tokens, dict, fillers) {
-  let total = 0, current = 0, found = 0;
+  let total = 0, current = 0, found = 0, exact = 0;
   for (const tok of tokens) {
     if (!tok || fillers.has(tok)) continue;
+    const isExact = dict.has(tok.normalize("NFC"));
     const v = lookupValue(tok, dict);
     if (v === undefined) continue;
     found++;
+    if (isExact) exact++;
     if (v === 0) continue;
     if (v < 100) current += v;
     else if (v < 1000) current = (current === 0 ? 1 : current) * v;
     else { total += (current === 0 ? 1 : current) * v; current = 0; }
   }
-  return found ? { value: total + current, found } : null;
+  return found ? { value: total + current, found, exact } : null;
 }
 
 // ---------- English ----------
@@ -332,15 +334,18 @@ export function parseAmount(transcript, lang = "en-IN") {
 
   const tokens = tokenize(text);
   const attempts = [];
-  if (lang.startsWith("hi")) attempts.push([HI_DICT, HI_FILLERS], [HINGLISH_DICT, HINGLISH_FILLERS], [EN_DICT, EN_FILLERS]);
-  else if (lang.startsWith("ta")) attempts.push([TA_DICT, TA_FILLERS], [EN_DICT, EN_FILLERS], [HINGLISH_DICT, HINGLISH_FILLERS]);
-  else attempts.push([EN_DICT, EN_FILLERS], [HINGLISH_DICT, HINGLISH_FILLERS]);
+  if (lang.startsWith("hi")) attempts.push([HI_DICT, HI_FILLERS, true], [HINGLISH_DICT, HINGLISH_FILLERS, false], [EN_DICT, EN_FILLERS, false]);
+  else if (lang.startsWith("ta")) attempts.push([TA_DICT, TA_FILLERS, true], [EN_DICT, EN_FILLERS, false]);
+  else attempts.push([EN_DICT, EN_FILLERS, false], [HINGLISH_DICT, HINGLISH_FILLERS, false]);
 
   let best = null;
-  for (const [dict, fillers] of attempts) {
+  for (const [dict, fillers, fuzzyOnlyOk] of attempts) {
     const r = wordsToNumber(tokens, dict, fillers);
     if (!r || r.value <= 0 || r.value > MAX_AMOUNT) continue;
-    if (!best || r.found > best.found) best = { amount: String(r.value), via: "words", found: r.found };
+    if (!fuzzyOnlyOk && r.exact === 0) continue; // romanised/English dictionaries need at least one exact word
+    if (!best || r.found > best.found || (r.found === best.found && r.exact > best.exact)) {
+      best = { amount: String(r.value), via: "words", found: r.found, exact: r.exact };
+    }
   }
   return best ? { amount: best.amount, via: best.via } : null;
 }
