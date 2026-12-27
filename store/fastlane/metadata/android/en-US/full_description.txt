@@ -1,4 +1,4 @@
-Bolo Pay is a free, offline helper for shops where the merchant and customer do not share a language. Speak the amount, show a UPI QR, scan a QR to hear the amount, or show and say phrases — in 11 Indian languages.
+BoloPe is a free, offline helper for shops where the merchant and customer do not share a language. Speak the amount, ask for cash or show a UPI QR, scan a QR to hear the amount, or show and say phrases — in 11 Indian languages.
 
 It is an open-source PWA built on the Blood WebAssembly QR encoder. No account, no ads, no tracking.
 
@@ -6,9 +6,9 @@ Tutorial:
 
 1 · Start: On first open, pick “I speak” and “They speak”, then tap Start.
 
-2 · Collect: Tap the mic and say the amount, or tap the amount to type it. Show the QR to the customer; the phone says the amount in their language.
+2 · Collect: Tap the mic and say the amount, or tap the amount to type it. Choose UPI, Cash, or Cash or UPI — the phone says the amount in the customer's language, with or without the QR.
 
-3 · Pay: Open Pay and scan the merchant's UPI QR with the camera, or pick a QR photo. The phone reads the amount to you in your language. Tap Open UPI app to pay. After paying, tap “I've paid” to play a confirmation sound in the merchant's language.
+3 · Pay: Open Pay and scan the merchant's UPI QR with the camera, or pick a QR photo. Choose UPI or Cash (or tap “Pay cash — no QR needed”). The phone reads the amount to you and the confirmation sound in the merchant's language. After paying, tap “I've paid”.
 
 4 · Talk: Open Talk to show an amount on the screen and hear it in either language. Tap a phrase card to say it to the other person.
 
@@ -24,6 +24,6 @@ Privacy:
 
 • Scanning a QR happens on the phone; the camera image never leaves it. “Open UPI app” hands the payment link to your UPI app.
 
-• Clearing this site's data in your browser erases everything Bolo Pay stored. Source code: github.com/LogicIncZo/bolopay.
+• Clearing this site's data in your browser erases everything BoloPe stored. Source code: github.com/LogicIncZo/bolopay.
 
 Open source (MIT): https://github.com/LogicIncZo/bolopay

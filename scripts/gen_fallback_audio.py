@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the offline recorded-phrase fallback clips for Bolo Pay.
+"""Generate the offline recorded-phrase fallback clips for BoloPe.
 
-Outputs docs/audio/phrases/<lang-code>/<phrase-index>.mp3 (5 PHRASES x 11 languages)
+Outputs docs/audio/phrases/<lang-code>/<phrase-index>.mp3 (one per PHRASES entry x 11 languages)
 and docs/audio/chime.mp3. Run from the repo root: python3 scripts/gen_fallback_audio.py
 Sources: edge-tts (9 languages), gTTS (Punjabi), espeak-ng (Odia)."""
 import json, os, re, subprocess, sys, tempfile
@@ -27,7 +27,7 @@ def load_phrases():
         en, body = m.group(1), m.group(2)
         tr = dict(re.findall(r'"([a-z]{2}-IN)":\s*"([^"]+)"', body))
         rows.append({"en": en, "tr": tr})
-    assert len(rows) == 5, f"expected 5 phrases, got {len(rows)}"
+    assert len(rows) >= 5, f"expected at least 5 phrases, got {len(rows)}"
     return rows
 
 def to_mp3(src, dst, bitrate="24k"):

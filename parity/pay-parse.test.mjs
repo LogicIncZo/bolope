@@ -84,12 +84,28 @@ test("studio: pay phrases, paid sound bytes, rupee words and phrase cards cover 
     assert.ok(paid.includes("247"), `${l.code} paid with amount`);
     const generic = l.paid("");
     assert.ok(generic.length > 5 && !generic.includes("undefined"), `${l.code} paid generic`);
+    for (const k of ["cash", "either", "sayCash", "sayUpi"]) assert.ok(l[k]("247").includes("247"), `${l.code} ${k}`);
+    assert.ok(l.either("247").includes("UPI"), `${l.code} either mentions UPI`);
+    assert.ok(l.sayUpi("247").includes("UPI"), `${l.code} sayUpi mentions UPI`);
+    assert.ok(l.payCash("247", "Test Shop").includes("Test Shop") && l.payCash("247", "Test Shop").includes("247"), `${l.code} payCash`);
+    assert.ok(l.paidCash("247").includes("247"), `${l.code} paidCash amount`);
+    assert.ok(l.paidCash("").length > 5 && !l.paidCash("").includes("undefined"), `${l.code} paidCash generic`);
   }
   assert.equal(CUSTOMER_LANGS[1].pay("247", "Test Shop"), "Test Shop को 247 रुपये का भुगतान करें");
   assert.equal(CUSTOMER_LANGS[2].pay("247", "Test Shop"), "Test Shop அவர்களுக்கு 247 ரூபாய் செலுத்துங்கள்");
   assert.equal(CUSTOMER_LANGS[0].paid("499"), "I have paid 499 rupees — please check");
   assert.equal(CUSTOMER_LANGS[1].paid("499"), "मैंने 499 रुपये भुगतान कर दिए हैं — कृपया जाँच लें");
-  assert.equal(PHRASES.length, 5);
+  assert.equal(CUSTOMER_LANGS[0].cash("247"), "Please pay 247 rupees in cash");
+  assert.equal(CUSTOMER_LANGS[0].either("247"), "Please pay 247 rupees — cash or UPI");
+  assert.equal(CUSTOMER_LANGS[0].payCash("247", "Test Shop"), "Pay 247 rupees in cash to Test Shop");
+  assert.equal(CUSTOMER_LANGS[0].paidCash("499"), "I have paid 499 rupees in cash — please check");
+  assert.equal(CUSTOMER_LANGS[0].sayCash("247"), "247 rupees in cash");
+  assert.equal(CUSTOMER_LANGS[0].sayUpi("247"), "247 rupees by UPI");
+  assert.equal(CUSTOMER_LANGS[1].cash("247"), "कृपया 247 रुपये नकद दें");
+  assert.equal(CUSTOMER_LANGS[2].payCash("247", "Test Shop"), "Test Shop அவர்களுக்கு 247 ரூபாயை ரொக்கமாக கொடுங்கள்");
+  assert.equal(PHRASES.length, 7);
+  assert.equal(PHRASES[5].en, "I have paid in cash — please check");
+  assert.equal(PHRASES[6].en, "Can I pay in cash or UPI?");
   for (const ph of PHRASES) for (const l of CUSTOMER_LANGS) assert.ok(ph.tr[l.code], `${l.code} missing phrase`);
   for (const l of INPUT_LANGS) assert.ok(l.rupee.length > 0, l.code);
 });
@@ -104,10 +120,12 @@ test("studio: About / Privacy / Tutorial text exists in all 11 languages", () =>
     assert.ok(t.privacy.length >= 4 && t.privacy.every((x) => x.length > 20), `${l.code} privacy`);
     assert.equal(t.tutorial.length, 6, `${l.code} tutorial steps`);
     for (const s of t.tutorial) assert.ok(s.title && s.text && s.text.length > 10, `${l.code} step`);
+    assert.ok(JSON.stringify(t).includes("BoloPe") && !JSON.stringify(t).includes("Bolo Pay"), `${l.code} BoloPe brand`);
+    assert.ok(t.tutorial[1].text.includes("UPI") && t.tutorial[2].text.includes("UPI"), `${l.code} tutorial cash/UPI mention`);
   }
 });
 
-test("studio: recorded phrase fallback audio exists for all 11 languages and 5 phrases", async () => {
+test("studio: recorded phrase fallback audio exists for all 11 languages and 7 phrases", async () => {
   const { statSync, readFileSync } = await import("node:fs");
   const { fileURLToPath } = await import("node:url");
   const docs = fileURLToPath(new URL("../docs/", import.meta.url));
@@ -119,6 +137,8 @@ test("studio: recorded phrase fallback audio exists for all 11 languages and 5 p
   }
   assert.ok(statSync(`${docs}audio/chime.mp3`).size > 500, "chime.mp3 missing");
   const manifest = JSON.parse(readFileSync(`${docs}manifest.webmanifest`, "utf8"));
+  assert.equal(manifest.name, "BoloPe — offline payment studio");
+  assert.equal(manifest.short_name, "BoloPe");
   assert.equal(manifest.share_target.action, "./share-target");
   assert.equal(manifest.share_target.method, "POST");
   assert.equal(manifest.shortcuts.length, 3);

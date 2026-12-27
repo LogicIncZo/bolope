@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Bolo Pay Trusted Web Activity (TWA) APK with Bubblewrap.
+# Build the BoloPe Trusted Web Activity (TWA) APK with Bubblewrap.
 # Run from the repo root:  bash store/build-twa.sh
 # Requires: Node 18+, JDK 17+, Android SDK (platforms + build-tools), keytool.
 set -euo pipefail
@@ -14,7 +14,7 @@ if [ ! -f android.keystore ]; then
   keytool -genkeypair -v -keystore android.keystore -alias bolopay \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass bolopay-change-me -keypass bolopay-change-me \
-    -dname "CN=Bolo Pay, OU=LogicIncZo, O=CashlessConsumer, L=Chennai, C=IN"
+    -dname "CN=BoloPe, OU=LogicIncZo, O=CashlessConsumer, L=Chennai, C=IN"
 fi
 
 # 2. Scaffold + build the TWA project

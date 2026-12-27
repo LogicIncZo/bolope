@@ -3,7 +3,7 @@
 **Droidify (Droid-ify) is an F-Droid client**: it lists apps from F-Droid-format repositories
 (official F-Droid, IzzyOnDroid, and custom repos added under *Repositories → +*). Droidify cannot
 list a PWA directly — a PWA is installed from the browser ("Add to Home screen"). To appear in
-Droidify, Bolo Pay needs an Android package (a **Trusted Web Activity** wrapper around the same PWA)
+Droidify, BoloPe needs an Android package (a **Trusted Web Activity** wrapper around the same PWA)
 plus F-Droid metadata. Everything needed to produce both is in this folder.
 
 ## What is prepared here
@@ -62,7 +62,7 @@ repo. Pick one (or all):
    # host the folder (e.g. GitHub Pages at /bolopay/fdroid/repo or a separate repo)
    ```
 3. In Droidify: **Repositories → +** → paste the repo URL (`.../fdroid/repo/index-v1.json` or the
-   repo folder URL). Enable it; Bolo Pay appears.
+   repo folder URL). Enable it; BoloPe appears.
 
 ### B. IzzyOnDroid — included in Droidify's curated list
 Open an inclusion request at https://github.com/IzzyOnDroid/repo/issues with the source repo, the
@@ -80,7 +80,7 @@ repo (offered in Droidify by default).
 
 ## Listing facts (also in `listing.md`)
 
-- **App name:** Bolo Pay · **Package:** `io.github.logicinczo.bolopay` · **Version:** 1.0.0 (1)
+- **App name:** BoloPe · **Package:** `io.github.logicinczo.bolopay` · **Version:** 1.0.0 (1)
 - **License:** MIT (wrapper + app); dependencies: jsQR Apache-2.0, Shruti models/needle Apache-2.0
 - **Website / privacy policy:** https://logicinczo.github.io/bolopay/ ·
   https://logicinczo.github.io/bolopay/privacy.html

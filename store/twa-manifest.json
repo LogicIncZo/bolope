@@ -1,8 +1,8 @@
 {
   "packageId": "io.github.logicinczo.bolopay",
   "host": "logicinczo.github.io",
-  "name": "Bolo Pay",
-  "launcherName": "Bolo Pay",
+  "name": "BoloPe",
+  "launcherName": "BoloPe",
   "display": "standalone",
   "themeColor": "#14532d",
   "themeColorDark": "#14130f",

@@ -1,6 +1,6 @@
 /* Shruti in the browser: the Web Worker that runs the speech engine, so the page never freezes.
  * Vendored from udgamlabs/shruti examples/browser/shruti-worker.js (Apache-2.0, see docs/vendor/shruti/LICENSE-shruti.txt)
- * with only the cache name changed for Bolo Pay.
+ * with only the cache name changed for BoloPe.
  *
  * It starts the Cactus needle engine (WebAssembly, Apache-2.0, in ./needle/), downloads shruti.cact from Hugging Face
  * once, checks its SHA-256, keeps it in this site's Cache Storage for the next visit, and transcribes the 16 kHz mono

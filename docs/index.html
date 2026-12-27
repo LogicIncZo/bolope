@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bolo Pay — offline transaction studio</title>
+<title>BoloPe — offline payment studio</title>
 <meta name="description" content="Offline PWA for merchants and consumers who don't share a language: speak the amount, show a UPI QR, read a QR aloud, and say it in the other person's language.">
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
@@ -142,11 +142,15 @@
   #qrFullPhrase { font-size: clamp(17px, 4.6vw, 26px); font-weight: 700; text-align: center; max-width: 92vw; }
   #qrFullClose { position: absolute; right: 14px; top: max(14px, env(safe-area-inset-top)); background: #111; color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; }
   #qrFullHint { color: #555; font-size: 13px; text-align: center; }
+  .role-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 2px 0 8px; }
+  .mode-row { margin: 8px 0 2px; }
+  .mode-row .chips { padding-bottom: 4px; }
+  .mode-row .note { margin: 6px 0 0; }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">₹</span> Bolo Pay</div>
+  <div class="brand"><span class="logo">₹</span> BoloPe</div>
   <div class="top-right">
     <span id="offlineBadge" class="badge hidden"></span>
     <button id="settingsBtn" class="ghost" aria-label="Settings">⚙ Settings</button>
@@ -156,6 +160,7 @@
 <main>
   <!-- ===== COLLECT (merchant phone) ===== -->
   <section id="mode-collect" class="mode">
+    <div class="role-tag">🏪 Merchant · Collect a payment</div>
     <div class="pair-pill"><button id="pairBtn" type="button">You: <b id="pairYou">—</b> → They: <b id="pairThey">—</b> · change</button></div>
 
     <section class="amount-card" aria-live="polite">
@@ -179,6 +184,12 @@
       </div>
       <div class="row-label">Quick amount</div>
       <div class="chips" id="quickChips"></div>
+    </section>
+
+    <section class="mode-row" aria-label="Payment mode">
+      <div class="row-label">Payment mode</div>
+      <div class="chips" id="collectModeChips"></div>
+      <p class="note" id="collectModeNote"></p>
     </section>
 
     <section class="qr-card">
@@ -209,6 +220,7 @@
 
   <!-- ===== PAY (consumer phone) ===== -->
   <section id="mode-pay" class="mode hidden">
+    <div class="role-tag">🛒 Consumer · Pay a merchant</div>
     <div class="card">
       <div class="row-label">Read a merchant's UPI QR aloud</div>
       <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
@@ -219,7 +231,8 @@
         <input id="qrFile" type="file" accept="image/*" class="hidden">
       </div>
       <div id="scanMsg" class="heard"></div>
-      <p class="note">The QR is read on this phone. The amount is spoken in your language; the payment opens in your UPI app.</p>
+      <button id="payCashBtn" type="button" class="ghost wide" style="margin-top:8px">💵 Pay cash — no QR needed</button>
+      <p class="note">The QR is read on this phone. The amount is spoken in your language; choose UPI or cash. Paying cash needs no QR — tap the button above.</p>
     </div>
 
     <div id="payResult" class="card pay-result hidden">
@@ -228,6 +241,11 @@
       <button id="payAmount" class="amount empty" aria-label="Edit amount">₹ —</button>
       <div class="words" id="payWords"></div>
       <div class="words local hidden" id="payWordsLocal"></div>
+      <div class="mode-row" aria-label="Paying by">
+        <div class="row-label">Paying by</div>
+        <div class="chips" id="payModeChips"></div>
+        <p class="note" id="payModeNote"></p>
+      </div>
       <div class="phrase-row">
         <button id="paySay" class="say" aria-label="Speak payment phrase">🔊</button>
         <div id="payPhrase" class="phrase"></div>
@@ -242,11 +260,17 @@
 
   <!-- ===== TALK (show & say) ===== -->
   <section id="mode-talk" class="mode hidden">
+    <div class="role-tag">🤝 Shared · Merchant + consumer</div>
     <div class="card">
       <div class="row-label">Amount board · show &amp; say</div>
       <button id="talkAmount" class="amount empty" aria-label="Enter amount">₹ —</button>
       <div class="words" id="talkWords">Type an amount and hand the phone over</div>
       <div class="words local hidden" id="talkWordsLocal"></div>
+      <div class="mode-row" aria-label="Payment mode">
+        <div class="row-label">Payment mode</div>
+        <div class="chips" id="talkModeChips"></div>
+        <div class="phrase" id="talkModeLine"></div>
+      </div>
       <div class="btn-row">
         <button id="talkSpeakMine" class="ghost">🔊 My language</button>
         <button id="talkSpeakTheirs" class="primary">🔊 Their language</button>
@@ -260,17 +284,17 @@
 </main>
 
 <nav class="tabs" aria-label="Modes">
-  <button type="button" class="tab" data-mode="collect" aria-pressed="true">₹<span>Collect</span></button>
-  <button type="button" class="tab" data-mode="pay" aria-pressed="false">📷<span>Pay</span></button>
-  <button type="button" class="tab" data-mode="talk" aria-pressed="false">💬<span>Talk</span></button>
+  <button type="button" class="tab" data-mode="collect" aria-pressed="true" aria-label="Merchant: collect a payment" title="Merchant — collect">₹<span>Collect</span></button>
+  <button type="button" class="tab" data-mode="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay">📷<span>Pay</span></button>
+  <button type="button" class="tab" data-mode="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk">💬<span>Talk</span></button>
 </nav>
 
 <!-- onboarding -->
 <div id="onboard" class="overlay hidden">
   <div class="onboard-card">
-    <div class="onb-brand"><span class="logo">₹</span> Bolo Pay</div>
+    <div class="onb-brand"><span class="logo">₹</span> BoloPe</div>
     <h1>Pay without a common language</h1>
-    <p class="onb-sub">Speak the amount, show a QR, and let the phone say it in the other person's language. Works offline. Nothing leaves your phone.</p>
+    <p class="onb-sub">Speak the amount, take cash or show a UPI QR, and let the phone say it in the other person's language. Works offline. Nothing leaves your phone.</p>
     <div class="row-label">I speak</div>
     <div class="chips" id="onbMyChips"></div>
     <div class="row-label" style="margin-top:14px">They speak</div>
@@ -283,7 +307,7 @@
 <!-- about / privacy / tutorial -->
 <div id="infoOverlay" class="overlay hidden">
   <div class="info-inner">
-    <div class="info-head"><span>Bolo Pay</span><button id="infoClose" class="ghost">Close</button></div>
+    <div class="info-head"><span>BoloPe</span><button id="infoClose" class="ghost">Close</button></div>
     <div class="chips" id="infoLangs"></div>
     <div class="info-tabs">
       <button type="button" class="ptab" data-sec="about" aria-pressed="true">About</button>
@@ -427,8 +451,78 @@ let speechRate = store.get("speechRate", "normal") === "slow" ? "slow" : "normal
 let chimeOn = store.get("chime", true) !== false;
 let wakeLock = null;
 let qrFullOpen = false;
+let collectPayMode = ["upi", "cash", "either"].includes(store.get("collectPayMode", "upi")) ? store.get("collectPayMode", "upi") : "upi";
+let payMethod = store.get("payMethod", "upi") === "cash" ? "cash" : "upi";
+let talkPayMode = store.get("talkPayMode", "upi") === "cash" ? "cash" : "upi";
+const PAY_MODE_OPTIONS = {
+  collect: [["upi", "📱 UPI / QR"], ["cash", "💵 Cash"], ["either", "🔀 Cash or UPI"]],
+  pay: [["upi", "📱 UPI"], ["cash", "💵 Cash"]],
+  talk: [["upi", "📱 UPI"], ["cash", "💵 Cash"]],
+};
 const AMOUNT_PRESETS = ["10", "20", "50", "100", "200", "500", "1000"];
 const phraseAudioUrl = (lang, idx) => `audio/phrases/${String(lang).toLowerCase()}/${idx}.mp3`;
+
+function collectPhrase(a) {
+  const x = a || "—";
+  const s = collectPayMode === "cash" ? custLang.cash(x) : collectPayMode === "either" ? custLang.either(x) : custLang.phrase(x);
+  return a ? s : s.replace("—", "…");
+}
+function paySayPhrase(a, n) { return payMethod === "cash" ? (n ? myLang().payCash(a, n) : myLang().cash(a)) : myLang().pay(a, n); }
+function paidPhrase(a) { return payMethod === "cash" ? custLang.paidCash(a) : custLang.paid(a); }
+function talkPhrase(lang, a) { return talkPayMode === "cash" ? lang.sayCash(a) : lang.sayUpi(a); }
+
+function modeChipRow(containerId, options, active, onPick) {
+  const c = $(containerId);
+  c.innerHTML = "";
+  for (const [val, label] of options) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = label;
+    b.dataset.mode = val;
+    b.setAttribute("aria-pressed", String(val === active));
+    b.addEventListener("click", () => onPick(val));
+    c.appendChild(b);
+  }
+}
+function renderCollectModes() {
+  modeChipRow("collectModeChips", PAY_MODE_OPTIONS.collect, collectPayMode, (m) => {
+    collectPayMode = m;
+    store.set("collectPayMode", m);
+    renderCollectModes();
+    renderCollect();
+    if (amount) speakCollect();
+  });
+  $("collectModeNote").textContent =
+    collectPayMode === "cash" ? "Cash selected — no QR needed. Show the amount; the phone speaks it in their language."
+    : collectPayMode === "either" ? "Cash or UPI — the phone says both; show the QR if they want UPI."
+    : "UPI selected — show the QR; the phone speaks the amount in their language.";
+}
+function renderPayModes() {
+  const manualCash = Boolean(payState && payState.manualCash);
+  const options = manualCash ? [["cash", "💵 Cash"]] : PAY_MODE_OPTIONS.pay;
+  modeChipRow("payModeChips", options, manualCash ? "cash" : payMethod, (m) => {
+    if (manualCash && m !== "cash") return;
+    payMethod = m;
+    store.set("payMethod", m);
+    renderPayModes();
+    renderPay();
+    if (payState && payState.amount) speakPay();
+  });
+  $("payModeNote").textContent =
+    manualCash ? "Cash selected — no QR needed. Tap the amount to enter what the merchant asks for."
+    : payMethod === "cash" ? "Cash selected — pay the merchant in cash, then tap the confirmation sound."
+    : "UPI selected — open your UPI app to pay, then tap the confirmation sound.";
+}
+function renderTalkModes() {
+  modeChipRow("talkModeChips", PAY_MODE_OPTIONS.talk, talkPayMode, (m) => {
+    talkPayMode = m;
+    store.set("talkPayMode", m);
+    renderTalkModes();
+    renderTalk();
+    if (talkAmount) speakText(talkPhrase(custLang, talkAmount), custLang.code, true);
+  });
+}
 
 // ---------- wasm QR ----------
 async function initWasm() {
@@ -452,13 +546,28 @@ function hasPayee() { return Boolean(payee && payee.vpa && payee.name); }
 
 function updatePayeeUI() {
   const has = hasPayee();
-  $("inlinePayee").classList.toggle("hidden", has);
-  $("qrWrap").classList.toggle("hidden", !has);
+  const cash = collectPayMode === "cash";
+  $("inlinePayee").classList.toggle("hidden", has || cash);
+  $("qrWrap").classList.toggle("hidden", !has && !cash);
 }
 
 function updateQR() {
   const canvas = $("qr");
   const placeholder = $("qrPlaceholder");
+  if (collectPayMode === "cash") {
+    canvas.classList.remove("show");
+    placeholder.classList.remove("hidden");
+    placeholder.textContent = "💵 Cash mode — no QR needed";
+    $("sayBtn").disabled = !amount;
+    $("fullQrBtn").disabled = true;
+    $("fullQrBtn").classList.add("hidden");
+    if (qrFullOpen) closeFullQr();
+    updatePayeeUI();
+    updatePhrase();
+    return;
+  }
+  $("fullQrBtn").classList.remove("hidden");
+  placeholder.textContent = "Your QR will appear here";
   if (!wasm || !amount || !hasPayee()) {
     canvas.classList.remove("show");
     placeholder.classList.remove("hidden");
@@ -610,23 +719,25 @@ function speakText(text, langCode, force, opts = {}) {
 }
 
 function speakCollect() {
-  if (amount) speakText(custLang.phrase(amount), custLang.code, false);
+  if (amount) speakText(collectPhrase(amount), custLang.code, false);
 }
 
 function myLang() { return CUSTOMER_LANGS.find((l) => l.code === inputLang.code) || CUSTOMER_LANGS[0]; }
 
 function speakPay() {
-  if (payState && payState.amount) speakText(myLang().pay(payState.amount, payState.name || payState.vpa), inputLang.code, true);
+  if (!payState || !payState.amount) return;
+  const who = payState.manualCash ? "" : (payState.name || payState.vpa);
+  speakText(paySayPhrase(payState.amount, who), inputLang.code, true);
 }
 
 // ---------- Collect display ----------
 function updatePhrase() {
-  if (amount) $("phrase").textContent = custLang.phrase(amount);
-  else $("phrase").textContent = custLang.phrase("—").replace("—", "…");
+  $("phrase").textContent = collectPhrase(amount);
   if (qrFullOpen) renderFullQr();
 }
 
 function renderCollect() {
+  updatePayeeUI();
   const amtBtn = $("amount");
   if (amount) {
     amtBtn.textContent = "₹" + formatINR(amount);
@@ -692,10 +803,10 @@ function renderFullQr() {
   ctx.clearRect(0, 0, big.width, big.height);
   ctx.drawImage(qr, 0, 0);
   $("qrFullAmount").textContent = amount ? "₹" + formatINR(amount) : "₹ —";
-  $("qrFullPhrase").textContent = amount ? custLang.phrase(amount) : custLang.phrase("—").replace("—", "…");
+  $("qrFullPhrase").textContent = collectPhrase(amount);
 }
 function openFullQr() {
-  if (!amount || !hasPayee() || !$("qr").classList.contains("show")) return;
+  if (!amount || collectPayMode === "cash" || !hasPayee() || !$("qr").classList.contains("show")) return;
   qrFullOpen = true;
   $("qrFull").classList.remove("hidden");
   renderFullQr();
@@ -1157,8 +1268,9 @@ function payIntentString() {
 function renderPay() {
   if (!payState) { $("payResult").classList.add("hidden"); return; }
   $("payResult").classList.remove("hidden");
-  $("payName").textContent = payState.name || payState.vpa;
-  $("payVpa").textContent = payState.vpa;
+  renderPayModes();
+  $("payName").textContent = payState.name || (payState.manualCash ? "Cash payment" : payState.vpa);
+  $("payVpa").textContent = payState.vpa || (payState.manualCash ? "No UPI QR scanned" : "");
   const a = payState.amount;
   const amtBtn = $("payAmount");
   if (a) {
@@ -1168,29 +1280,34 @@ function renderPay() {
     const loc = inputLang.code !== "en-IN" ? `${a} ${myLang().rupee}` : "";
     $("payWordsLocal").textContent = loc;
     $("payWordsLocal").classList.toggle("hidden", !loc);
-    $("payPhrase").textContent = myLang().pay(a, payState.name || payState.vpa);
+    $("payPhrase").textContent = paySayPhrase(a, payState.manualCash ? "" : (payState.name || payState.vpa));
   } else {
     amtBtn.textContent = "₹ —";
     amtBtn.classList.add("empty");
     $("payWords").textContent = "Amount not in QR — tap to enter it";
     $("payWordsLocal").textContent = "";
     $("payWordsLocal").classList.add("hidden");
-    $("payPhrase").textContent = "Tap the amount and type what the merchant asks for.";
+    $("payPhrase").textContent = payMethod === "cash" ? "Tap the amount and enter what the merchant asks for — you are paying cash." : "Tap the amount and type what the merchant asks for.";
   }
+  const isCash = payMethod === "cash";
   const href = payIntentString();
   const link = $("payOpen");
-  if (a && href) { link.href = href; link.classList.remove("hidden"); }
+  if (!isCash && a && href) { link.href = href; link.classList.remove("hidden"); }
   else { link.removeAttribute("href"); link.classList.add("hidden"); }
   $("paySay").disabled = !a;
-  $("payCopy").disabled = !href;
-  const tell = custLang.paid(a || "");
-  $("payTell").textContent = "🔊 I've paid — play sound in " + custLang.native;
+  $("payCopy").disabled = !href || isCash;
+  $("payCopy").classList.toggle("hidden", isCash);
+  const tell = paidPhrase(a || "");
+  $("payTell").textContent = isCash
+    ? "🔊 I've paid cash — play sound in " + custLang.native
+    : "🔊 I've paid — play sound in " + custLang.native;
   $("payTellPhrase").textContent = tell;
 }
 
 function speakPaid() {
   if (!payState) return;
-  speakText(custLang.paid(payState.amount || ""), custLang.code, true, { clip: phraseAudioUrl(custLang.code, 4) });
+  const idx = payMethod === "cash" ? 5 : 4;
+  speakText(paidPhrase(payState.amount || ""), custLang.code, true, { clip: phraseAudioUrl(custLang.code, idx) });
 }
 
 // ---------- scan your own UPI QR (optional fill for payee setup) ----------
@@ -1319,6 +1436,7 @@ function renderTalk() {
     $("talkWordsLocal").classList.add("hidden");
   }
   $("talkLangName").textContent = custLang.native;
+  $("talkModeLine").textContent = a ? talkPhrase(custLang, a) : "Pick UPI or Cash, then enter an amount";
   const wrap = $("phraseCards");
   wrap.innerHTML = "";
   PHRASES.forEach((p, idx) => {
@@ -1575,7 +1693,7 @@ $("mic").addEventListener("click", () => { if (sttEngine === "shruti") shrutiCli
 $("amount").addEventListener("click", () => openKeypad("collect"));
 $("keypadClose").addEventListener("click", () => closeKeypad(true));
 $("keypad").addEventListener("click", (e) => { if (e.target === $("keypad")) closeKeypad(true); });
-$("sayBtn").addEventListener("click", () => { if (amount) speakText(custLang.phrase(amount), custLang.code, true); });
+$("sayBtn").addEventListener("click", () => { if (amount) speakText(collectPhrase(amount), custLang.code, true); });
 $("announce").checked = announce;
 $("announce").addEventListener("change", () => {
   announce = $("announce").checked;
@@ -1646,7 +1764,18 @@ $("onbStart").addEventListener("click", finishOnboarding);
 $("scanBtn").addEventListener("click", startScan);
 $("pickBtn").addEventListener("click", () => $("qrFile").click());
 $("qrFile").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) scanImageFile(f); e.target.value = ""; });
-$("payAgain").addEventListener("click", () => { payState = null; renderPay(); setScanMsg("", ""); startScan(); });
+function startManualCash() {
+  payMethod = "cash";
+  store.set("payMethod", "cash");
+  payState = { intent: "", vpa: "", name: "", amount: null, manualCash: true };
+  setScanMsg("", "");
+  renderPayModes();
+  renderPay();
+  if (payState && payState.amount) speakPay();
+  openKeypad("pay");
+}
+$("payCashBtn").addEventListener("click", startManualCash);
+$("payAgain").addEventListener("click", () => { payState = null; payMethod = store.get("payMethod", "upi") === "cash" ? "cash" : "upi"; renderPayModes(); renderPay(); setScanMsg("", ""); startScan(); });
 $("paySay").addEventListener("click", speakPay);
 $("payTell").addEventListener("click", speakPaid);
 $("payAmount").addEventListener("click", () => { if (payState && !payState.amount) openKeypad("pay"); });
@@ -1660,11 +1789,11 @@ $("payCopy").addEventListener("click", async () => {
 $("talkAmount").addEventListener("click", () => openKeypad("talk"));
 $("talkSpeakMine").addEventListener("click", () => {
   if (!talkAmount) { openKeypad("talk"); return; }
-  speakText(`${talkAmount} ${inputLang.rupee}`, inputLang.code, true);
+  speakText(talkPhrase(myLang(), talkAmount), inputLang.code, true);
 });
 $("talkSpeakTheirs").addEventListener("click", () => {
   if (!talkAmount) { openKeypad("talk"); return; }
-  speakText(`${talkAmount} ${custLang.rupee}`, custLang.code, true);
+  speakText(talkPhrase(custLang, talkAmount), custLang.code, true);
 });
 
 $("inlineScanBtn").addEventListener("click", openPayeeScan);
@@ -1719,8 +1848,11 @@ buildKeys();
 updatePayeeUI();
 applyLanguages();
 renderCollect();
-renderQuickChips();
+renderCollectModes();
+renderPayModes();
 renderTalk();
+renderTalkModes();
+renderQuickChips();
 syncVoiceUI();
 updateNet();
 initWasm();

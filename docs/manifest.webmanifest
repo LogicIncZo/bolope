@@ -1,7 +1,7 @@
 {
-  "name": "Bolo Pay — offline transaction studio",
-  "short_name": "Bolo Pay",
-  "description": "Offline studio for merchants and consumers without a common language: speak the amount, show or scan a UPI QR, and hear it said in the other language.",
+  "name": "BoloPe — offline payment studio",
+  "short_name": "BoloPe",
+  "description": "Offline payment helper for merchants and consumers without a common language: speak the amount, take cash or UPI, show or scan a UPI QR, and hear it in the other language.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -67,7 +67,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Collect — show a UPI QR",
+      "name": "Collect — merchant (UPI or cash)",
       "short_name": "Collect",
       "url": "./?mode=collect",
       "icons": [
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "name": "Pay — scan a UPI QR",
+      "name": "Pay — consumer (UPI or cash)",
       "short_name": "Pay",
       "url": "./?mode=pay",
       "icons": [

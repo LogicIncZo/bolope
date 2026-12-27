@@ -1,10 +1,10 @@
-# Bolo Pay — listing copy (F-Droid / IzzyOnDroid / custom repo)
+# BoloPe — listing copy (F-Droid / IzzyOnDroid / custom repo)
 
 ## Fields
 
 | Field | Value |
 | --- | --- |
-| Name | Bolo Pay |
+| Name | BoloPe |
 | Package ID | `io.github.logicinczo.bolopay` |
 | Version | 1.0.0 (versionCode 1) |
 | Category | Money |
@@ -18,28 +18,32 @@
 
 ## Summary (en-US, 65 chars)
 
-Offline UPI QR + voice helper for shops without a common language
+Offline UPI / cash voice helper for shops without a common language
 
 ## Description (en-US)
 
-Bolo Pay is a free, offline helper for shops where the merchant and customer do not share a
-language. Speak the amount, show a UPI QR, scan a QR to hear the amount, or show and say phrases —
-in 11 Indian languages.
+BoloPe is a free, offline helper for shops where the merchant and customer do not share a
+language. Speak the amount, ask for cash or show a UPI QR, scan a QR to hear the amount, or show
+and say phrases — in 11 Indian languages.
 
 It is an open-source PWA built on the Blood WebAssembly QR encoder. No account, no ads, no
 tracking.
 
-**Collect (merchant):** tap the mic and say the amount, or type it on the keypad. Bolo Pay shows a
-dynamic UPI QR and ₹amount in large type and speaks the amount in the customer's language. Your
-UPI ID is asked once, only when a QR is needed — type it or scan your own UPI QR to fill it in.
+**Collect (merchant):** tap the mic and say the amount, or type it on the keypad. Choose UPI / QR,
+Cash, or Cash or UPI — BoloPe shows a dynamic UPI QR when needed, displays ₹amount in large type
+and speaks the amount and payment mode in the customer's language. Your UPI ID is asked once,
+only when a QR is needed — type it or scan your own UPI QR to fill it in. Cash mode needs no UPI
+ID or QR.
 
-**Pay (consumer):** scan the merchant's UPI QR with the camera (or pick a QR photo). Bolo Pay shows
-the payee and amount, reads "Pay 499 rupees to Merchant Store" in your language, and hands the
-original UPI link to your payment app. After paying, play an "I have paid 499 rupees — please
-check" sound byte for the merchant in their language.
+**Pay (consumer):** scan the merchant's UPI QR with the camera (or pick a QR photo), or tap "Pay
+cash — no QR needed". Choose UPI or Cash. BoloPe shows the payee and amount, reads "Pay 499 rupees"
+or "Pay 499 rupees in cash" in your language, and hands the original UPI link to your payment app
+when you choose UPI. After paying, play an "I have paid 499 rupees (in cash) — please check" sound
+byte for the merchant in their language.
 
-**Talk (either person):** an amount board that says any typed amount in either language, plus
-phrase cards (scan the QR, show the QR, how much should I pay, payment received, I have paid) spoken on tap.
+**Talk (either person):** an amount board that says any typed amount in either language, by UPI or
+in cash, plus phrase cards (scan the QR, show the QR, how much should I pay, payment received, I
+have paid, I have paid in cash, can I pay in cash or UPI?) spoken on tap.
 
 **Languages:** English, हिन्दी, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ.
 
@@ -67,10 +71,10 @@ changelog for: en-US, hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa
 
 ## RFP / submission text
 
-> Bolo Pay is an offline, multilingual UPI payment helper for merchants and consumers who do not
-> share a language. It shows a dynamic UPI QR (generated locally with a WebAssembly QR encoder),
-> reads merchant QRs aloud, and speaks amounts/phrases in 11 Indian languages. No accounts, no
-> analytics, no tracking; MIT licensed; TWA wrapper around the PWA at
-> https://logicinczo.github.io/bolopay/. Privacy policy:
+> BoloPe is an offline, multilingual UPI and cash payment helper for merchants and consumers who
+> do not share a language. It shows a dynamic UPI QR (generated locally with a WebAssembly QR
+> encoder) or speaks cash phrases without any QR, reads merchant QRs aloud, and speaks amounts and
+> phrases in 11 Indian languages. No accounts, no analytics, no tracking; MIT licensed; TWA wrapper
+> around the PWA at https://logicinczo.github.io/bolopay/. Privacy policy:
 > https://logicinczo.github.io/bolopay/privacy.html. Source:
 > https://github.com/LogicIncZo/bolopay.
