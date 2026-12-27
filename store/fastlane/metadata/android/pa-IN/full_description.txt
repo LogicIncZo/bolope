@@ -24,6 +24,6 @@ BoloPe ਉਹਨਾਂ ਦੁਕਾਨਾਂ ਲਈ ਮੁਫ਼ਤ, ਆਫ਼�
 
 • QR ਸਕੈਨਿੰਗ ਫ਼ੋਨ 'ਤੇ ਹੀ ਹੁੰਦੀ ਹੈ; ਕੈਮਰੇ ਦੀ ਤਸਵੀਰ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀ। “Open UPI app” ਭੁਗਤਾਨ ਲਿੰਕ ਤੁਹਾਡੀ UPI ਐਪ ਨੂੰ ਦੇਦਾ ਹੈ।
 
-• ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇਸ ਸਾਈਟ ਦਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਨਾਲ BoloPe ਦਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਮਿਟ ਜਾਂਦਾ ਹੈ। ਸੋਰਸ ਕੋਡ: github.com/LogicIncZo/bolopay.
+• ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਇਸ ਸਾਈਟ ਦਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਨਾਲ BoloPe ਦਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ ਮਿਟ ਜਾਂਦਾ ਹੈ। ਸੋਰਸ ਕੋਡ: github.com/LogicIncZo/bolope.
 
-Open source (MIT): https://github.com/LogicIncZo/bolopay
+Open source (MIT): https://github.com/LogicIncZo/bolope

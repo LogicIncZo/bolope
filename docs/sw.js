@@ -1,4 +1,4 @@
-const CACHE = "bolo-pay-v19";
+const CACHE = "bolo-pay-v20";
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [
   "./index.html",

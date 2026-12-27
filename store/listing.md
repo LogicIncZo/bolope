@@ -9,10 +9,10 @@
 | Version | 1.0.0 (versionCode 1) |
 | Category | Money |
 | License | MIT |
-| Website | https://logicinczo.github.io/bolopay/ |
-| Privacy policy | https://logicinczo.github.io/bolopay/privacy.html |
-| Source code | https://github.com/LogicIncZo/bolopay |
-| Issue tracker | https://github.com/LogicIncZo/bolopay/issues |
+| Website | https://bolope.cashlessconsumer.in/ |
+| Privacy policy | https://bolope.cashlessconsumer.in/privacy.html |
+| Source code | https://github.com/LogicIncZo/bolope |
+| Issue tracker | https://github.com/LogicIncZo/bolope/issues |
 | Anti-features | None (no ads, no tracking, no in-app purchases; works offline) |
 | Permissions | INTERNET |
 
@@ -54,7 +54,7 @@ server, no analytics. UPI ID and settings stay in the phone's browser. Optional 
 the browser voice option uses the browser's speech service while online. The amount keypad works
 without either.
 
-**Open source:** MIT — https://github.com/LogicIncZo/bolopay. QR encoder: Blood port of
+**Open source:** MIT — https://github.com/LogicIncZo/bolope. QR encoder: Blood port of
 bhar4t/upiqr (MIT) compiled to WebAssembly. QR decoder: jsQR (Apache-2.0).
 
 ## Screenshots (store/fastlane/metadata/android/en-US/images/phoneScreenshots/)
@@ -76,6 +76,6 @@ changelog for: en-US, hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa
 > do not share a language. It shows a dynamic UPI QR (generated locally with a WebAssembly QR
 > encoder) or speaks cash phrases without any QR, reads merchant QRs aloud, and speaks amounts and
 > phrases in 11 Indian languages. No accounts, no analytics, no tracking; MIT licensed; TWA wrapper
-> around the PWA at https://logicinczo.github.io/bolopay/. Privacy policy:
-> https://logicinczo.github.io/bolopay/privacy.html. Source:
-> https://github.com/LogicIncZo/bolopay.
+> around the PWA at https://bolope.cashlessconsumer.in/. Privacy policy:
+> https://bolope.cashlessconsumer.in/privacy.html. Source:
+> https://github.com/LogicIncZo/bolope.

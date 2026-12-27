@@ -24,6 +24,6 @@ Privacy:
 
 • Scanning a QR happens on the phone; the camera image never leaves it. “Open UPI app” hands the payment link to your UPI app.
 
-• Clearing this site's data in your browser erases everything BoloPe stored. Source code: github.com/LogicIncZo/bolopay.
+• Clearing this site's data in your browser erases everything BoloPe stored. Source code: github.com/LogicIncZo/bolope.
 
-Open source (MIT): https://github.com/LogicIncZo/bolopay
+Open source (MIT): https://github.com/LogicIncZo/bolope

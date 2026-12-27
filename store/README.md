@@ -10,9 +10,9 @@ plus F-Droid metadata. Everything needed to produce both is in this folder.
 
 | File | Purpose |
 | --- | --- |
-| `twa-manifest.json` | Bubblewrap config for the TWA: package `io.github.logicinczo.bolopay`, host `logicinczo.github.io`, start URL `/bolopay/`, version 1.0.0 (code 1) |
+| `twa-manifest.json` | Bubblewrap config for the TWA: package `io.github.logicinczo.bolopay`, host `bolope.cashlessconsumer.in`, start URL `/`, version 1.0.0 (code 1) |
 | `build-twa.sh` | One script: creates the signing key, scaffolds + builds the TWA with Bubblewrap, prints the SHA-256 fingerprint, copies `releases/bolo-pay-1.0.0.apk` |
-| `assetlinks.template.json` | Digital Asset Links entry to host at `https://logicinczo.github.io/.well-known/assetlinks.json` (root of the origin, not under `/bolopay/`) |
+| `assetlinks.template.json` | Digital Asset Links entry to host at `https://bolope.cashlessconsumer.in/.well-known/assetlinks.json` (root of the origin, not under `/bolopay/`) |
 | `fastlane/metadata/android/<locale>/` | `title.txt`, `short_description.txt`, `full_description.txt`, `changelogs/1.txt` for **11 locales** (en-US, hi-IN, ta-IN, te-IN, kn-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa-IN, or-IN) + icon + 5 phone screenshots |
 | `listing.md` | Copy-paste listing fields (name, summary, category, anti-features, links) |
 | `releases/` | Created by `build-twa.sh` |
@@ -23,7 +23,7 @@ Requirements: Node 18+, JDK 17+, Android SDK (`platforms`, `build-tools`), keyto
 This box has `/opt/android-sdk` (platforms 34/35/37, build-tools 34/36) and JDK 17.
 
 ```bash
-cd /home/workspace/Projects/bolopay
+cd /home/workspace/Projects/bolope
 bash store/build-twa.sh
 # -> store/releases/bolo-pay-1.0.0.apk and store/fingerprint.txt
 ```
@@ -34,11 +34,10 @@ Two things to settle before the first build:
    `store/android.keystore` safe and out of the public repo (add it to `.gitignore`), it signs all future updates.
 2. **Digital Asset Links** — for the TWA to open without a browser address bar, put the SHA-256
    fingerprint in `assetlinks.json` and host it at the **origin root**:
-   `https://logicinczo.github.io/.well-known/assetlinks.json`.
-   The org root `logicinczo.github.io` is a separate GitHub Pages repo
-   (`LogicIncZo/LogicIncZo.github.io`, not created yet). Either create that repo and publish
-   `assetlinks.json` there, or use a custom domain you control (then set `host`/`startUrl` in
-   `twa-manifest.json`). Without it, the TWA falls back to a Custom Tab with an address bar.
+   `https://bolope.cashlessconsumer.in/.well-known/assetlinks.json`.
+   The app is now served from its own domain, so publish the file from this repo at
+   `docs/.well-known/assetlinks.json` (GitHub Pages serves `docs/` at the custom-domain root).
+   Without it, the TWA falls back to a Custom Tab with an address bar.
 
 Permissions in the generated manifest: `INTERNET` only. Camera and microphone prompts are handled
 by Chrome for trusted content; no storage, location or contacts permissions are requested.
@@ -59,7 +58,7 @@ repo. Pick one (or all):
    fdroid update --create-metadata  # writes metadata/io.github.logicinczo.bolopay.yml from embedded fastlane data
    # copy listing/summary/description from store/listing.md into the generated yml
    fdroid update -c
-   # host the folder (e.g. GitHub Pages at /bolopay/fdroid/repo or a separate repo)
+   # host the folder (e.g. GitHub Pages at /fdroid/repo or a separate repo)
    ```
 3. In Droidify: **Repositories → +** → paste the repo URL (`.../fdroid/repo/index-v1.json` or the
    repo folder URL). Enable it; BoloPe appears.
@@ -82,9 +81,9 @@ repo (offered in Droidify by default).
 
 - **App name:** BoloPe · **Package:** `io.github.logicinczo.bolopay` · **Version:** 1.0.0 (1)
 - **License:** MIT (wrapper + app); dependencies: jsQR Apache-2.0, Shruti models/needle Apache-2.0
-- **Website / privacy policy:** https://logicinczo.github.io/bolopay/ ·
-  https://logicinczo.github.io/bolopay/privacy.html
-- **Source / issues:** https://github.com/LogicIncZo/bolopay
+- **Website / privacy policy:** https://bolope.cashlessconsumer.in/ ·
+  https://bolope.cashlessconsumer.in/privacy.html
+- **Source / issues:** https://github.com/LogicIncZo/bolope
 - **Category:** Money (F-Droid); tags: UPI, QR, offline, languages, accessibility
 - **Anti-features:** none (no ads, no tracking, no IAP; core works fully offline. Optional
   on-device voice downloads a model from Hugging Face once; optional browser voice uses the

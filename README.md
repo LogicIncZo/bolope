@@ -1,14 +1,14 @@
-# bolopay — BoloPe, built on a Blood port of bhar4t/upiqr
+# bolope — BoloPe, built on a Blood port of bhar4t/upiqr
 
 A line-for-line port of **[bhar4t/upiqr](https://github.com/bhar4t/upiqr) v1.4.1** (commit `831056e13373a6bce134321adc6f770bded56c73`, MIT, © 2021 Bharat Sahu) from zero-dependency TypeScript to the [Blood](../../Skills/blood/SKILL.md) language (v0.0.23). See `LICENSE.upstream-upiqr`.
 
 Upstream is a real Indian open-source payments library: it builds NPCI `upi://pay?...` intent links and renders them as QR codes — Reed–Solomon ECC over GF(256), version-1–10 byte mode, all 8 mask patterns, ISO/IEC 18004 format/version BCH bits, RGBA rasterisation, and a from-scratch PNG encoder on top of zlib. Everything was ported: encoder, pixel renderer, colour parser, option resolver, intent URL builder, PNG writer, plus a CLI.
 
 **Live demos (GitHub Pages):**
-- https://logicinczo.github.io/bolopay/encoder.html — QR encoder demo, the same encoder compiled to a 40 KB `wasm32-unknown-unknown` module (zero imports).
-- **BoloPe app** https://logicinczo.github.io/bolopay/ — offline payment studio for merchants and consumers without a common language (Collect · Pay · Talk; UPI or cash). Formerly named Bolo Pay; the repo slug and GitHub Pages URL remain `bolopay`.
+- https://bolope.cashlessconsumer.in/encoder.html — QR encoder demo, the same encoder compiled to a 40 KB `wasm32-unknown-unknown` module (zero imports).
+- **BoloPe app** https://bolope.cashlessconsumer.in/ — offline payment studio for merchants and consumers without a common language (Collect · Pay · Talk; UPI or cash). Formerly named Bolo Pay; repo is now `LogicIncZo/bolope`, hosted at `bolope.cashlessconsumer.in` (repo renamed 2026-12-27).
 
-Repo: https://github.com/LogicIncZo/bolopay
+Repo: https://github.com/LogicIncZo/bolope
 
 ## Layout
 
@@ -78,9 +78,9 @@ An offline-capable PWA for merchants **and** consumers who don't share a languag
 
 **Droidify / F-Droid listing kit**: `store/` has a Bubblewrap TWA manifest (`twa-manifest.json`), `build-twa.sh`, Digital Asset Links template, fastlane metadata (title/short/full description + changelog) for 11 locales, 5 phone screenshots, and `store/README.md` / `store/listing.md` explaining the three routes into Droidify (custom F-Droid repo, IzzyOnDroid, official F-Droid).
 
-**Demo video (66 s, 1080×1920 vertical, narrated):** https://logicinczo.github.io/bolopay/demo.mp4 — source project in `demo/` (HyperFrames; `index.html`, `assets/narration.wav`, `timings.json`, `renders/`).
+**Demo video (66 s, 1080×1920 vertical, narrated):** https://bolope.cashlessconsumer.in/demo.mp4 — source project in `demo/` (HyperFrames; `index.html`, `assets/narration.wav`, `timings.json`, `renders/`).
 
-**Offline**: after first load every asset (UI, parser, QR encoder wasm, jsQR, phrase data, chime + recorded fallback clips, icons, display font, optional Shruti engine) is cached by `sw.js` (cache `bolo-pay-v19`); a badge shows “Offline ready” / “Offline · works”; “Install app” appears when the browser offers it. Payee, language pair, payment mode choices, preferences and recent amounts stay in `localStorage`; nothing is uploaded. Service-worker cleanup only deletes old `bolo-pay-v*` caches, so the Shruti model cache (`bolo-pay-shruti-v1`) and share stash survive app updates.
+**Offline**: after first load every asset (UI, parser, QR encoder wasm, jsQR, phrase data, chime + recorded fallback clips, icons, display font, optional Shruti engine) is cached by `sw.js` (cache `bolo-pay-v20`); a badge shows “Offline ready” / “Offline · works”; “Install app” appears when the browser offers it. Payee, language pair, payment mode choices, preferences and recent amounts stay in `localStorage`; nothing is uploaded. Service-worker cleanup only deletes old `bolo-pay-v*` caches, so the Shruti model cache (`bolo-pay-shruti-v1`) and share stash survive app updates.
 
 Files: `docs/index.html` (studio UI + speech + scanner + full-screen QR + WhatsApp share card/voice note), `docs/pay-parse.js` (parser, language tables, UPI/cash phrases, `PHRASES`), `docs/audio/` (77 phrase clips + chime), `docs/vendor/jsQR.js` (Apache-2.0), `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/`, `docs/fonts/` (Bricolage Grotesque + OFL), `scripts/gen_fallback_audio.py`, `PERSONAS.md` (persona + journey audit). Tests: `node --test parity/pay-parse.test.mjs` (58 cases incl. UPI/cash phrases, phrase-card coverage, recorded-clip/manifest checks and WhatsApp-share hooks across all 11 languages).
 

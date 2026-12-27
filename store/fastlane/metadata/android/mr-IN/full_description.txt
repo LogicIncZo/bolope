@@ -24,6 +24,6 @@ BoloPe हे एक मोफत, ऑफलाइन मदतनीस आह�
 
 • QR स्कॅनिंग फोनवरच होते; कॅमेराचे चित्र बाहेर जात नाही. “Open UPI app” पेमेंट लिंक तुमच्या UPI अॅपला देते.
 
-• ब्राउझरमधील या साइटचा डेटा साफ केल्यास BoloPe ने साठवलेले सर्व काही मिटते. सोर्स कोड: github.com/LogicIncZo/bolopay.
+• ब्राउझरमधील या साइटचा डेटा साफ केल्यास BoloPe ने साठवलेले सर्व काही मिटते. सोर्स कोड: github.com/LogicIncZo/bolope.
 
-Open source (MIT): https://github.com/LogicIncZo/bolopay
+Open source (MIT): https://github.com/LogicIncZo/bolope

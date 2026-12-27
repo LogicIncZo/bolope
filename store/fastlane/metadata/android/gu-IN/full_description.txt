@@ -24,6 +24,6 @@ BoloPe એ દુકાનો માટે મફત, ઑફલાઇન મદ�
 
 • QR સ્કેનિંગ ફોનમાં જ થાય છે; કૅમેરાની તસવીર બહાર જતી નથી. “Open UPI app” પેમેન્ટ લિંક તમારી UPI એપને આપે છે.
 
-• બ્રાઉઝરમાં આ સાઇટનો ડેટા સાફ કરવાથી BoloPeએ સાચવેલું બધું ભૂંસાય છે. સોર્સ કોડ: github.com/LogicIncZo/bolopay.
+• બ્રાઉઝરમાં આ સાઇટનો ડેટા સાફ કરવાથી BoloPeએ સાચવેલું બધું ભૂંસાય છે. સોર્સ કોડ: github.com/LogicIncZo/bolope.
 
-Open source (MIT): https://github.com/LogicIncZo/bolopay
+Open source (MIT): https://github.com/LogicIncZo/bolope

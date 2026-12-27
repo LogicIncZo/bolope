@@ -1,6 +1,6 @@
 {
   "packageId": "io.github.logicinczo.bolopay",
-  "host": "logicinczo.github.io",
+  "host": "bolope.cashlessconsumer.in",
   "name": "BoloPe",
   "launcherName": "BoloPe",
   "display": "standalone",
@@ -12,13 +12,13 @@
   "navigationDividerColorDark": "#14130f",
   "backgroundColor": "#f6f4ef",
   "enableNotifications": false,
-  "startUrl": "/bolopay/",
-  "iconUrl": "https://logicinczo.github.io/bolopay/icons/icon-512.png",
-  "maskableIconUrl": "https://logicinczo.github.io/bolopay/icons/icon-512.png",
+  "startUrl": "/",
+  "iconUrl": "https://bolope.cashlessconsumer.in/icons/icon-512.png",
+  "maskableIconUrl": "https://bolope.cashlessconsumer.in/icons/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
-    "alias": "bolopay"
+    "alias": "bolope"
   },
   "appVersionName": "1.0.0",
   "appVersionCode": 1,
@@ -26,19 +26,19 @@
     {
       "name": "Collect",
       "shortName": "Collect",
-      "url": "/bolopay/",
-      "chosenIconUrl": "https://logicinczo.github.io/bolopay/icons/icon-192.png"
+      "url": "/",
+      "chosenIconUrl": "https://bolope.cashlessconsumer.in/icons/icon-192.png"
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://logicinczo.github.io/bolopay/manifest.webmanifest",
+  "webManifestUrl": "https://bolope.cashlessconsumer.in/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": { "enabled": false },
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://logicinczo.github.io/bolopay/",
+  "fullScopeUrl": "https://bolope.cashlessconsumer.in/",
   "minSdkVersion": 21,
   "orientation": "portrait",
   "fingerprints": [],

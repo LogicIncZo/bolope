@@ -1,6 +1,6 @@
 # BoloPe — personas and journey audit (2026-12-27)
 
-Product: **BoloPe** (formerly Bolo Pay), the offline PWA in `docs/` at https://logicinczo.github.io/bolopay/.
+Product: **BoloPe** (formerly Bolo Pay), the offline PWA in `docs/` at https://bolope.cashlessconsumer.in/.
 This document defines the merchant and consumer personas separately and audits each journey step by step. It is a working audit, not marketing copy: gaps are listed at the end.
 
 ## How this audit was run

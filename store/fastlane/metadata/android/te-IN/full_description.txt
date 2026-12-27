@@ -24,6 +24,6 @@ BoloPe అనేది వ్యాపారి, కస్టమర్ వేర
 
 • QR స్కానింగ్ ఫోన్‌లోనే జరుగుతుంది; కెమెరా చిత్రం బయటకు వెళ్లదు. “Open UPI app” చెల్లింపు లింక్‌ను మీ UPI యాప్‌కు అప్పగిస్తుంది.
 
-• బ్రౌజర్‌లో ఈ సైట్ డేటాను తొలగిస్తే BoloPe నిల్వ చేసినదంతా పోతుంది. సోర్స్ కోడ్: github.com/LogicIncZo/bolopay.
+• బ్రౌజర్‌లో ఈ సైట్ డేటాను తొలగిస్తే BoloPe నిల్వ చేసినదంతా పోతుంది. సోర్స్ కోడ్: github.com/LogicIncZo/bolope.
 
-Open source (MIT): https://github.com/LogicIncZo/bolopay
+Open source (MIT): https://github.com/LogicIncZo/bolope

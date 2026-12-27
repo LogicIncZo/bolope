@@ -28,7 +28,7 @@ keytool -list -v -keystore android.keystore -alias bolopay -storepass bolopay-ch
   | awk '/SHA256:/ {print $2; exit}' > fingerprint.txt
 echo "SHA-256 fingerprint: $(cat fingerprint.txt)"
 echo "Put it in assetlinks.template.json and host the file at:"
-echo "  https://logicinczo.github.io/.well-known/assetlinks.json"
+echo "  https://bolope.cashlessconsumer.in/.well-known/assetlinks.json"
 
 # 4. Collect the APK
 mkdir -p releases
