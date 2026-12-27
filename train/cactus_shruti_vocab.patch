@@ -1,0 +1,44 @@
+--- /tmp/whistle_finetune.py.orig	2026-12-27 03:46:24.554484015 +0000
++++ /usr/local/lib/python3.12/site-packages/cactus/model/whistle_finetune.py	2026-12-27 03:47:13.532584515 +0000
+@@ -148,7 +148,8 @@
+ 
+ def initial_rows(embedding, cfg, tokenizer):
+     embedding = np.asarray(embedding)
+-    rows = [embedding[tokenizer.base.encode(piece.replace(SPACE, " "))].mean(0) for piece in tokenizer.pieces]
++    new_pieces = getattr(tokenizer, "new_pieces", tokenizer.pieces)
++    rows = [embedding[tokenizer.base.encode(piece.replace(SPACE, " "))].mean(0) for piece in new_pieces]
+     tag = embedding[cfg.text:].mean(0)
+     rows += [tag] * (len(tokenizer.languages) - len(cfg.languages))
+     return np.asarray(rows, np.float32).reshape(-1, embedding.shape[1])
+@@ -159,7 +160,7 @@
+     params = merge_lora(params, lora, scale) if lora else dict(params)
+     embedding = jnp.asarray(params["embedding"]["embedding"])
+     if rows is not None and len(rows):
+-        rows, pieces = jnp.asarray(rows), len(tokenizer.pieces)
++        rows, pieces = jnp.asarray(rows), getattr(tokenizer, "new_count", len(tokenizer.pieces))
+         embedding = jnp.concatenate([embedding[:cfg.text], rows[:pieces], embedding[cfg.text:], rows[pieces:]])
+     return {**params, "embedding": {"embedding": embedding}}
+ 
+@@ -267,6 +268,9 @@
+         raise SystemExit(f"--out must be a .safetensors file, got {out}")
+     base_path = args.checkpoint or DEFAULT_BASE
+     params, cfg = load_base(base_path)
++    from .checkpoints import read_checkpoint
++    _run = read_checkpoint(base_path).get("run") or {}
++    _base_pieces = list(_run.get("pieces") or [])
+     params = jax.tree.map(lambda a: np.asarray(a).astype(np.float32), params)
+     backend = jax.default_backend().lower()
+     if backend == "metal":
+@@ -287,8 +291,10 @@
+     if untrained:
+         raise SystemExit(f"no training clips for {', '.join(sorted(untrained))}")
+     tokens = read_tokens(args.tokens) if args.tokens else []
+-    pieces = token_pieces(WhistleTokenizer().sp, tokens)
+-    tokenizer = WhistleTokenizer(pieces, languages)
++    pieces = token_pieces(WhistleTokenizer(_base_pieces).sp, tokens)
++    tokenizer = WhistleTokenizer(_base_pieces + list(pieces), languages)
++    tokenizer.new_pieces = tuple(pieces)
++    tokenizer.new_count = len(pieces)
+     tuned = replace(cfg, text=tokenizer.text, languages=languages)
+     note = f"  {skipped} skipped (empty, or over {SECONDS} s)" if skipped else ""
+     minutes = sum(len(c[0]) for c in splits[0]) / SAMPLE_RATE / 60
