@@ -31,7 +31,7 @@ tracking.
 
 **Collect (merchant):** tap the mic and say the amount, or type it on the keypad. Bolo Pay shows a
 dynamic UPI QR and ₹amount in large type and speaks the amount in the customer's language. Your
-UPI ID is asked once, only when a QR is needed.
+UPI ID is asked once, only when a QR is needed — type it or scan your own UPI QR to fill it in.
 
 **Pay (consumer):** scan the merchant's UPI QR with the camera (or pick a QR photo). Bolo Pay shows
 the payee and amount, reads "Pay 499 rupees to Merchant Store" in your language, and hands the

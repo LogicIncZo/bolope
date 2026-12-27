@@ -110,6 +110,7 @@
   .onboard-card .row-label { margin-top: 4px; }
 
   #infoOverlay { z-index: 60; }
+  #payeeScanSheet { z-index: 40; }
   .info-inner { width: 100%; max-width: 520px; margin: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
   .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-weight: 800; }
   .info-tabs { display: flex; gap: 6px; margin: 10px 0; }
@@ -159,6 +160,7 @@
         <div class="row-label">Your UPI ID to show a QR</div>
         <input id="inlineVpa" placeholder="yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false">
         <input id="inlineName" placeholder="Your shop or name" autocomplete="off">
+        <button id="inlineScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
         <div id="inlineErr" class="err"></div>
         <button id="inlineSave" class="primary">Save &amp; show QR</button>
         <p class="note">Saved only in this browser. The QR is built on your phone — no account, no upload.</p>
@@ -280,6 +282,7 @@
       <div class="sec-title">Your UPI ID (for Collect)</div>
       <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label class="field"><input id="setName" placeholder="Payee name · your shop or name" autocomplete="off"></label>
+      <button id="setScanBtn" type="button" class="ghost wide">📷 Scan your own UPI QR (optional)</button>
       <div id="setPayeeErr" class="err"></div>
       <button id="setPayeeSave" class="primary">Save UPI ID</button>
     </div>
@@ -301,6 +304,22 @@
       <button id="replayOnboard" class="ghost wide">Change languages</button>
       <p class="note">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
     </div>
+  </div>
+</div>
+
+<!-- scan your own UPI QR (optional payee fill) -->
+<div id="payeeScanSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Scan your UPI QR">
+  <div class="sheet-inner">
+    <div class="sheet-head"><span>Scan your UPI QR</span><button id="psClose" class="ghost">Close</button></div>
+    <video id="psVideo" class="scan-video hidden" playsinline muted></video>
+    <canvas id="psCanvas" class="hidden"></canvas>
+    <div class="btn-row">
+      <button id="psStart" type="button" class="primary">📷 Start camera</button>
+      <button id="psPick" type="button" class="ghost">🖼 Image</button>
+      <input id="psFile" type="file" accept="image/*" class="hidden">
+    </div>
+    <div id="psMsg" class="heard"></div>
+    <p class="note">Point at your own UPI QR (from any UPI app or a printed QR). It fills your UPI ID and name — check them and tap Save. The image never leaves this phone.</p>
   </div>
 </div>
 
@@ -944,6 +963,113 @@ function renderPay() {
   $("payCopy").disabled = !href;
 }
 
+// ---------- scan your own UPI QR (optional fill for payee setup) ----------
+let psStream = null;
+let psTimer = null;
+
+function psSetMsg(text, cls) {
+  const el = $("psMsg");
+  el.textContent = text || "";
+  el.className = "heard" + (cls ? " " + cls : "");
+}
+
+function psStopCamera() {
+  if (psTimer) { clearInterval(psTimer); psTimer = null; }
+  if (psStream) { try { psStream.getTracks().forEach((t) => t.stop()); } catch {} psStream = null; }
+  const v = $("psVideo");
+  try { v.pause(); } catch {}
+  v.srcObject = null;
+  v.classList.add("hidden");
+  $("psStart").textContent = "📷 Start camera";
+}
+
+async function psStartCamera() {
+  if (psStream) { psStopCamera(); psSetMsg("", ""); return; }
+  psSetMsg("Opening camera…", "");
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    psSetMsg("Camera needs an https page — use “Image” to pick a QR photo.", "err");
+    return;
+  }
+  try {
+    psStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  } catch (e) {
+    psStream = null;
+    psSetMsg(e && e.name === "NotAllowedError" ? "Camera permission denied — use “Image” to pick a QR photo." : "Could not open the camera — use “Image”.", "err");
+    return;
+  }
+  const v = $("psVideo");
+  v.srcObject = psStream;
+  v.classList.remove("hidden");
+  $("psStart").textContent = "⏹ Stop camera";
+  try { await v.play(); } catch {}
+  psTimer = setInterval(psFrame, 250);
+  psSetMsg("Point the camera at your UPI QR…", "");
+}
+
+function psFrame() {
+  const v = $("psVideo");
+  if (!v.videoWidth || typeof window.jsQR !== "function") return;
+  const canvas = $("psCanvas");
+  const scale = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+  canvas.width = Math.round(v.videoWidth * scale);
+  canvas.height = Math.round(v.videoHeight * scale);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let code = null;
+  try { code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" }); } catch {}
+  if (code && code.data) psHandleText(code.data);
+}
+
+async function psScanImage(file) {
+  psSetMsg("Reading image…", "");
+  try {
+    const bitmap = await createImageBitmap(file);
+    const canvas = $("psCanvas");
+    const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
+    if (!code || !code.data) throw new Error("No QR code found in that image.");
+    psHandleText(code.data);
+  } catch (e) {
+    psSetMsg(String((e && e.message) || e), "err");
+  }
+}
+
+function psHandleText(text) {
+  const raw = String(text || "").trim();
+  let url;
+  try { url = new URL(raw); } catch { psSetMsg("That QR is not a UPI payment code.", "err"); return; }
+  const pa = (url.searchParams.get("pa") || "").trim();
+  const pn = (url.searchParams.get("pn") || "").trim();
+  if (!/^upi:/i.test(raw) || !pa) { psSetMsg("That QR is not a UPI payment code.", "err"); return; }
+  $("inlineVpa").value = pa;
+  $("inlineName").value = pn;
+  $("setVpa").value = pa;
+  $("setName").value = pn;
+  const note = pn ? "Filled from QR — check the details and tap Save." : "UPI ID filled from QR — add your name and tap Save.";
+  $("inlineErr").textContent = note;
+  $("inlineErr").className = "err ok";
+  $("setPayeeErr").textContent = note;
+  $("setPayeeErr").className = "err ok";
+  closePayeeScan();
+}
+
+function openPayeeScan() {
+  psSetMsg("", "");
+  $("payeeScanSheet").classList.remove("hidden");
+  psStartCamera();
+}
+
+function closePayeeScan() {
+  psStopCamera();
+  $("payeeScanSheet").classList.add("hidden");
+}
+
 // ---------- Talk (amount board + phrase cards) ----------
 function renderTalk() {
   const a = talkAmount;
@@ -1244,6 +1370,14 @@ $("talkSpeakTheirs").addEventListener("click", () => {
   if (!talkAmount) { openKeypad("talk"); return; }
   speakText(`${talkAmount} ${custLang.rupee}`, custLang.code, true);
 });
+
+$("inlineScanBtn").addEventListener("click", openPayeeScan);
+$("setScanBtn").addEventListener("click", openPayeeScan);
+$("psClose").addEventListener("click", closePayeeScan);
+$("payeeScanSheet").addEventListener("click", (e) => { if (e.target === $("payeeScanSheet")) closePayeeScan(); });
+$("psStart").addEventListener("click", psStartCamera);
+$("psPick").addEventListener("click", () => $("psFile").click());
+$("psFile").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) psScanImage(f); e.target.value = ""; });
 
 $("infoBtn").addEventListener("click", () => { $("settingsSheet").classList.add("hidden"); openInfo("about"); });
 $("onbInfo").addEventListener("click", () => openInfo("about"));

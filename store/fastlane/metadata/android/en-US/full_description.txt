@@ -14,7 +14,7 @@ Tutorial:
 
 5 · Change languages: Change languages any time from Settings or the pill at the top of Collect.
 
-6 · Offline: Works offline after the first load. Add your UPI ID once in Collect to show your own QR.
+6 · Offline: Works offline after the first load. Add your UPI ID once in Collect — type it or scan your own UPI QR — to show your own QR.
 
 Privacy:
 
