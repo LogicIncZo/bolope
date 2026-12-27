@@ -159,6 +159,14 @@ test("studio: UI text exists in all 11 languages with matching keys and placehol
   for (const id of ["langBtn", "setUiChips"]) assert.ok(html.includes(`id="${id}"`), `language selector hook ${id}`);
   assert.ok(html.includes("navigator.serviceWorker.addEventListener"), "service worker update hook");
   assert.ok(html.includes("location.reload()"), "auto-reload on SW update");
+  for (const page of ["home", "collect", "collect-pay", "pay", "pay-result", "talk", "talk-phrases", "settings", "settings-languages", "settings-payees", "settings-voice", "settings-app"]) {
+    assert.ok(html.includes(`data-page="${page}"`), `multi-page route ${page}`);
+  }
+  for (const nav of ["home", "collect", "pay", "talk"]) assert.ok(html.includes(`data-nav="${nav}"`), `bottom nav ${nav}`);
+  assert.ok(html.includes("data-nav-to"), "page navigation buttons");
+  assert.ok(html.includes("const PAGE_PARENT"), "page hierarchy map");
+  assert.ok(html.includes("function navigate"), "page navigator");
+  assert.ok(html.includes("function renderRoute"), "page renderer");
   const sw = readFileSync(`${docs}sw.js`, "utf8");
   assert.ok(sw.includes("./ui-i18n.js"), "UI translations precached");
 });

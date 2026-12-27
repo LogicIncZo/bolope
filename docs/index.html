@@ -290,11 +290,81 @@
   #talkSpeakMine, #talkSpeakTheirs { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: 14.5px; }
   .version-line { color: var(--muted); font-size: 12.5px; font-weight: 600; margin-top: 10px; font-variant-numeric: tabular-nums; }
   .app-version { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ---- Multi-page navigation redesign ---- */
+  body:not([data-page="home"]) #offlineBadge { display: none !important; }
+  .top { gap: 8px; }
+  .brand { background: none; border: 0; padding: 0; color: var(--fg); cursor: pointer; flex: none; }
+  .brand:active { opacity: .7; }
+  .icon-btn { flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--fg); display: grid; place-items: center; font-size: 19px; font-weight: 700; line-height: 1; }
+  .icon-btn:active { background: var(--chip); }
+  .top-right { margin-left: auto; gap: 6px; }
+  #langBtn, #settingsBtn { min-height: 40px; padding: 8px 11px; font-size: 13px; }
+  .page { animation: pageIn .2s ease; }
+  @keyframes pageIn { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .page-head { margin: 6px 0 14px; }
+  .page-title { font-family: var(--font-display); font-size: clamp(30px, 8vw, 38px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; margin: 0; }
+
+  .home-hero { padding: 10px 2px 16px; }
+  .home-title { font-family: var(--font-display); font-size: clamp(34px, 10vw, 46px); line-height: .98; letter-spacing: -0.045em; font-weight: 800; margin: 0; max-width: 10em; }
+  .pair-strip { width: 100%; display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 11px 14px; box-shadow: var(--shadow-card); color: var(--fg); text-align: left; min-height: 58px; }
+  .pair-strip:active { background: var(--chip); }
+  .pair-strip-pair { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+  .pair-strip-label { font-family: var(--font-display); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .pair-strip-pair b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pair-strip-arrow { color: var(--accent); font-size: 20px; font-weight: 800; flex: none; }
+  .pair-strip-change { font-size: 12px; font-weight: 700; color: var(--accent); flex: none; padding: 6px 9px; border-radius: 999px; background: var(--accent-soft); }
+  .home-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .home-card { border: 1px solid var(--line); border-radius: 26px; padding: 18px; background: var(--card); color: var(--fg); text-align: left; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-card); min-height: 116px; }
+  .home-card:active { transform: scale(.99); }
+  .home-card-collect { background: var(--accent); color: var(--accent-fg); border-color: transparent; padding: 22px 20px; min-height: 152px; position: relative; overflow: hidden; }
+  .home-card-collect::after { content: "₹"; position: absolute; right: 12px; bottom: -28px; font-family: var(--font-display); font-size: 156px; font-weight: 800; color: rgba(255,255,255,.09); line-height: 1; pointer-events: none; }
+  .home-card-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-soft-fg); font-family: var(--font-display); font-size: 26px; font-weight: 800; flex: none; }
+  .home-card-collect .home-card-icon { background: rgba(255,255,255,.16); color: var(--accent-fg); font-size: 32px; width: 62px; height: 62px; border-radius: 20px; }
+  .home-card-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; position: relative; z-index: 1; }
+  .home-card-copy strong { font-family: var(--font-display); font-size: 23px; line-height: 1.05; letter-spacing: -0.025em; }
+  .home-card-collect .home-card-copy strong { font-size: 32px; }
+  .home-card-copy span { font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+  .home-card-collect .home-card-copy span { color: rgba(255,255,255,.84); font-size: 14.5px; }
+  .home-card-go { font-size: 26px; font-weight: 700; opacity: .85; position: relative; z-index: 1; }
+  .home-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .home-row .home-card { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 16px; min-height: 178px; gap: 12px; }
+  .home-row .home-card-icon { width: 46px; height: 46px; border-radius: 15px; font-size: 22px; }
+  .home-row .home-card-copy strong { font-size: 22px; }
+
+  .big-cta { margin-top: 18px; padding: 16px; font-size: 17px; border-radius: 18px; min-height: 56px; }
+  .collect-pay-top { display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  .collect-pay-amount { font-family: var(--font-display); font-size: clamp(46px, 13vw, 72px); font-weight: 800; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  .collect-pay-top .phrase-row { width: 100%; margin-top: 12px; }
+  .scan-card { padding: 20px; border-radius: 26px; }
+  .scan-card .row-label { font-size: 12px; margin-bottom: 12px; }
+  .scan-card .btn-row .primary { padding: 14px 16px; }
+  #payCashBtn { margin-top: 14px; min-height: 56px; font-size: 15px; border-radius: 18px; background: var(--card); }
+  #talkPhrasesBtn { display: flex; justify-content: center; gap: 8px; align-items: center; margin-top: 14px; min-height: 54px; font-size: 15px; border-radius: 18px; background: var(--card); }
+  .settings-list { display: flex; flex-direction: column; gap: 10px; }
+  .settings-row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 15px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; color: var(--fg); text-align: left; box-shadow: 0 1px 2px rgba(27,26,23,.04); min-height: 76px; }
+  .settings-row:active { background: var(--chip); }
+  .settings-row-icon { width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-soft-fg); display: grid; place-items: center; font-size: 20px; font-weight: 800; font-family: var(--font-display); flex: none; }
+  .settings-row-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .settings-row-copy strong { font-family: var(--font-display); font-size: 16.5px; letter-spacing: -0.01em; line-height: 1.2; }
+  .settings-row-copy span { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+  .settings-row-go { color: var(--muted); font-size: 26px; line-height: 1; }
+  .card.sec { margin-bottom: 14px; padding: 18px; }
+  .tab span { font-size: 11px; white-space: nowrap; }
+  @media (max-width: 380px) {
+    .top { padding-left: 12px; padding-right: 12px; }
+    #offlineBadge { display: none !important; }
+  }
+  @media (max-width: 370px) {
+    .home-row { grid-template-columns: 1fr; }
+    .home-row .home-card { flex-direction: row; align-items: center; min-height: 96px; }
+  }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">₹</span> BoloPe</div>
+  <button id="backBtn" type="button" class="icon-btn hidden" aria-label="Back" data-i18n-aria-label="back">←</button>
+  <button id="brandHome" type="button" class="brand" aria-label="BoloPe"><span class="logo">₹</span> BoloPe</button>
   <div class="top-right">
     <span id="offlineBadge" class="badge hidden"></span>
     <button id="langBtn" class="ghost" aria-label="App language" title="App language" data-i18n-aria-label="appLanguage" data-i18n-title="appLanguage">🌐 <span id="langBtnCode">EN</span></button>
@@ -303,12 +373,48 @@
 </header>
 
 <main>
-  <!-- ===== COLLECT (merchant phone) ===== -->
-  <section id="mode-collect" class="mode">
-    <div class="collect-head">
-      <div class="role-tag" data-i18n="roleCollect">🏪 Merchant · Collect</div>
-      <div class="pair-pill"><button id="pairBtn" type="button"><span data-i18n="pairYou">You</span>: <b id="pairYou">—</b> → <span data-i18n="pairThey">They</span>: <b id="pairThey">—</b> · <span data-i18n="pairChange">change</span></button></div>
+  <!-- ===== HOME ===== -->
+  <section id="page-home" class="page" data-page="home">
+    <div class="home-hero">
+      <h1 class="home-title" data-i18n="tagline">Pay without a common language</h1>
     </div>
+    <button id="pairBtn" type="button" class="pair-strip">
+      <span class="pair-strip-pair"><span class="pair-strip-label" data-i18n="pairYou">You</span> <b id="pairYou">—</b></span>
+      <span class="pair-strip-arrow" aria-hidden="true">⇄</span>
+      <span class="pair-strip-pair"><span class="pair-strip-label" data-i18n="pairThey">They</span> <b id="pairThey">—</b></span>
+      <span class="pair-strip-change" data-i18n="pairChange">change</span>
+    </button>
+    <div class="home-actions">
+      <button type="button" class="home-card home-card-collect" data-nav-to="collect">
+        <span class="home-card-icon" aria-hidden="true">₹</span>
+        <span class="home-card-copy">
+          <strong data-i18n="tabCollect">Collect</strong>
+          <span data-i18n="homeCollectHint">Speak the amount, show a QR or take cash</span>
+        </span>
+        <span class="home-card-go" aria-hidden="true">→</span>
+      </button>
+      <div class="home-row">
+        <button type="button" class="home-card home-card-pay" data-nav-to="pay">
+          <span class="home-card-icon" aria-hidden="true">📷</span>
+          <span class="home-card-copy">
+            <strong data-i18n="tabPay">Pay</strong>
+            <span data-i18n="homePayHint">Scan a QR or pay cash</span>
+          </span>
+        </button>
+        <button type="button" class="home-card home-card-talk" data-nav-to="talk">
+          <span class="home-card-icon" aria-hidden="true">💬</span>
+          <span class="home-card-copy">
+            <strong data-i18n="tabTalk">Talk</strong>
+            <span data-i18n="homeTalkHint">Amount board and handy phrases</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COLLECT — AMOUNT ===== -->
+  <section id="mode-collect" class="page hidden" data-page="collect">
+    <div class="page-head"><h1 class="page-title" data-i18n="tabCollect">Collect</h1></div>
 
     <section class="amount-card" aria-live="polite">
       <button id="amount" class="amount empty" aria-label="Edit amount" data-i18n-aria-label="editAmount">₹ —</button>
@@ -339,6 +445,22 @@
       <p class="note" id="collectModeNote"></p>
     </section>
 
+    <button id="collectContinueBtn" type="button" class="primary big-cta" data-i18n="continueArrow">Continue →</button>
+  </section>
+
+  <!-- ===== COLLECT — PAYMENT / QR ===== -->
+  <section id="page-collect-pay" class="page hidden" data-page="collect-pay">
+    <div class="page-head"><h1 class="page-title" data-i18n="collectPayTitle">Collect payment</h1></div>
+
+    <div class="card collect-pay-top">
+      <div id="collectPayAmount" class="collect-pay-amount">₹ —</div>
+      <div class="phrase-row">
+        <button id="sayBtn" class="say" aria-label="Play voice alert" data-i18n-aria-label="playVoiceAlert" disabled>🔊</button>
+        <div id="phrase" class="phrase">—</div>
+        <label class="switch"><input type="checkbox" id="announce" checked><span data-i18n="auto">Auto</span></label>
+      </div>
+    </div>
+
     <section class="qr-card">
       <div id="payeeBar" class="payee-bar hidden">
         <div class="payee-bar-top">
@@ -368,19 +490,14 @@
         <button id="fullQrBtn" type="button" class="ghost" disabled data-i18n="fullScreenQr">⛶ Full screen QR</button>
         <button id="slowBtn" type="button" class="ghost" aria-pressed="false" data-i18n="slowVoice">🐢 Slow voice</button>
       </div>
-      <div class="phrase-row">
-        <button id="sayBtn" class="say" aria-label="Play voice alert" data-i18n-aria-label="playVoiceAlert" disabled>🔊</button>
-        <div id="phrase" class="phrase">—</div>
-        <label class="switch"><input type="checkbox" id="announce" checked><span data-i18n="auto">Auto</span></label>
-      </div>
       <button id="shareWaBtn" type="button" class="primary wide share-wa" disabled data-i18n="shareWa">📤 Share to WhatsApp</button>
     </section>
   </section>
 
-  <!-- ===== PAY (consumer phone) ===== -->
-  <section id="mode-pay" class="mode hidden">
-    <div class="role-tag" data-i18n="rolePay">🛒 Consumer · Pay</div>
-    <div class="card">
+  <!-- ===== PAY — SCAN ===== -->
+  <section id="mode-pay" class="page hidden" data-page="pay">
+    <div class="page-head"><h1 class="page-title" data-i18n="tabPay">Pay</h1></div>
+    <div class="card scan-card">
       <div class="row-label" data-i18n="scanMerchantQr">Scan the merchant's UPI QR</div>
       <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
       <canvas id="scanCanvas" class="hidden"></canvas>
@@ -390,10 +507,14 @@
         <input id="qrFile" type="file" accept="image/*" class="hidden">
       </div>
       <div id="scanMsg" class="heard"></div>
-      <button id="payCashBtn" type="button" class="ghost wide" style="margin-top:8px" data-i18n="payCashNoQr">💵 Pay cash — no QR needed</button>
       <p class="note" data-i18n="payScanNote">The QR is read on this phone and spoken in your language. Paying cash needs no QR — tap above.</p>
     </div>
+    <button id="payCashBtn" type="button" class="ghost wide" data-i18n="payCashNoQr">💵 Pay cash — no QR needed</button>
+  </section>
 
+  <!-- ===== PAY — RESULT ===== -->
+  <section id="page-pay-result" class="page hidden" data-page="pay-result">
+    <div class="page-head"><h1 class="page-title" data-i18n="payResultTitle">Payment details</h1></div>
     <div id="payResult" class="card pay-result hidden">
       <div class="payee-name" id="payName"></div>
       <div class="pay-vpa" id="payVpa"></div>
@@ -417,9 +538,9 @@
     </div>
   </section>
 
-  <!-- ===== TALK (show & say) ===== -->
-  <section id="mode-talk" class="mode hidden">
-    <div class="role-tag" data-i18n="roleTalk">🤝 Shared · Talk</div>
+  <!-- ===== TALK — AMOUNT BOARD ===== -->
+  <section id="mode-talk" class="page hidden" data-page="talk">
+    <div class="page-head"><h1 class="page-title" data-i18n="tabTalk">Talk</h1></div>
     <div class="card">
       <div class="row-label" data-i18n="amountBoard">Amount board · show &amp; say</div>
       <button id="talkAmount" class="amount empty" aria-label="Enter amount" data-i18n-aria-label="enterAmount">₹ —</button>
@@ -435,17 +556,123 @@
         <button id="talkSpeakTheirs" class="primary" data-i18n="talkSpeakTheirs">🔊 Their language</button>
       </div>
     </div>
+    <button id="talkPhrasesBtn" type="button" class="ghost wide" data-nav-to="talk-phrases">🗣️ <span data-i18n="phrasesTitle">Phrase cards</span> →</button>
+  </section>
+
+  <!-- ===== TALK — PHRASE CARDS ===== -->
+  <section id="page-talk-phrases" class="page hidden" data-page="talk-phrases">
+    <div class="page-head"><h1 class="page-title" data-i18n="phrasesTitle">Phrase cards</h1></div>
     <div class="card">
       <div class="row-label"><span data-i18n="sayToThem">Say it to them ·</span> <span id="talkLangName"></span></div>
       <div id="phraseCards"></div>
     </div>
   </section>
+
+  <!-- ===== SETTINGS HUB ===== -->
+  <section id="page-settings" class="page hidden" data-page="settings">
+    <div class="page-head"><h1 class="page-title" data-i18n="settings">Settings</h1></div>
+    <div class="settings-list">
+      <button type="button" class="settings-row" data-nav-to="settings-languages">
+        <span class="settings-row-icon" aria-hidden="true">🌐</span>
+        <span class="settings-row-copy"><strong data-i18n="languages">Languages</strong><span data-i18n="settingsLanguagesHint">App language and spoken languages</span></span>
+        <span class="settings-row-go" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="settings-row" data-nav-to="settings-payees">
+        <span class="settings-row-icon" aria-hidden="true">₹</span>
+        <span class="settings-row-copy"><strong data-i18n="yourUpiIds">Your UPI IDs (for Collect)</strong><span data-i18n="settingsPayeesHint">Saved shops and UPI IDs</span></span>
+        <span class="settings-row-go" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="settings-row" data-nav-to="settings-voice">
+        <span class="settings-row-icon" aria-hidden="true">🎤</span>
+        <span class="settings-row-copy"><strong data-i18n="voiceSpeech">Voice &amp; speech</strong><span data-i18n="settingsVoiceHint">Microphone, speed and chime</span></span>
+        <span class="settings-row-go" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="settings-row" data-nav-to="settings-app">
+        <span class="settings-row-icon" aria-hidden="true">⚙️</span>
+        <span class="settings-row-copy"><strong data-i18n="appSection">App</strong><span data-i18n="settingsAppHint">About, tutorials, install and version</span></span>
+        <span class="settings-row-go" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS — LANGUAGES ===== -->
+  <section id="page-settings-languages" class="page hidden" data-page="settings-languages">
+    <div class="page-head"><h1 class="page-title" data-i18n="languages">Languages</h1></div>
+    <div class="card" id="langSec">
+      <div class="row-label" data-i18n="appLanguage">App language</div>
+      <div class="chips" id="setUiChips"></div>
+      <p class="note" data-i18n="appLanguageNote">Used for buttons, labels and messages. Spoken phrases still follow I speak and They speak.</p>
+      <div class="row-label" style="margin-top:14px" data-i18n="iSpeak">I speak</div>
+      <div class="chips" id="setMyChips"></div>
+      <div class="row-label" style="margin-top:14px" data-i18n="theySpeak">They speak</div>
+      <div class="chips" id="setTheirChips"></div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS — PAYEES ===== -->
+  <section id="page-settings-payees" class="page hidden" data-page="settings-payees">
+    <div class="page-head"><h1 class="page-title" data-i18n="yourUpiIds">Your UPI IDs (for Collect)</h1></div>
+    <div class="card">
+      <div class="chips" id="setPayeeChips"></div>
+      <div id="setPayeeEmpty" class="note" data-i18n="noPayeeYet">No payee profile yet — add your UPI ID below.</div>
+      <div class="btn-row">
+        <button id="setPayeeNewBtn" type="button" class="ghost" data-i18n="addPayeeProfile">＋ Add payee profile</button>
+        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden" data-i18n="deleteProfile">🗑 Delete this profile</button>
+      </div>
+      <div id="setPayeeForm" class="payee-inline">
+        <div class="row-label" id="setPayeeFormTitle" data-i18n="addPayeeProfileTitle">Add payee profile</div>
+        <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" data-i18n-placeholder="setVpaPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="field"><input id="setName" placeholder="Payee name · your shop or name" data-i18n-placeholder="setNamePlaceholder" autocomplete="off"></label>
+        <button id="setScanBtn" type="button" class="ghost wide" data-i18n="scanOwnQr">📷 Scan your own UPI QR (optional)</button>
+        <div id="setPayeeErr" class="err"></div>
+        <button id="setPayeeSave" class="primary" data-i18n="saveUpiId">Save UPI ID</button>
+        <button id="setPayeeCancel" type="button" class="ghost wide hidden" data-i18n="cancel">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS — VOICE ===== -->
+  <section id="page-settings-voice" class="page hidden" data-page="settings-voice">
+    <div class="page-head"><h1 class="page-title" data-i18n="voiceSpeech">Voice &amp; speech</h1></div>
+    <div class="card sec">
+      <div class="sec-title" data-i18n="voiceInput">Voice input (Collect mic)</div>
+      <select id="sttEngine" aria-label="Speech engine" data-i18n-aria-label="speechEngineAria">
+        <option value="browser" data-i18n="browserVoiceOpt">Browser voice (online)</option>
+        <option value="shruti" data-i18n="shrutiVoiceOpt">On-device Shruti (30 MB once, offline)</option>
+      </select>
+      <p class="note" data-i18n="voiceInputNote">Browser voice sends audio to your browser's speech service (Google/Apple). On-device keeps audio on this phone after a one-time model download. The keypad always works without either.</p>
+      <div id="shrutiNote" class="heard"></div>
+    </div>
+    <div class="card sec">
+      <div class="sec-title" data-i18n="voiceOutput">Voice output</div>
+      <div class="row-label" data-i18n="speakingSpeed">Speaking speed</div>
+      <select id="voiceRateSel" aria-label="Speaking speed" data-i18n-aria-label="speakingSpeed">
+        <option value="normal" data-i18n="normal">Normal</option>
+        <option value="slow" data-i18n="slowElders">Slow (for elders)</option>
+      </select>
+      <label class="switch" style="margin-top:10px"><input type="checkbox" id="chimeChk"><span data-i18n="chimeBefore">Chime before speaking</span></label>
+      <p class="note" data-i18n="voiceFallbackNote">If this phone has no voice for a language, phrase cards and “I have paid” play a small recorded clip instead (11 languages, stored offline).</p>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS — APP ===== -->
+  <section id="page-settings-app" class="page hidden" data-page="settings-app">
+    <div class="page-head"><h1 class="page-title" data-i18n="appSection">App</h1></div>
+    <div class="card sec">
+      <button id="infoBtn" class="ghost wide" data-i18n="aboutPrivacyBtn">ℹ️ About, privacy &amp; tutorials</button>
+      <button id="installBtn" class="ghost wide hidden" data-i18n="installApp">📲 Install app</button>
+      <button id="replayOnboard" class="ghost wide" data-i18n="changeLanguages">Change languages</button>
+      <p class="note" data-i18n="offlineCacheNote">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
+      <div class="version-line" id="appVersion">BoloPe · <span class="app-version">v0.0.1</span></div>
+    </div>
+  </section>
 </main>
 
 <nav class="tabs" aria-label="Modes" data-i18n-aria-label="modes">
-  <button type="button" class="tab" data-mode="collect" aria-pressed="true" aria-label="Merchant: collect a payment" title="Merchant — collect" data-i18n-aria-label="tabCollectAria" data-i18n-title="tabCollectTitle">₹<span data-i18n="tabCollect">Collect</span></button>
-  <button type="button" class="tab" data-mode="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay" data-i18n-aria-label="tabPayAria" data-i18n-title="tabPayTitle">📷<span data-i18n="tabPay">Pay</span></button>
-  <button type="button" class="tab" data-mode="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk" data-i18n-aria-label="tabTalkAria" data-i18n-title="tabTalkTitle">💬<span data-i18n="tabTalk">Talk</span></button>
+  <button type="button" class="tab" data-nav="home" aria-pressed="false" aria-label="Home" data-i18n-aria-label="navHome">🏠<span data-i18n="navHome">Home</span></button>
+  <button type="button" class="tab" data-nav="collect" aria-pressed="false" aria-label="Merchant: collect a payment" title="Merchant — collect" data-i18n-aria-label="tabCollectAria" data-i18n-title="tabCollectTitle">₹<span data-i18n="tabCollect">Collect</span></button>
+  <button type="button" class="tab" data-nav="pay" aria-pressed="false" aria-label="Consumer: pay a merchant" title="Consumer — pay" data-i18n-aria-label="tabPayAria" data-i18n-title="tabPayTitle">📷<span data-i18n="tabPay">Pay</span></button>
+  <button type="button" class="tab" data-nav="talk" aria-pressed="false" aria-label="Shared: talk amount board" title="Shared — talk" data-i18n-aria-label="tabTalkAria" data-i18n-title="tabTalkTitle">💬<span data-i18n="tabTalk">Talk</span></button>
 </nav>
 
 <!-- onboarding -->
@@ -479,73 +706,6 @@
     </div>
     <div id="infoBody" class="info-body"></div>
     <p class="note"><span data-i18n="privacyPageLabel">Privacy page:</span> <a href="privacy.html" target="_blank" rel="noopener">privacy.html</a> · <a href="demo.mp4" target="_blank" rel="noopener" data-i18n="demoLabel">🎬 66s demo</a> · <span data-i18n="sourceLabel">Source: github.com/LogicIncZo/bolope · MIT</span> · <span class="app-version">v0.0.1</span></p>
-  </div>
-</div>
-
-<!-- settings -->
-<div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Settings" data-i18n-aria-label="settings">
-  <div class="sheet-inner">
-    <div class="sheet-head"><span data-i18n="settings">Settings</span><button id="settingsClose" class="ghost" data-i18n="close">Close</button></div>
-
-    <div class="sec" id="langSec">
-      <div class="sec-title" data-i18n="languages">Languages</div>
-      <div class="row-label" data-i18n="appLanguage">App language</div>
-      <div class="chips" id="setUiChips"></div>
-      <p class="note" data-i18n="appLanguageNote">Used for buttons, labels and messages. Spoken phrases still follow I speak and They speak.</p>
-      <div class="row-label" style="margin-top:10px" data-i18n="iSpeak">I speak</div>
-      <div class="chips" id="setMyChips"></div>
-      <div class="row-label" style="margin-top:10px" data-i18n="theySpeak">They speak</div>
-      <div class="chips" id="setTheirChips"></div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-title" data-i18n="yourUpiIds">Your UPI IDs (for Collect)</div>
-      <div class="chips" id="setPayeeChips"></div>
-      <div id="setPayeeEmpty" class="note" data-i18n="noPayeeYet">No payee profile yet — add your UPI ID below.</div>
-      <div class="btn-row">
-        <button id="setPayeeNewBtn" type="button" class="ghost" data-i18n="addPayeeProfile">＋ Add payee profile</button>
-        <button id="setPayeeDeleteBtn" type="button" class="ghost hidden" data-i18n="deleteProfile">🗑 Delete this profile</button>
-      </div>
-      <div id="setPayeeForm" class="payee-inline">
-        <div class="row-label" id="setPayeeFormTitle" data-i18n="addPayeeProfileTitle">Add payee profile</div>
-        <label class="field"><input id="setVpa" placeholder="UPI ID · yourname@bank" data-i18n-placeholder="setVpaPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-        <label class="field"><input id="setName" placeholder="Payee name · your shop or name" data-i18n-placeholder="setNamePlaceholder" autocomplete="off"></label>
-        <button id="setScanBtn" type="button" class="ghost wide" data-i18n="scanOwnQr">📷 Scan your own UPI QR (optional)</button>
-        <div id="setPayeeErr" class="err"></div>
-        <button id="setPayeeSave" class="primary" data-i18n="saveUpiId">Save UPI ID</button>
-        <button id="setPayeeCancel" type="button" class="ghost wide hidden" data-i18n="cancel">Cancel</button>
-      </div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-title" data-i18n="voiceInput">Voice input (Collect mic)</div>
-      <select id="sttEngine" aria-label="Speech engine" data-i18n-aria-label="speechEngineAria">
-        <option value="browser" data-i18n="browserVoiceOpt">Browser voice (online)</option>
-        <option value="shruti" data-i18n="shrutiVoiceOpt">On-device Shruti (30 MB once, offline)</option>
-      </select>
-      <p class="note" data-i18n="voiceInputNote">Browser voice sends audio to your browser's speech service (Google/Apple). On-device keeps audio on this phone after a one-time model download. The keypad always works without either.</p>
-      <div id="shrutiNote" class="heard"></div>
-    </div>
-
-    <div class="sec">
-      <div class="sec-title" data-i18n="voiceOutput">Voice output</div>
-      <div class="row-label" data-i18n="speakingSpeed">Speaking speed</div>
-      <select id="voiceRateSel" aria-label="Speaking speed" data-i18n-aria-label="speakingSpeed">
-        <option value="normal" data-i18n="normal">Normal</option>
-        <option value="slow" data-i18n="slowElders">Slow (for elders)</option>
-      </select>
-      <label class="switch" style="margin-top:10px"><input type="checkbox" id="chimeChk"><span data-i18n="chimeBefore">Chime before speaking</span></label>
-      <p class="note" data-i18n="voiceFallbackNote">If this phone has no voice for a language, phrase cards and “I have paid” play a small recorded clip instead (11 languages, stored offline).</p>
-    </div>
-
-    <div class="sec">
-      <div class="sec-title" data-i18n="appSection">App</div>
-      <button id="infoBtn" class="ghost wide" data-i18n="aboutPrivacyBtn">ℹ️ About, privacy &amp; tutorials</button>
-      <button id="installBtn" class="ghost wide hidden" data-i18n="installApp">📲 Install app</button>
-      <button id="replayOnboard" class="ghost wide" data-i18n="changeLanguages">Change languages</button>
-      <p class="note" data-i18n="offlineCacheNote">Works offline after first load: QR encoder, parser, phrases and UI are cached on this device.</p>
-      <div class="version-line" id="appVersion">BoloPe · <span class="app-version">v0.0.1</span></div>
-    </div>
   </div>
 </div>
 
@@ -1083,9 +1243,11 @@ function updatePhrase() {
 function renderCollect() {
   updatePayeeUI();
   const amtBtn = $("amount");
+  const payAmt = $("collectPayAmount");
   if (amount) {
     amtBtn.textContent = "₹" + formatINR(amount);
     amtBtn.classList.remove("empty");
+    if (payAmt) payAmt.textContent = "₹" + formatINR(amount);
     $("words").textContent = amountToWords(Math.trunc(Number(amount)));
     const loc = custLang.code !== "en-IN" ? `${amount} ${custLang.rupee}` : "";
     $("wordsLocal").textContent = loc;
@@ -1093,6 +1255,7 @@ function renderCollect() {
   } else {
     amtBtn.textContent = "₹ —";
     amtBtn.classList.add("empty");
+    if (payAmt) payAmt.textContent = "₹ —";
     $("words").textContent = tr("collectWordsPrompt");
     $("wordsLocal").textContent = "";
     $("wordsLocal").classList.add("hidden");
@@ -1940,6 +2103,7 @@ function handleScanText(text) {
   stopScan();
   setScanMsg("", "");
   renderPay();
+  navigate("pay-result");
   if (payState.amount) speakPay();
 }
 
@@ -2169,8 +2333,8 @@ function renderLocalizedUi() {
   applyStaticI18n(uiLangCode);
   const cur = INPUT_LANGS.find((l) => l.code === uiLangCode) || INPUT_LANGS[0];
   $("langBtnCode").textContent = cur.short;
-  for (const b of document.querySelectorAll("#setUiChips .chip")) {
-    b.setAttribute("aria-pressed", String(b.dataset.code === uiLangCode));
+  for (const [id, code] of [["setUiChips", uiLangCode], ["setMyChips", inputLang.code], ["setTheirChips", custLang.code]]) {
+    for (const b of document.querySelectorAll(`#${id} .chip`)) b.setAttribute("aria-pressed", String(b.dataset.code === code));
   }
   renderCollectModes();
   renderPayModes();
@@ -2204,7 +2368,7 @@ function applyLanguages() {
 function openOnboarding() {
   onbMy = inputLang.code;
   onbTheir = custLang.code;
-  uiLangCode = inputLang.code;
+  uiLangCode = INPUT_LANGS.find((l) => l.code === store.get("uiLang", null))?.code || inputLang.code;
   applyStaticI18n(uiLangCode);
   chipRow($("onbMyChips"), INPUT_LANGS, () => onbMy, (l) => {
     onbMy = l.code;
@@ -2224,6 +2388,100 @@ function finishOnboarding() {
   store.set("onboarded", true);
   $("onboard").classList.add("hidden");
   applyLanguages();
+}
+
+// ---------- multi-page router ----------
+const PAGE_PARENT = {
+  home: null,
+  collect: "home", "collect-pay": "collect",
+  pay: "home", "pay-result": "pay",
+  talk: "home", "talk-phrases": "talk",
+  settings: "home", "settings-languages": "settings", "settings-payees": "settings",
+  "settings-voice": "settings", "settings-app": "settings",
+};
+const PAGE_TAB = {
+  home: "home", collect: "collect", "collect-pay": "collect",
+  pay: "pay", "pay-result": "pay", talk: "talk", "talk-phrases": "talk",
+};
+let currentPage = "home";
+let routeReady = false;
+
+function pageFromHash() {
+  const raw = decodeURIComponent(String(location.hash || "").replace(/^#\/?/, "")).replace(/\/+$/, "");
+  return Object.prototype.hasOwnProperty.call(PAGE_PARENT, raw) ? raw : "home";
+}
+function navigate(page, opts = {}) {
+  if (!Object.prototype.hasOwnProperty.call(PAGE_PARENT, page)) page = "home";
+  if (page === "pay-result" && !payState) page = "pay";
+  if (PAGE_TAB[page] == null && page !== "settings" && !page.startsWith("settings-")) page = "home";
+  const hash = "#/" + page;
+  if (location.hash !== hash) {
+    if (opts.replace) {
+      try { history.replaceState(null, "", location.pathname + location.search + hash); } catch { location.hash = hash; }
+      if (routeReady) { renderRoute(); return; }
+      return;
+    }
+    location.hash = hash;
+    return;
+  }
+  if (routeReady) renderRoute();
+}
+function populateSettingsChips() {
+  if (!$("setUiChips").children.length) {
+    chipRow($("setUiChips"), INPUT_LANGS, () => uiLangCode, (l) => {
+      uiLangCode = l.code; store.set("uiLang", l.code); applyUiLanguage();
+    });
+    chipRow($("setMyChips"), INPUT_LANGS, () => inputLang.code, (l) => {
+      inputLang = l; store.set("inputLang", l.code); applyLanguages();
+    });
+    chipRow($("setTheirChips"), CUSTOMER_LANGS, () => custLang.code, (l) => {
+      custLang = l; store.set("custLang", l.code); applyLanguages();
+    });
+  }
+  for (const [id, code] of [["setUiChips", uiLangCode], ["setMyChips", inputLang.code], ["setTheirChips", custLang.code]]) {
+    for (const c of $(id).children) c.setAttribute("aria-pressed", String(c.dataset.code === code));
+  }
+}
+function openSettingsPage(page = "settings") {
+  if (!Object.prototype.hasOwnProperty.call(PAGE_PARENT, page) || !(page === "settings" || page.startsWith("settings-"))) page = "settings";
+  populateSettingsChips();
+  if (page === "settings-payees") {
+    settingsAdding = payees.length === 0;
+    settingsEditId = settingsAdding ? null : activePayeeId;
+    renderSettingsPayeeChips();
+    syncSettingsPayeeForm();
+    $("setPayeeErr").textContent = "";
+    $("setPayeeErr").className = "err";
+  } else if (page === "settings-voice") {
+    $("sttEngine").value = sttEngine;
+    $("voiceRateSel").value = speechRate;
+    $("chimeChk").checked = chimeOn;
+    syncVoiceUI();
+  }
+  navigate(page);
+}
+function renderRoute() {
+  let page = pageFromHash();
+  if (page === "pay-result" && !payState) page = "pay";
+  currentPage = page;
+  document.body.dataset.page = page;
+  for (const p of document.querySelectorAll(".page")) p.classList.toggle("hidden", p.dataset.page !== page);
+  const tab = PAGE_TAB[page] || "";
+  for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-pressed", String(b.dataset.nav === tab));
+  $("backBtn").classList.toggle("hidden", !PAGE_PARENT[page]);
+  $("pairYou").textContent = inputLang.native;
+  $("pairThey").textContent = custLang.native;
+  if (page === "collect") { renderCollect(); renderCollectModes(); }
+  else if (page === "collect-pay") { renderCollect(); updatePhrase(); }
+  else if (page === "pay") { renderPayModes(); }
+  else if (page === "pay-result") { renderPayModes(); renderPay(); }
+  else if (page === "talk") { renderTalk(); renderTalkModes(); }
+  else if (page === "talk-phrases") { renderTalk(); }
+  else if (page === "settings") { renderSettingsPayeeChips(); syncSettingsPayeeForm(); }
+  else if (page === "settings-languages") { populateSettingsChips(); }
+  else if (page === "settings-payees") { renderSettingsPayeeChips(); syncSettingsPayeeForm(); }
+  else if (page === "settings-voice") { $("sttEngine").value = sttEngine; $("voiceRateSel").value = speechRate; $("chimeChk").checked = chimeOn; syncVoiceUI(); }
+  window.scrollTo(0, 0);
 }
 
 // ---------- payee profiles ----------
@@ -2397,32 +2655,7 @@ function deleteSettingsPayee() {
   $("setPayeeErr").className = "err ok";
 }
 
-// ---------- settings ----------
-function openSettings() {
-  chipRow($("setUiChips"), INPUT_LANGS, () => uiLangCode, (l) => {
-    uiLangCode = l.code;
-    store.set("uiLang", l.code);
-    applyUiLanguage();
-  });
-  chipRow($("setMyChips"), INPUT_LANGS, () => inputLang.code, (l) => {
-    inputLang = l; store.set("inputLang", l.code); applyLanguages();
-  });
-  chipRow($("setTheirChips"), CUSTOMER_LANGS, () => custLang.code, (l) => {
-    custLang = l; store.set("custLang", l.code); applyLanguages();
-  });
-  settingsAdding = payees.length === 0;
-  settingsEditId = settingsAdding ? null : activePayeeId;
-  renderSettingsPayeeChips();
-  syncSettingsPayeeForm();
-  $("setPayeeErr").textContent = "";
-  $("setPayeeErr").className = "err";
-  $("sttEngine").value = sttEngine;
-  syncVoiceUI();
-  $("settingsSheet").classList.remove("hidden");
-  const langSec = $("langSec");
-  if (langSec && langSec.scrollIntoView) { try { langSec.scrollIntoView({ block: "start" }); } catch {} }
-}
-
+// ---------- settings page helpers ----------
 function syncVoiceUI() {
   $("voiceRateSel").value = speechRate;
   $("chimeChk").checked = chimeOn;
@@ -2555,13 +2788,9 @@ async function readShared() {
 
 // ---------- modes ----------
 function setMode(m) {
-  if (!["collect", "pay", "talk"].includes(m)) m = "collect";
+  if (!["collect", "pay", "talk"].includes(m)) m = "home";
   if (m !== "pay") stopScan();
-  currentMode = m;
-  for (const s of document.querySelectorAll(".mode")) s.classList.toggle("hidden", s.id !== "mode-" + m);
-  for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-pressed", String(b.dataset.mode === m));
-  if (m === "talk") renderTalk();
-  if (m === "pay") renderPay();
+  navigate(m);
 }
 
 function updateNet() {
@@ -2628,11 +2857,16 @@ $("payeeEditBtn").addEventListener("click", openInlineEdit);
 $("inlineVpa").addEventListener("keydown", (e) => { if (e.key === "Enter") $("inlineName").focus(); });
 $("inlineName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("inlineSave").click(); });
 
-$("settingsBtn").addEventListener("click", openSettings);
-$("langBtn").addEventListener("click", openSettings);
-$("pairBtn").addEventListener("click", openSettings);
-$("settingsClose").addEventListener("click", () => $("settingsSheet").classList.add("hidden"));
-$("settingsSheet").addEventListener("click", (e) => { if (e.target === $("settingsSheet")) $("settingsSheet").classList.add("hidden"); });
+$("settingsBtn").addEventListener("click", () => openSettingsPage("settings"));
+$("langBtn").addEventListener("click", () => openSettingsPage("settings-languages"));
+$("pairBtn").addEventListener("click", () => openSettingsPage("settings-languages"));
+$("brandHome").addEventListener("click", () => navigate("home"));
+$("backBtn").addEventListener("click", () => { if (PAGE_PARENT[currentPage]) navigate(PAGE_PARENT[currentPage]); });
+$("collectContinueBtn").addEventListener("click", () => {
+  if (!amount) { openKeypad("collect"); return; }
+  navigate("collect-pay");
+});
+$("collectPayAmount").addEventListener("click", () => navigate("collect"));
 $("setPayeeSave").addEventListener("click", () => {
   const vpa = $("setVpa").value.trim();
   const name = $("setName").value.trim();
@@ -2675,7 +2909,7 @@ $("sttEngine").addEventListener("change", () => {
   else { resetShruti(); setHeard("", ""); }
   updateMicLabel();
 });
-$("replayOnboard").addEventListener("click", () => { $("settingsSheet").classList.add("hidden"); openOnboarding(); });
+$("replayOnboard").addEventListener("click", () => openOnboarding());
 $("onbStart").addEventListener("click", finishOnboarding);
 
 $("scanBtn").addEventListener("click", startScan);
@@ -2688,11 +2922,12 @@ function startManualCash() {
   setScanMsg("", "");
   renderPayModes();
   renderPay();
+  navigate("pay-result");
   if (payState && payState.amount) speakPay();
   openKeypad("pay");
 }
 $("payCashBtn").addEventListener("click", startManualCash);
-$("payAgain").addEventListener("click", () => { payState = null; payMethod = store.get("payMethod", "upi") === "cash" ? "cash" : "upi"; renderPayModes(); renderPay(); setScanMsg("", ""); startScan(); });
+$("payAgain").addEventListener("click", () => { payState = null; payMethod = store.get("payMethod", "upi") === "cash" ? "cash" : "upi"; renderPayModes(); renderPay(); setScanMsg("", ""); navigate("pay", { replace: true }); startScan(); });
 $("paySay").addEventListener("click", speakPay);
 $("payTell").addEventListener("click", speakPaid);
 $("payAmount").addEventListener("click", () => { if (payState && !payState.amount) openKeypad("pay"); });
@@ -2721,7 +2956,7 @@ $("psStart").addEventListener("click", psStartCamera);
 $("psPick").addEventListener("click", () => $("psFile").click());
 $("psFile").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) psScanImage(f); e.target.value = ""; });
 
-$("infoBtn").addEventListener("click", () => { $("settingsSheet").classList.add("hidden"); openInfo("about"); });
+$("infoBtn").addEventListener("click", () => openInfo("about"));
 $("onbInfo").addEventListener("click", () => openInfo("about"));
 $("infoClose").addEventListener("click", closeInfo);
 $("infoOverlay").addEventListener("click", (e) => { if (e.target === $("infoOverlay")) closeInfo(); });
@@ -2729,7 +2964,15 @@ $("infoSpeak").addEventListener("click", infoSpeak);
 $("infoStop").addEventListener("click", infoStop);
 for (const b of document.querySelectorAll(".ptab")) b.addEventListener("click", () => { infoSec = b.dataset.sec; renderInfo(); });
 
-for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => setMode(b.dataset.mode));
+for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => {
+  const dest = b.dataset.nav;
+  if (dest === "pay" && payState) navigate("pay-result");
+  else navigate(dest);
+});
+for (const b of document.querySelectorAll("[data-nav-to]")) b.addEventListener("click", () => {
+  const dest = b.dataset.navTo;
+  if (dest.startsWith("settings-")) openSettingsPage(dest); else navigate(dest);
+});
 
 document.addEventListener("keydown", (e) => {
   if (!$("keypad").classList.contains("hidden")) {
@@ -2743,7 +2986,7 @@ document.addEventListener("keydown", (e) => {
   else if (!$("qrFull").classList.contains("hidden")) closeFullQr();
   else if (!$("infoOverlay").classList.contains("hidden")) closeInfo();
   else if (!$("payeeScanSheet").classList.contains("hidden")) closePayeeScan();
-  else if (!$("settingsSheet").classList.contains("hidden")) $("settingsSheet").classList.add("hidden");
+  else if (currentPage !== "home") navigate(PAGE_PARENT[currentPage] || "home");
 });
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -2778,8 +3021,11 @@ updateNet();
 initWasm();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (wasm) updateQR(); });
 
+window.addEventListener("hashchange", renderRoute);
 const bootMode = new URLSearchParams(location.search).get("mode");
-if (bootMode) setMode(bootMode);
+routeReady = true;
+if (["collect", "pay", "talk"].includes(bootMode)) navigate(bootMode, { replace: true });
+else renderRoute();
 readShared();
 
 const needOnboard = store.get("onboarded", false) !== true || store.get("inputLang", null) === null || store.get("custLang", null) === null;

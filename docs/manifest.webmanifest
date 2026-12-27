@@ -70,7 +70,7 @@
     {
       "name": "Collect — merchant (UPI or cash)",
       "short_name": "Collect",
-      "url": "./?mode=collect",
+      "url": "./#/collect",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -82,7 +82,7 @@
     {
       "name": "Pay — consumer (UPI or cash)",
       "short_name": "Pay",
-      "url": "./?mode=pay",
+      "url": "./#/pay",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -94,7 +94,7 @@
     {
       "name": "Talk — amount board",
       "short_name": "Talk",
-      "url": "./?mode=talk",
+      "url": "./#/talk",
       "icons": [
         {
           "src": "icons/icon-192.png",
