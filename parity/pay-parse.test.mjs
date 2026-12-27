@@ -26,6 +26,15 @@ const cases = [
   ["ரெண்டு நூத்து நாப்பத்தி ஏழு", "ta-IN", "247"], ["அஞ்சு நூறு", "ta-IN", "500"], ["மூணு ஆயிரம்", "ta-IN", "3000"],
   // Tamil two-token compounds
   ["இருபத்து மூன்று", "ta-IN", "23"], ["நூறு இருபத்தைந்து", "ta-IN", "125"],
+  // mixed digit/word and connector-joined voice transcripts
+  ["200 அண்ட் 508", "ta-IN", "258"], ["200 அண்ட் 58", "ta-IN", "258"], ["200 அண்ட் 50 8", "ta-IN", "258"],
+  ["200 அண்ட் 508 ரூபாய்", "ta-IN", "258"], ["200 மற்றும் 58", "ta-IN", "258"],
+  ["200 and fifty eight", "ta-IN", "258"], ["two hundred and 58", "en-IN", "258"],
+  ["200 and 58", "en-IN", "258"], ["200 & 58", "en-IN", "258"],
+  ["दो सौ और 58", "hi-IN", "258"], ["2 सौ 58", "hi-IN", "258"],
+  ["2 ஆயிரம் 500", "ta-IN", "2500"], ["௨௦௦ அண்ட் ௫௦ ௮", "ta-IN", "258"],
+  ["508", "ta-IN", "508"], ["200 அண்ட் 500", "ta-IN", "700"],
+  ["200 rupees 50 paise", "en-IN", "200.5"], ["200 ரூபாய் 50 பைசா", "ta-IN", "200.5"],
   // other script language with digits
   ["500", "te-IN", "500"],
   // failures
@@ -169,12 +178,54 @@ test("studio: UI text exists in all 11 languages with matching keys and placehol
   assert.ok(html.includes("function renderRoute"), "page renderer");
   assert.ok(html.includes("function maybeAutoOpenQr"), "auto full-screen QR helper");
   assert.ok(html.includes("collectAutoQrKey"), "auto full-screen QR one-shot guard");
-  for (const id of ["setFontChips", "setThemeChips", "setAccentChips"]) assert.ok(html.includes(`id="${id}"`), `display preference hook ${id}`);
-  for (const hook of ['data-font-size="large"', 'data-font-size="xlarge"', 'data-theme="dark"', 'data-theme="light"', 'data-accent="indigo"', 'data-accent="maroon"', 'boloPay.fontSize', 'boloPay.theme', 'boloPay.accent']) {
+  for (const id of ["setFontChips", "setThemeChips", "setAccentChips", "setAccentCustom", "customAccentRow", "setAccentCustomHex"]) assert.ok(html.includes(`id="${id}"`), `display preference hook ${id}`);
+  for (const hook of ['data-font-size="small"', 'data-font-size="large"', 'data-font-size="xlarge"', 'data-theme="dark"', 'data-theme="light"', 'data-accent="teal"', 'data-accent="violet"', 'data-accent="rose"', 'data-accent="orange"', 'data-accent="gold"', 'data-accent="slate"', 'data-accent="indigo"', 'data-accent="maroon"', 'boloPay.fontSize', 'boloPay.theme', 'boloPay.accent', 'boloPay.customAccent', 'boloPeApplyDisplay']) {
     assert.ok(html.includes(hook), `display preference hook ${hook}`);
   }
   const sw = readFileSync(`${docs}sw.js`, "utf8");
   assert.ok(sw.includes("./ui-i18n.js"), "UI translations precached");
+});
+
+test("display prefs: accent palette keeps WCAG contrast in light and dark", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  const html = readFileSync(fileURLToPath(new URL("../docs/index.html", import.meta.url)), "utf8");
+  const hexToLum = (hex) => {
+    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  };
+  const contrast = (a, b) => {
+    const x = hexToLum(a), y = hexToLum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  const vars = (block, label) => {
+    assert.ok(block, `${label} rule exists`);
+    const out = {};
+    for (const k of ["accent", "accent-fg", "accent-soft", "accent-soft-fg"]) {
+      const m = block.match(new RegExp(`--${k}:\\s*(#[0-9a-f]{6})`, "i"));
+      assert.ok(m, `${label} defines --${k}`);
+      out[k] = m[1];
+    }
+    return out;
+  };
+  const accents = ["forest", "teal", "indigo", "violet", "maroon", "rose", "orange", "gold", "slate"];
+  const palettes = [];
+  for (const a of accents) {
+    const lightBlock = html.match(new RegExp(`html\\[data-accent="${a}"\\]\\s*\\{([^}]+)\\}`))?.[1];
+    const darkBlock = html.match(new RegExp(`html\\[data-theme="dark"\\]\\[data-accent="${a}"\\]\\s*\\{([^}]+)\\}`))?.[1];
+    const sysBlock = html.match(new RegExp(`html:not\\(\\[data-theme="light"\\]\\)\\[data-accent="${a}"\\]\\s*\\{([^}]+)\\}`))?.[1];
+    palettes.push([`${a} light`, vars(lightBlock, `${a} light`), "#f4f0e6", "#fffdf7"]);
+    const dark = vars(darkBlock, `${a} dark`);
+    assert.deepEqual(vars(sysBlock, `${a} system dark`), dark, `${a} system dark matches dark`);
+    palettes.push([`${a} dark`, dark, "#13120f", "#1d1b16"]);
+  }
+  for (const [label, p, bg, card] of palettes) {
+    assert.ok(contrast(p.accent, p["accent-fg"]) >= 4.5, `${label} button text contrast`);
+    assert.ok(contrast(p.accent, bg) >= 4.5, `${label} accent on bg contrast`);
+    assert.ok(contrast(p.accent, card) >= 4.5, `${label} accent on card contrast`);
+    assert.ok(contrast(p["accent-soft"], p["accent-soft-fg"]) >= 4.5, `${label} soft text contrast`);
+  }
 });
 
 test("versioning: app version is consistent across VERSION, app, manifests, SW and package", async () => {

@@ -1,5 +1,5 @@
 const APP_VERSION = "0.0.1";
-const CACHE_REV = 5;
+const CACHE_REV = 7;
 const CACHE = `bolo-pay-v${APP_VERSION}-r${CACHE_REV}`;
 const SHARE_CACHE = "bolo-pay-share-v1";
 const ASSETS = [

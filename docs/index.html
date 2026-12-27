@@ -12,13 +12,74 @@
 <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function () {
+  function hexToRgb(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgbToHex(rgb) {
+    return "#" + rgb.map(function (v) {
+      return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+    }).join("");
+  }
+  function mix(a, b, t) {
+    var x = hexToRgb(a), y = hexToRgb(b);
+    if (!x || !y) return a;
+    return rgbToHex(x.map(function (v, i) { return v * (1 - t) + y[i] * t; }));
+  }
+  function luminance(hex) {
+    var rgb = hexToRgb(hex).map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+  function contrast(a, b) {
+    var x = luminance(a), y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  function ensureContrast(hex, bg, min, toward) {
+    var out = hex;
+    for (var i = 0; i < 80 && contrast(out, bg) < min; i++) out = mix(out, toward, 0.06);
+    return out;
+  }
+  function readableOn(bg) {
+    return contrast(bg, "#ffffff") >= contrast(bg, "#111111") ? "#ffffff" : "#111111";
+  }
+  function applyCustomAccent(hex, dark) {
+    var root = document.documentElement;
+    var bg = dark ? "#13120f" : "#f4f0e6";
+    var card = dark ? "#1d1b16" : "#fffdf7";
+    var accent = ensureContrast(hex, bg, 4.5, dark ? "#ffffff" : "#000000");
+    var fg = readableOn(accent);
+    var soft = mix(card, accent, dark ? 0.18 : 0.14);
+    var softFg = ensureContrast(accent, soft, 4.5, dark ? "#ffffff" : "#000000");
+    root.style.setProperty("--accent", accent);
+    root.style.setProperty("--accent-fg", fg);
+    root.style.setProperty("--accent-soft", soft);
+    root.style.setProperty("--accent-soft-fg", softFg);
+  }
+  window.boloPeApplyDisplay = function (prefs) {
+    var root = document.documentElement;
+    var theme = prefs.theme, accent = prefs.accent, custom = prefs.customAccent, fontSize = prefs.fontSize;
+    if (theme === "light" || theme === "dark") root.dataset.theme = theme; else delete root.dataset.theme;
+    if (fontSize === "small" || fontSize === "large" || fontSize === "xlarge") root.dataset.fontSize = fontSize; else delete root.dataset.fontSize;
+    var presets = ["forest", "teal", "indigo", "violet", "maroon", "rose", "orange", "gold", "slate"];
+    if (accent === "custom" && hexToRgb(custom)) {
+      root.dataset.accent = "custom";
+      var dark = theme === "dark" || (theme === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      applyCustomAccent(custom, dark);
+    } else {
+      root.dataset.accent = presets.indexOf(accent) >= 0 ? accent : "forest";
+      ["--accent", "--accent-fg", "--accent-soft", "--accent-soft-fg"].forEach(function (p) { root.style.removeProperty(p); });
+    }
+  };
   try {
     var theme = JSON.parse(localStorage.getItem("boloPay.theme") || '"system"');
-    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     var accent = JSON.parse(localStorage.getItem("boloPay.accent") || '"forest"');
-    if (accent === "forest" || accent === "indigo" || accent === "maroon") document.documentElement.dataset.accent = accent;
+    var customAccent = JSON.parse(localStorage.getItem("boloPay.customAccent") || '"#14532d"');
     var fontSize = JSON.parse(localStorage.getItem("boloPay.fontSize") || '"normal"');
-    if (fontSize === "normal" || fontSize === "large" || fontSize === "xlarge") document.documentElement.dataset.fontSize = fontSize;
+    window.boloPeApplyDisplay({ theme: theme, accent: accent, customAccent: customAccent, fontSize: fontSize });
   } catch (e) {}
 })();
 </script>
@@ -380,6 +441,7 @@
 
   /* ---- Display preferences: text size, theme, accent ---- */
   :root { --ui-scale: 1; }
+  html[data-font-size="small"] { --ui-scale: 0.9; }
   html[data-font-size="large"] { --ui-scale: 1.12; }
   html[data-font-size="xlarge"] { --ui-scale: 1.25; }
   html[data-theme="light"] {
@@ -395,11 +457,23 @@
     color-scheme: dark;
   }
   html[data-accent="forest"] { --accent: #14532d; --accent-fg: #ffffff; --accent-soft: #e7efe4; --accent-soft-fg: #14532d; }
+  html[data-accent="teal"] { --accent: #0f766e; --accent-fg: #ffffff; --accent-soft: #e3f4f2; --accent-soft-fg: #0b5f59; }
   html[data-accent="indigo"] { --accent: #3730a3; --accent-fg: #ffffff; --accent-soft: #e8e8fb; --accent-soft-fg: #3730a3; }
+  html[data-accent="violet"] { --accent: #6d28d9; --accent-fg: #ffffff; --accent-soft: #eee6fb; --accent-soft-fg: #5b21b6; }
   html[data-accent="maroon"] { --accent: #9f1239; --accent-fg: #ffffff; --accent-soft: #fbe7ec; --accent-soft-fg: #9f1239; }
+  html[data-accent="rose"] { --accent: #be185d; --accent-fg: #ffffff; --accent-soft: #fbe5ef; --accent-soft-fg: #9d174d; }
+  html[data-accent="orange"] { --accent: #c2410c; --accent-fg: #ffffff; --accent-soft: #fbe9df; --accent-soft-fg: #9a3412; }
+  html[data-accent="gold"] { --accent: #92400e; --accent-fg: #ffffff; --accent-soft: #f7eed8; --accent-soft-fg: #78350f; }
+  html[data-accent="slate"] { --accent: #334155; --accent-fg: #ffffff; --accent-soft: #e9edf2; --accent-soft-fg: #334155; }
   html[data-theme="dark"][data-accent="forest"] { --accent: #22c55e; --accent-fg: #06240f; --accent-soft: #17301f; --accent-soft-fg: #86efac; }
+  html[data-theme="dark"][data-accent="teal"] { --accent: #2dd4bf; --accent-fg: #042f2e; --accent-soft: #0f2e2b; --accent-soft-fg: #99f6e4; }
   html[data-theme="dark"][data-accent="indigo"] { --accent: #818cf8; --accent-fg: #0e1027; --accent-soft: #1e1f3a; --accent-soft-fg: #c7d2fe; }
+  html[data-theme="dark"][data-accent="violet"] { --accent: #a78bfa; --accent-fg: #1e1236; --accent-soft: #2a1f47; --accent-soft-fg: #ddd6fe; }
   html[data-theme="dark"][data-accent="maroon"] { --accent: #fb7185; --accent-fg: #2b0a14; --accent-soft: #3a1a22; --accent-soft-fg: #fecdd3; }
+  html[data-theme="dark"][data-accent="rose"] { --accent: #f472b6; --accent-fg: #300a1e; --accent-soft: #3b1a2d; --accent-soft-fg: #fbcfe8; }
+  html[data-theme="dark"][data-accent="orange"] { --accent: #fb923c; --accent-fg: #2a1405; --accent-soft: #3a2415; --accent-soft-fg: #fed7aa; }
+  html[data-theme="dark"][data-accent="gold"] { --accent: #fbbf24; --accent-fg: #2a1c03; --accent-soft: #3a2c12; --accent-soft-fg: #fde68a; }
+  html[data-theme="dark"][data-accent="slate"] { --accent: #94a3b8; --accent-fg: #0f172a; --accent-soft: #1f2937; --accent-soft-fg: #cbd5e1; }
   html[data-theme="dark"] body { background: radial-gradient(120% 70% at 50% 0%, #1c1a15 0%, var(--bg) 58%); background-attachment: fixed; }
   html[data-theme="light"] body { background: radial-gradient(120% 70% at 50% 0%, #fffdf8 0%, var(--bg) 58%); background-attachment: fixed; }
   html[data-theme="dark"] :focus-visible { outline-color: rgba(34,197,94,.6); }
@@ -408,17 +482,37 @@
     html:not([data-theme="light"]) body { background: radial-gradient(120% 70% at 50% 0%, #1c1a15 0%, var(--bg) 58%); background-attachment: fixed; }
     html:not([data-theme="light"]) :focus-visible { outline-color: rgba(34,197,94,.6); }
     html:not([data-theme="light"])[data-accent="forest"] { --accent: #22c55e; --accent-fg: #06240f; --accent-soft: #17301f; --accent-soft-fg: #86efac; }
+    html:not([data-theme="light"])[data-accent="teal"] { --accent: #2dd4bf; --accent-fg: #042f2e; --accent-soft: #0f2e2b; --accent-soft-fg: #99f6e4; }
     html:not([data-theme="light"])[data-accent="indigo"] { --accent: #818cf8; --accent-fg: #0e1027; --accent-soft: #1e1f3a; --accent-soft-fg: #c7d2fe; }
+    html:not([data-theme="light"])[data-accent="violet"] { --accent: #a78bfa; --accent-fg: #1e1236; --accent-soft: #2a1f47; --accent-soft-fg: #ddd6fe; }
     html:not([data-theme="light"])[data-accent="maroon"] { --accent: #fb7185; --accent-fg: #2b0a14; --accent-soft: #3a1a22; --accent-soft-fg: #fecdd3; }
+    html:not([data-theme="light"])[data-accent="rose"] { --accent: #f472b6; --accent-fg: #300a1e; --accent-soft: #3b1a2d; --accent-soft-fg: #fbcfe8; }
+    html:not([data-theme="light"])[data-accent="orange"] { --accent: #fb923c; --accent-fg: #2a1405; --accent-soft: #3a2415; --accent-soft-fg: #fed7aa; }
+    html:not([data-theme="light"])[data-accent="gold"] { --accent: #fbbf24; --accent-fg: #2a1c03; --accent-soft: #3a2c12; --accent-soft-fg: #fde68a; }
+    html:not([data-theme="light"])[data-accent="slate"] { --accent: #94a3b8; --accent-fg: #0f172a; --accent-soft: #1f2937; --accent-soft-fg: #cbd5e1; }
   }
-  #setFontChips, #setThemeChips, #setAccentChips { flex-wrap: wrap; overflow-x: visible; }
+  #setFontChips, #setThemeChips { flex-wrap: wrap; overflow-x: visible; }
+  .accent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .accent-option { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--fg); font-size: calc(12px * var(--ui-scale)); font-weight: 700; line-height: 1.2; }
+  .accent-option[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .accent-dot { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--swatch, #14532d); color: var(--swatch-fg, #ffffff); font-size: calc(19px * var(--ui-scale)); font-weight: 800; line-height: 1; border: 2px solid rgba(0,0,0,.12); box-shadow: inset 0 0 0 2px rgba(255,255,255,.22); }
+  html[data-theme="dark"] .accent-dot { background: var(--swatch-dark, var(--swatch, #14532d)); color: var(--swatch-fg-dark, var(--swatch-fg, #ffffff)); }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) .accent-dot { background: var(--swatch-dark, var(--swatch, #14532d)); color: var(--swatch-fg-dark, var(--swatch-fg, #ffffff)); }
+  }
+  .accent-label { text-align: center; overflow-wrap: anywhere; }
+  .custom-accent { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); min-height: 64px; }
+  .custom-accent.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .custom-accent input[type="color"] { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; overflow: hidden; }
+  .custom-accent input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .custom-accent input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .custom-accent input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
+  .custom-accent-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+  .custom-accent-copy strong { font-size: calc(14px * var(--ui-scale)); font-weight: 800; }
+  .custom-accent-copy span { color: var(--muted); font-size: calc(12px * var(--ui-scale)); font-variant-numeric: tabular-nums; }
   .display-preview { margin-top: 14px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-soft-fg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .display-preview-amount { font-family: var(--font-display); font-size: calc(30px * var(--ui-scale)); font-weight: 800; letter-spacing: -0.03em; }
   .display-preview-text { font-size: calc(16px * var(--ui-scale)); font-weight: 700; }
-  .chip .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.12); }
-  .swatch-forest { background: #14532d; }
-  .swatch-indigo { background: #3730a3; }
-  .swatch-maroon { background: #9f1239; }
 </style>
 </head>
 <body>
@@ -688,7 +782,11 @@
     </div>
     <div class="card">
       <div class="sec-title" data-i18n="accentLabel">Accent color</div>
-      <div class="chips" id="setAccentChips"></div>
+      <div class="accent-grid" id="setAccentChips"></div>
+      <div class="custom-accent" id="customAccentRow">
+        <input type="color" id="setAccentCustom" value="#14532d" aria-label="Custom color" data-i18n-aria-label="accentCustom">
+        <label class="custom-accent-copy" for="setAccentCustom"><strong data-i18n="accentCustom">Custom color</strong><span id="setAccentCustomHex">#14532D</span></label>
+      </div>
     </div>
   </section>
 
@@ -960,9 +1058,30 @@ let recentAmounts = Array.isArray(store.get("recentAmounts", []))
   : [];
 let speechRate = store.get("speechRate", "normal") === "slow" ? "slow" : "normal";
 let chimeOn = store.get("chime", true) !== false;
-let fontSizePref = ["normal", "large", "xlarge"].includes(store.get("fontSize", "normal")) ? store.get("fontSize", "normal") : "normal";
+const FONT_OPTIONS = [["small", "fontSizeSmall"], ["normal", "fontSizeNormal"], ["large", "fontSizeLarge"], ["xlarge", "fontSizeXLarge"]];
+const THEME_OPTIONS = [["system", "themeSystem"], ["light", "themeLight"], ["dark", "themeDark"]];
+const ACCENT_OPTIONS = [
+  ["forest", "accentForest"], ["teal", "accentTeal"], ["indigo", "accentIndigo"],
+  ["violet", "accentViolet"], ["maroon", "accentMaroon"], ["rose", "accentRose"],
+  ["orange", "accentOrange"], ["gold", "accentGold"], ["slate", "accentSlate"],
+];
+// [light, light-fg, dark, dark-fg]
+const ACCENT_SWATCH = {
+  forest: ["#14532d", "#ffffff", "#22c55e", "#06240f"],
+  teal: ["#0f766e", "#ffffff", "#2dd4bf", "#042f2e"],
+  indigo: ["#3730a3", "#ffffff", "#818cf8", "#0e1027"],
+  violet: ["#6d28d9", "#ffffff", "#a78bfa", "#1e1236"],
+  maroon: ["#9f1239", "#ffffff", "#fb7185", "#2b0a14"],
+  rose: ["#be185d", "#ffffff", "#f472b6", "#300a1e"],
+  orange: ["#c2410c", "#ffffff", "#fb923c", "#2a1405"],
+  gold: ["#92400e", "#ffffff", "#fbbf24", "#2a1c03"],
+  slate: ["#334155", "#ffffff", "#94a3b8", "#0f172a"],
+};
+const ACCENT_VALUES = ACCENT_OPTIONS.map(([v]) => v).concat("custom");
+let fontSizePref = ["small", "normal", "large", "xlarge"].includes(store.get("fontSize", "normal")) ? store.get("fontSize", "normal") : "normal";
 let themePref = ["system", "light", "dark"].includes(store.get("theme", "system")) ? store.get("theme", "system") : "system";
-let accentPref = ["forest", "indigo", "maroon"].includes(store.get("accent", "forest")) ? store.get("accent", "forest") : "forest";
+let accentPref = ACCENT_VALUES.includes(store.get("accent", "forest")) ? store.get("accent", "forest") : "forest";
+let customAccent = /^#[0-9a-f]{6}$/i.test(String(store.get("customAccent", "#14532d"))) ? String(store.get("customAccent", "#14532d")).toLowerCase() : "#14532d";
 let wakeLock = null;
 let qrFullOpen = false;
 let collectAutoQrKey = null;
@@ -2585,10 +2704,7 @@ function renderRoute() {
 }
 
 // ---------- display preferences ----------
-const FONT_OPTIONS = [["normal", "fontSizeNormal"], ["large", "fontSizeLarge"], ["xlarge", "fontSizeXLarge"]];
-const THEME_OPTIONS = [["system", "themeSystem"], ["light", "themeLight"], ["dark", "themeDark"]];
-const ACCENT_OPTIONS = [["forest", "accentForest"], ["indigo", "accentIndigo"], ["maroon", "accentMaroon"]];
-function choiceChipRow(containerId, options, active, onPick, swatch) {
+function choiceChipRow(containerId, options, active, onPick) {
   const c = $(containerId);
   if (!c) return;
   c.innerHTML = "";
@@ -2597,12 +2713,6 @@ function choiceChipRow(containerId, options, active, onPick, swatch) {
     b.type = "button";
     b.className = "chip";
     b.dataset.code = val;
-    if (swatch) {
-      const dot = document.createElement("span");
-      dot.className = "swatch swatch-" + val;
-      dot.setAttribute("aria-hidden", "true");
-      b.appendChild(dot);
-    }
     b.appendChild(document.createTextNode(tr(key)));
     b.setAttribute("aria-pressed", String(val === active));
     b.addEventListener("click", () => onPick(val));
@@ -2610,10 +2720,79 @@ function choiceChipRow(containerId, options, active, onPick, swatch) {
   }
 }
 function applyDisplayPrefs() {
+  if (typeof window.boloPeApplyDisplay === "function") {
+    window.boloPeApplyDisplay({ theme: themePref, accent: accentPref, customAccent, fontSize: fontSizePref });
+    return;
+  }
   const root = document.documentElement;
   if (themePref === "system") delete root.dataset.theme; else root.dataset.theme = themePref;
   root.dataset.accent = accentPref;
   if (fontSizePref === "normal") delete root.dataset.fontSize; else root.dataset.fontSize = fontSizePref;
+}
+function syncAccentSelection() {
+  const grid = $("setAccentChips");
+  if (!grid) return;
+  const customActive = accentPref === "custom";
+  for (const b of grid.children) {
+    const active = !customActive && b.dataset.code === accentPref;
+    b.setAttribute("aria-pressed", String(active));
+    const dot = b.querySelector(".accent-dot");
+    if (dot) dot.textContent = active ? "✓" : "";
+  }
+  const sw = !customActive && ACCENT_SWATCH[accentPref] ? ACCENT_SWATCH[accentPref] : ACCENT_SWATCH.forest;
+  const hex = customActive ? customAccent : sw[0];
+  const inp = $("setAccentCustom");
+  if (inp && inp.value.toLowerCase() !== hex.toLowerCase()) inp.value = hex;
+  const row = $("customAccentRow");
+  if (row) row.classList.toggle("active", customActive);
+  const hexEl = $("setAccentCustomHex");
+  if (hexEl) hexEl.textContent = hex.toUpperCase();
+}
+function renderAccentChips() {
+  const c = $("setAccentChips");
+  if (!c) return;
+  c.innerHTML = "";
+  for (const [val, key] of ACCENT_OPTIONS) {
+    const sw = ACCENT_SWATCH[val] || ACCENT_SWATCH.forest;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "accent-option";
+    b.dataset.code = val;
+    b.title = tr(key);
+    b.setAttribute("aria-label", tr(key));
+    const dot = document.createElement("span");
+    dot.className = "accent-dot";
+    dot.setAttribute("aria-hidden", "true");
+    dot.style.setProperty("--swatch", sw[0]);
+    dot.style.setProperty("--swatch-fg", sw[1]);
+    dot.style.setProperty("--swatch-dark", sw[2]);
+    dot.style.setProperty("--swatch-fg-dark", sw[3]);
+    const label = document.createElement("span");
+    label.className = "accent-label";
+    label.textContent = tr(key);
+    b.append(dot, label);
+    b.addEventListener("click", () => {
+      accentPref = val;
+      store.set("accent", val);
+      applyDisplayPrefs();
+      syncAccentSelection();
+    });
+    c.appendChild(b);
+  }
+  syncAccentSelection();
+}
+function bindCustomAccent() {
+  const inp = $("setAccentCustom");
+  if (!inp) return;
+  inp.addEventListener("input", () => {
+    if (!/^#[0-9a-f]{6}$/i.test(inp.value)) return;
+    customAccent = inp.value.toLowerCase();
+    accentPref = "custom";
+    store.set("customAccent", customAccent);
+    store.set("accent", "custom");
+    applyDisplayPrefs();
+    syncAccentSelection();
+  });
 }
 function renderDisplayChips() {
   choiceChipRow("setFontChips", FONT_OPTIONS, fontSizePref, (v) => {
@@ -2622,9 +2801,7 @@ function renderDisplayChips() {
   choiceChipRow("setThemeChips", THEME_OPTIONS, themePref, (v) => {
     themePref = v; store.set("theme", v); applyDisplayPrefs(); renderDisplayChips();
   });
-  choiceChipRow("setAccentChips", ACCENT_OPTIONS, accentPref, (v) => {
-    accentPref = v; store.set("accent", v); applyDisplayPrefs(); renderDisplayChips();
-  }, true);
+  renderAccentChips();
 }
 
 // ---------- payee profiles ----------
@@ -3152,6 +3329,13 @@ window.addEventListener("offline", updateNet);
 applyVersion();
 applyDisplayPrefs();
 renderDisplayChips();
+bindCustomAccent();
+if (window.matchMedia) {
+  const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const syncCustomTheme = () => { if (accentPref === "custom" && themePref === "system") applyDisplayPrefs(); };
+  if (mqDark.addEventListener) mqDark.addEventListener("change", syncCustomTheme);
+  else if (mqDark.addListener) mqDark.addListener(syncCustomTheme);
+}
 buildKeys();
 renderPayeeChips();
 updatePayeeUI();

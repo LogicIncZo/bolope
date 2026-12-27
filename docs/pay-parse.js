@@ -117,11 +117,18 @@ function makeDict(entries) {
 }
 
 function tokenize(text) {
-  return normalizeDigits(text)
-    .toLowerCase()
-    .replace(/[.,!?;:"'()₹|।॥₹$-]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean);
+  // Keep number tokens whole (including 1,50,000.50) so mixed digit/word
+  // transcripts such as "200 அண்ட் 50 8" can be evaluated together.
+  const norm = normalizeDigits(text).toLowerCase();
+  const out = [];
+  const re = /\d[\d,]*(?:\.\d+)?|[^\s.,!?;:"'()₹|।॥₹$&+\-]+/g;
+  let m;
+  while ((m = re.exec(norm))) {
+    let t = m[0];
+    if (/^\d/.test(t)) t = t.replace(/,/g, "");
+    out.push(t.normalize("NFC"));
+  }
+  return out;
 }
 
 function lookupValue(token, dict) {
@@ -143,21 +150,89 @@ function lookupValue(token, dict) {
   return undefined;
 }
 
-function wordsToNumber(tokens, dict, fillers) {
-  let total = 0, current = 0, found = 0, exact = 0;
+// Spoken conjunctions between number chunks, across the 11 app languages.
+const CONNECTORS = new Set([
+  "and", "plus", "aur", "or",
+  "और", "व", "एवं", "अंड", "एंड",
+  "அண்ட்", "மற்றும்", "மேலும்",
+  "అండ్", "మరియు",
+  "ಅಂಡ್", "ಮತ್ತು",
+  "ആൻഡ്", "ഒപ്പം", "കൂടാതെ",
+  "অ্যান্ড", "এবং", "ও",
+  "એન્ડ", "અને",
+  "ਅੰਡ", "ਅਤੇ",
+  "ଆଣ୍ଡ", "ଏବଂ", "ଓ",
+].map((x) => x.normalize("NFC")));
+
+// "200 rupees 50 paise" must not become 250. When a paise word follows a
+// small chunk, move that chunk to the fractional part (200.50).
+const PAISE = new Set([
+  "paise", "paisa", "paisey", "paisay",
+  "पैसे", "पैसा", "पैसें",
+  "பைசா", "பைஸா",
+  "పైసలు", "పైసా",
+  "ಪೈಸೆ", "പൈസ", "പൈസെ",
+  "পয়সা", "পঁয়সা", "પૈસા", "ਪੈਸੇ", "ପଇସା", "ପଇସେ",
+].map((x) => x.normalize("NFC")));
+
+function wordsToNumber(tokens, dict, fillers, opts = {}) {
+  let total = 0, current = 0, found = 0, exact = 0, digits = 0, words = 0;
+  let pendingConnector = false;
+  let lastSmall = 0;
   for (const tok of tokens) {
-    if (!tok || fillers.has(tok)) continue;
-    const isExact = dict.has(tok.normalize("NFC"));
+    if (!tok) continue;
+    if (CONNECTORS.has(tok)) { pendingConnector = true; continue; }
+    if (PAISE.has(tok)) {
+      if (lastSmall > 0 && lastSmall < 100) {
+        current -= lastSmall;
+        current += lastSmall / 100;
+      }
+      lastSmall = 0;
+      pendingConnector = false;
+      continue;
+    }
+    if (fillers.has(tok)) continue;
+    const nt = tok.normalize("NFC");
+
+    // Recognisers often return digits for part of a number and words for the
+    // rest, or join chunks with "and"/"அண்ட்" ("200 அண்ட் 58"). Parse both
+    // through the same place-value accumulator instead of grabbing the first
+    // digit match.
+    if (/^\d+(?:\.\d+)?$/.test(nt)) {
+      let val = Number(nt);
+      if (!Number.isFinite(val)) { pendingConnector = false; continue; }
+      if (nt.includes(".") && !/^\d+\.\d{1,2}$/.test(nt)) { pendingConnector = false; continue; }
+      found++;
+      digits++;
+      // Tamil STT can collapse a spoken tens+unit pair into one digit token:
+      // "200 அண்ட் 508" means 200 + (50 + 8) = 258. Only repair this after a
+      // connector and a round-hundred/thousand base, so standalone 508 stays 508.
+      if (opts.taRepair && pendingConnector && /^[1-9]0[1-9]$/.test(nt)) {
+        const base = total + current;
+        if (base > 0 && base % 100 === 0) val = Number(nt.slice(0, 2)) + Number(nt.slice(2));
+      }
+      if (val === 0) { pendingConnector = false; continue; }
+      // Digit chunks are additive components (200 + 58, 200 + 50 + 8);
+      // word place values below still multiply the preceding small number.
+      current += val;
+      lastSmall = val < 100 ? val : 0;
+      pendingConnector = false;
+      continue;
+    }
+
+    const isExact = dict.has(nt);
     const v = lookupValue(tok, dict);
     if (v === undefined) continue;
     found++;
+    words++;
     if (isExact) exact++;
+    pendingConnector = false;
     if (v === 0) continue;
-    if (v < 100) current += v;
-    else if (v < 1000) current = (current === 0 ? 1 : current) * v;
-    else { total += (current === 0 ? 1 : current) * v; current = 0; }
+    if (v < 100) { current += v; lastSmall = v; }
+    else if (v < 1000) { current = (current === 0 ? 1 : current) * v; lastSmall = 0; }
+    else { total += (current === 0 ? 1 : current) * v; current = 0; lastSmall = 0; }
   }
-  return found ? { value: total + current, found, exact } : null;
+  return found ? { value: total + current, found, exact, digits, words } : null;
 }
 
 // ---------- English ----------
@@ -329,25 +404,27 @@ export function parseAmount(transcript, lang = "en-IN") {
   const text = String(transcript).trim();
   if (!text) return null;
 
-  const digits = extractDigits(text);
-  if (digits) return { amount: digits, via: "digits" };
-
   const tokens = tokenize(text);
   const attempts = [];
   if (lang.startsWith("hi")) attempts.push([HI_DICT, HI_FILLERS, true], [HINGLISH_DICT, HINGLISH_FILLERS, false], [EN_DICT, EN_FILLERS, false]);
   else if (lang.startsWith("ta")) attempts.push([TA_DICT, TA_FILLERS, true], [EN_DICT, EN_FILLERS, false]);
   else attempts.push([EN_DICT, EN_FILLERS, false], [HINGLISH_DICT, HINGLISH_FILLERS, false]);
+  const taRepair = lang.startsWith("ta");
 
   let best = null;
   for (const [dict, fillers, fuzzyOnlyOk] of attempts) {
-    const r = wordsToNumber(tokens, dict, fillers);
+    const r = wordsToNumber(tokens, dict, fillers, { taRepair });
     if (!r || r.value <= 0 || r.value > MAX_AMOUNT) continue;
-    if (!fuzzyOnlyOk && r.exact === 0) continue; // romanised/English dictionaries need at least one exact word
+    if (!fuzzyOnlyOk && r.exact === 0 && r.digits === 0) continue; // romanised/English dictionaries need at least one exact word or digit
     if (!best || r.found > best.found || (r.found === best.found && r.exact > best.exact)) {
-      best = { amount: String(r.value), via: "words", found: r.found, exact: r.exact };
+      best = { amount: String(r.value), via: r.words === 0 ? "digits" : "words", found: r.found, exact: r.exact };
     }
   }
-  return best ? { amount: best.amount, via: best.via } : null;
+  if (!best) return null;
+  let out = best.amount;
+  if (out.includes(".")) out = out.replace(/0+$/, "").replace(/\.$/, "").replace(/^0+(?=\d)/, "");
+  else out = out.replace(/^0+(?=\d)/, "");
+  return Number(out) > 0 ? { amount: out, via: best.via } : null;
 }
 
 // ---------- languages for the app ----------
