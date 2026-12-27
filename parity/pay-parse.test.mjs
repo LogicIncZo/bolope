@@ -75,15 +75,21 @@ test("fuzzy romanised matches alone do not produce an amount", () => {
   assert.equal(parseAmount("सैंतालिस", "hi-IN").amount, "47");
 });
 
-test("studio: pay phrases, rupee words and phrase cards cover all languages", () => {
+test("studio: pay phrases, paid sound bytes, rupee words and phrase cards cover all languages", () => {
   for (const l of CUSTOMER_LANGS) {
     const p = l.pay("247", "Test Shop");
     assert.ok(p.includes("247") && p.includes("Test Shop"), l.code);
     assert.ok(l.rupee.length > 0, l.code);
+    const paid = l.paid("247");
+    assert.ok(paid.includes("247"), `${l.code} paid with amount`);
+    const generic = l.paid("");
+    assert.ok(generic.length > 5 && !generic.includes("undefined"), `${l.code} paid generic`);
   }
   assert.equal(CUSTOMER_LANGS[1].pay("247", "Test Shop"), "Test Shop को 247 रुपये का भुगतान करें");
   assert.equal(CUSTOMER_LANGS[2].pay("247", "Test Shop"), "Test Shop அவர்களுக்கு 247 ரூபாய் செலுத்துங்கள்");
-  assert.equal(PHRASES.length, 4);
+  assert.equal(CUSTOMER_LANGS[0].paid("499"), "I have paid 499 rupees — please check");
+  assert.equal(CUSTOMER_LANGS[1].paid("499"), "मैंने 499 रुपये भुगतान कर दिए हैं — कृपया जाँच लें");
+  assert.equal(PHRASES.length, 5);
   for (const ph of PHRASES) for (const l of CUSTOMER_LANGS) assert.ok(ph.tr[l.code], `${l.code} missing phrase`);
   for (const l of INPUT_LANGS) assert.ok(l.rupee.length > 0, l.code);
 });

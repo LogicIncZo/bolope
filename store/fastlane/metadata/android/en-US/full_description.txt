@@ -8,7 +8,7 @@ Tutorial:
 
 2 · Collect: Tap the mic and say the amount, or tap the amount to type it. Show the QR to the customer; the phone says the amount in their language.
 
-3 · Pay: Open Pay and scan the merchant's UPI QR with the camera, or pick a QR photo. The phone reads the amount to you in your language. Tap Open UPI app to pay.
+3 · Pay: Open Pay and scan the merchant's UPI QR with the camera, or pick a QR photo. The phone reads the amount to you in your language. Tap Open UPI app to pay. After paying, tap “I've paid” to play a confirmation sound in the merchant's language.
 
 4 · Talk: Open Talk to show an amount on the screen and hear it in either language. Tap a phrase card to say it to the other person.
 

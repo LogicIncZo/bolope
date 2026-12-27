@@ -84,6 +84,8 @@
   .payee-name { font-size: 18px; font-weight: 800; }
   .pay-vpa { color: var(--muted); font-size: 13px; margin: 2px 0 6px; word-break: break-all; }
   .pay-result .amount { display: block; margin: 0 auto; }
+  .tell-btn { background: var(--chip); color: var(--fg); border: 2px solid var(--accent); margin-top: 8px; }
+  .tell-phrase { justify-content: center; text-align: center; color: var(--ok); margin-top: 4px; }
   .pcard { display: flex; align-items: stretch; gap: 8px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; overflow: hidden; background: var(--bg); }
   .pcard-main { flex: 1; text-align: left; border: 0; background: transparent; color: inherit; padding: 10px 12px; }
   .pcard-text { font-size: 17px; font-weight: 700; line-height: 1.3; }
@@ -202,6 +204,8 @@
         <div id="payPhrase" class="phrase"></div>
       </div>
       <a id="payOpen" class="primary hidden" href="#">Open UPI app to pay</a>
+      <button id="payTell" type="button" class="primary tell-btn">🔊 I've paid — play sound for them</button>
+      <div id="payTellPhrase" class="phrase tell-phrase"></div>
       <button id="payCopy" class="ghost wide">Copy payment link</button>
       <button id="payAgain" class="ghost wide">Scan another QR</button>
     </div>
@@ -961,6 +965,14 @@ function renderPay() {
   else { link.removeAttribute("href"); link.classList.add("hidden"); }
   $("paySay").disabled = !a;
   $("payCopy").disabled = !href;
+  const tell = custLang.paid(a || "");
+  $("payTell").textContent = "🔊 I've paid — play sound in " + custLang.native;
+  $("payTellPhrase").textContent = tell;
+}
+
+function speakPaid() {
+  if (!payState) return;
+  speakText(custLang.paid(payState.amount || ""), custLang.code, true);
 }
 
 // ---------- scan your own UPI QR (optional fill for payee setup) ----------
@@ -1353,6 +1365,7 @@ $("pickBtn").addEventListener("click", () => $("qrFile").click());
 $("qrFile").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) scanImageFile(f); e.target.value = ""; });
 $("payAgain").addEventListener("click", () => { payState = null; renderPay(); setScanMsg("", ""); startScan(); });
 $("paySay").addEventListener("click", speakPay);
+$("payTell").addEventListener("click", speakPaid);
 $("payAmount").addEventListener("click", () => { if (payState && !payState.amount) openKeypad("pay"); });
 $("payCopy").addEventListener("click", async () => {
   const s = payIntentString();

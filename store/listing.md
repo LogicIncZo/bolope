@@ -35,10 +35,11 @@ UPI ID is asked once, only when a QR is needed — type it or scan your own UPI 
 
 **Pay (consumer):** scan the merchant's UPI QR with the camera (or pick a QR photo). Bolo Pay shows
 the payee and amount, reads "Pay 499 rupees to Merchant Store" in your language, and hands the
-original UPI link to your payment app.
+original UPI link to your payment app. After paying, play an "I have paid 499 rupees — please
+check" sound byte for the merchant in their language.
 
 **Talk (either person):** an amount board that says any typed amount in either language, plus
-phrase cards (scan the QR, show the QR, how much should I pay, payment received) spoken on tap.
+phrase cards (scan the QR, show the QR, how much should I pay, payment received, I have paid) spoken on tap.
 
 **Languages:** English, हिन्दी, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ.
 
