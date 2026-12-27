@@ -1,0 +1,17 @@
+{
+  "name": "Bolo Pay — speak it, scan it",
+  "short_name": "Bolo Pay",
+  "description": "Voice-first UPI QR: the seller speaks the amount, the buyer scans and hears it in their own language.",
+  "start_url": "./pay.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ef",
+  "theme_color": "#14532d",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

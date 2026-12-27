@@ -4,7 +4,11 @@ A line-for-line port of **[bhar4t/upiqr](https://github.com/bhar4t/upiqr) v1.4.1
 
 Upstream is a real Indian open-source payments library: it builds NPCI `upi://pay?...` intent links and renders them as QR codes — Reed–Solomon ECC over GF(256), version-1–10 byte mode, all 8 mask patterns, ISO/IEC 18004 format/version BCH bits, RGBA rasterisation, and a from-scratch PNG encoder on top of zlib. Everything was ported: encoder, pixel renderer, colour parser, option resolver, intent URL builder, PNG writer, plus a CLI.
 
-**Live demo (GitHub Pages):** https://logicinczo.github.io/upiqr-blood/ — the same encoder compiled to a 40 KB `wasm32-unknown-unknown` module (zero imports) that runs entirely in the browser. Repo: https://github.com/LogicIncZo/upiqr-blood
+**Live demos (GitHub Pages):**
+- https://logicinczo.github.io/upiqr-blood/ — encoder demo, the same encoder compiled to a 40 KB `wasm32-unknown-unknown` module (zero imports).
+- **Bolo Pay** https://logicinczo.github.io/upiqr-blood/pay.html — voice-first UPI QR for sellers and buyers who don't share a language (see below).
+
+Repo: https://github.com/LogicIncZo/upiqr-blood
 
 ## Layout
 
@@ -49,6 +53,25 @@ BLOOD_WASM_LD=wasm-ld-16 blood build upiqr.cli.main --target wasm32-unknown-unkn
 
 `docs/index.html` loads `docs/upiqr.wasm`, builds the intent with the browser's `URLSearchParams` (same output as upstream), calls `upiqr_encode(textPtr, textLen, eccCode, outPtr, outLen)` and paints the returned module matrix on a canvas. `parity/wasm-check.mjs` confirms the wasm module matches the original TypeScript matrices on 25 cases (all ECC levels, UTF-8, errors).
 
+## Bolo Pay — voice-first UPI QR (`docs/pay.html`)
+
+The real-world problem: in an Indian shop the seller and buyer often don't share a language, and "two hundred forty-seven" is easy to mishear or mistype. Bolo Pay turns the seller's dictated amount into a big, scannable dynamic UPI QR plus a spoken alert in the buyer's language — all on the phone, offline, no account.
+
+Flow (one screen, mobile-first):
+
+1. **Seller speaks** the amount (🎤). Speech recognition runs in the seller's chosen language (11 Indian languages: en, hi, ta, te, kn, ml, mr, bn, gu, pa, or). The transcript is parsed to a number: Arabic/Indic digits (२४७, ௨௪௭, ₹1,50,000) or number words in **English** ("two hundred forty seven"), **Hindi** (Devanagari "दो सौ सैंतालीस" + romanised Hinglish "do sau saintalis") and **Tamil** (literary "இருநூற்று நாற்பத்தேழு" and colloquial "ரெண்டு நூத்து நாப்பத்தி ஏழு"). A large numeric keypad is always one tap away as fallback for any language or noisy shop.
+2. **QR + amount are shown big**: `₹247` in ~74 px numerals, English words underneath, and the dynamic QR (`upi://pay?pa=…&pn=…&am=247.00&cu=INR`) rendered by the Blood wasm encoder. Payee VPA/name are saved once in `localStorage`.
+3. **Buyer hears it in their language**: pick from 11 chips (English, हिन्दी, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ). `SpeechSynthesis` speaks e.g. "தயவுசெய்து 247 ரூபாய் செலுத்த ஸ்கேன் செய்யுங்கள்" / "कृपया 247 रुपये का भुगतान करने के लिए स्कैन करें". Auto-announce can be toggled; the phrase is also shown as caption; 🔊 replays it.
+4. **PWA**: `manifest.webmanifest`, `sw.js` (offline app shell), icons generated from a Blood-encoded QR. Installable to the home screen.
+
+Files: `docs/pay.html` (UI + speech), `docs/pay-parse.js` (number parsing + language tables), `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/`. Tests: `node --test parity/pay-parse.test.mjs` (51 cases: digits, English, Hindi, Hinglish, literary/colloquial Tamil, errors, phrase tables).
+
+Notes and limits:
+- Speech recognition availability depends on the browser (Chrome on Android is the target; iOS Safari support is partial). When unavailable or wrong, the keypad still works, and the QR + spoken alert do not depend on recognition at all.
+- Word parsers are implemented for English, Hindi/Hinglish and Tamil; other speech languages rely on the recogniser returning digits, otherwise the transcript is shown with the keypad. Adding a language = adding a word map in `docs/pay-parse.js`.
+- Speech synthesis voices vary by device; a matching `lang` voice is chosen when present, otherwise the engine's default voice reads the transliterated phrase text.
+- QR payload shape follows NPCI's UPI deep link (`pa`, `pn`, `am`, `cu`); any UPI app can scan it. Country-specific merchant fields (`mc`, `tr`, `tid`) are not collected.
+
 ## Parity evidence
 
 `parity/parity.mjs` runs the original TypeScript (from a checkout of `bhar4t/upiqr` with `npm install`) and the Blood binary on the same inputs and compares everything. Results on disk: `parity/parity-results.txt`.
@@ -58,6 +81,7 @@ BLOOD_WASM_LD=wasm-ld-16 blood build upiqr.cli.main --target wasm32-unknown-unkn
 - Every Blood-produced PNG is decoded by the upstream test decoder **jsQR** back to the exact intent string (the upstream round-trip test's own oracle).
 - Upstream's own test suite: 51/51 pass (`npm test`).
 - wasm encoder (`docs/upiqr.wasm`): 25/25 matrix parity checks vs original TypeScript (`parity/wasm-check.mjs`).
+- Bolo Pay amount parser: 51/51 checks (`node --test parity/pay-parse.test.mjs`), covering digits in Indic scripts, English, Hindi, Hinglish and Tamil words, and error/edge cases.
 
 Reproduce:
 

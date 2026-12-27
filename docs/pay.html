@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bolo Pay — speak it, scan it</title>
+<meta name="description" content="Voice-first UPI QR: the seller speaks the amount, the buyer scans and hears it in their own language. Runs entirely in your browser.">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --bg: #f6f4ef; --fg: #1c1a17; --muted: #5f5a52; --card: #ffffff;
+    --line: #ddd6c9; --accent: #14532d; --accent-fg: #ffffff; --ok: #166534; --err: #b91c1c;
+    --chip: #efeae0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14130f; --fg: #f1ede4; --muted: #a7a094; --card: #1e1c17; --line: #35322a; --accent: #22c55e; --accent-fg: #06240f; --ok: #4ade80; --err: #f87171; --chip: #2a2822; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; min-height: 100dvh; }
+  button { font: inherit; cursor: pointer; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); max-width: 520px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -0.01em; }
+  .logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font-size: 17px; font-weight: 800; }
+  .ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+  main { max-width: 520px; margin: 0 auto; padding: 0 16px 32px; }
+  .hidden { display: none !important; }
+  .banner { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .banner button { border: 0; background: var(--accent); color: var(--accent-fg); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  .amount-card { text-align: center; padding: 6px 0 2px; }
+  .amount { font-size: clamp(58px, 19vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; cursor: pointer; border: 0; background: none; color: inherit; padding: 4px 10px; border-radius: 14px; }
+  .amount:active { background: var(--chip); }
+  .amount.empty { color: var(--muted); opacity: 0.55; }
+  .words { color: var(--muted); font-size: 15px; margin-top: 4px; min-height: 21px; }
+  .heard { color: var(--muted); font-size: 13px; margin-top: 2px; min-height: 18px; }
+  .heard.err { color: var(--err); }
+  .heard.ok { color: var(--ok); }
+
+  .dictate { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 10px; }
+  .mic { width: 68px; height: 68px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); font-size: 28px; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(20, 83, 45, 0.28); touch-action: manipulation; }
+  .mic.listening { animation: pulse 1.1s ease-out infinite; background: #b91c1c; color: #fff; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(185, 28, 28, 0); } }
+  .dictate-info { display: flex; flex-direction: column; gap: 6px; }
+  .mic-label { font-size: 14px; font-weight: 700; }
+  .lang-inline { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .lang-inline select { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: 13px; }
+
+  .qr-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 14px 10px; }
+  .qr-wrap { position: relative; display: grid; place-items: center; min-height: 200px; }
+  #qr { width: 100%; max-width: 300px; aspect-ratio: 1 / 1; height: auto; image-rendering: pixelated; border-radius: 8px; display: none; }
+  #qr.show { display: block; }
+  .qr-placeholder { color: var(--muted); font-size: 14px; text-align: center; padding: 46px 20px; border: 2px dashed var(--line); border-radius: 12px; width: 100%; max-width: 300px; }
+  .phrase-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .say { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); font-size: 17px; }
+  .say:disabled { opacity: 0.35; }
+  .phrase { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.35; min-height: 38px; display: flex; align-items: center; }
+  .switch { flex: none; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+  .cust-langs { margin-top: 14px; }
+  .row-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 12px; text-align: center; }
+
+  .sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+  .sheet-inner { background: var(--card); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; margin-bottom: 10px; }
+  label.field { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  label.field input { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font-size: 16px; }
+  .primary { width: 100%; margin-top: 14px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-fg); padding: 12px; font-size: 16px; font-weight: 800; }
+  .err { color: var(--err); font-size: 13px; min-height: 18px; margin-top: 6px; }
+  .note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .keypad-display { text-align: center; font-size: 42px; font-weight: 800; padding: 6px 0 10px; font-variant-numeric: tabular-nums; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keys button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 12px; padding: 14px 0; font-size: 22px; font-weight: 700; }
+  .keys button:active { background: var(--chip); }
+  .keys button.alt { font-size: 16px; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">₹</span> Bolo Pay</div>
+  <button id="payeeBtn" class="ghost" aria-label="Payee settings">⚙ Payee</button>
+</header>
+<main>
+  <div id="setupBanner" class="banner hidden">
+    <span>Set your UPI ID once to generate a scannable QR.</span>
+    <button id="setupOpen">Set up payee</button>
+  </div>
+
+  <section class="amount-card" aria-live="polite">
+    <button id="amount" class="amount empty" aria-label="Edit amount">₹ —</button>
+    <div class="words" id="words">Speak the amount or tap to type</div>
+    <div class="heard" id="heard"></div>
+  </section>
+
+  <section class="dictate">
+    <button id="mic" class="mic" aria-label="Speak amount">🎤</button>
+    <div class="dictate-info">
+      <div class="mic-label" id="micLabel">Tap &amp; speak the amount</div>
+      <label class="lang-inline">I speak
+        <select id="inputLang" aria-label="Language I speak"></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="qr-card">
+    <div class="qr-wrap">
+      <canvas id="qr" width="300" height="300" aria-label="UPI QR code"></canvas>
+      <div id="qrPlaceholder" class="qr-placeholder">Your QR will appear here</div>
+    </div>
+    <div class="phrase-row">
+      <button id="sayBtn" class="say" aria-label="Play voice alert" disabled>🔊</button>
+      <div id="phrase" class="phrase">—</div>
+      <label class="switch"><input type="checkbox" id="announce" checked><span>Auto</span></label>
+    </div>
+  </section>
+
+  <section class="cust-langs" aria-label="Customer language">
+    <div class="row-label">Customer hears it in</div>
+    <div class="chips" id="custChips"></div>
+  </section>
+  <div class="hint">Word parsing: English · हिन्दी · தமிழ் · other languages: digits or keypad. Everything runs on this device.</div>
+</main>
+
+<div id="keypad" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Enter amount">
+  <div class="sheet-inner">
+    <div class="sheet-head"><span>Enter amount</span><button id="keypadClose" class="ghost">Done</button></div>
+    <div class="keypad-display" id="keypadDisplay">₹0</div>
+    <div class="keys" id="keys"></div>
+  </div>
+</div>
+
+<div id="payeeSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Payee settings">
+  <div class="sheet-inner">
+    <div class="sheet-head"><span>Your payee details</span><button id="payeeClose" class="ghost">Close</button></div>
+    <label class="field">UPI ID (VPA)
+      <input id="vpaInput" placeholder="yourname@bank" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <label class="field">Payee name
+      <input id="nameInput" placeholder="Your shop or name" autocomplete="off">
+    </label>
+    <div id="payeeErr" class="err"></div>
+    <button id="payeeSave" class="primary">Save</button>
+    <p class="note">Saved only in this browser. The QR is built on your phone by the Blood WebAssembly encoder — nothing is uploaded, no account needed.</p>
+  </div>
+</div>
+
+<script type="module">
+import { parseAmount, amountToWords, formatINR, INPUT_LANGS, CUSTOMER_LANGS } from "./pay-parse.js";
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("boloPay." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("boloPay." + k, JSON.stringify(v)); } catch {} },
+};
+
+let wasm = null;
+let amount = null;            // canonical amount string e.g. "247" or "247.5"
+let payee = store.get("payee", null) || { vpa: "", name: "" };
+let inputLang = INPUT_LANGS.find((l) => l.code === store.get("inputLang", "en-IN")) || INPUT_LANGS[0];
+let custLang = CUSTOMER_LANGS.find((l) => l.code === store.get("custLang", "en-IN")) || CUSTOMER_LANGS[0];
+let announce = store.get("announce", true);
+let keypadValue = "";
+let lastTranscript = "";
+
+// ---------- wasm ----------
+async function initWasm() {
+  try {
+    const res = await fetch("upiqr.wasm");
+    if (!res.ok) throw new Error("wasm fetch " + res.status);
+    const { instance } = await WebAssembly.instantiate(await res.arrayBuffer(), {});
+    wasm = instance.exports;
+    wasm.__wasm_call_ctors?.();
+    updateQR();
+  } catch (e) {
+    $("qrPlaceholder").textContent = "Could not load upiqr.wasm — open this page over http(s).";
+  }
+}
+
+function amountForIntent(a) {
+  return /\./.test(a) ? Number(a).toFixed(2) : `${a}.00`;
+}
+
+function updateQR() {
+  const canvas = $("qr");
+  const placeholder = $("qrPlaceholder");
+  if (!wasm || !amount || !payee.vpa || !payee.name) {
+    canvas.classList.remove("show");
+    placeholder.classList.remove("hidden");
+    placeholder.textContent = !payee.vpa || !payee.name
+      ? "Set your UPI ID to generate the QR"
+      : amount ? "Enter a valid amount" : "Your QR will appear here";
+    $("sayBtn").disabled = true;
+    updatePhrase();
+    return;
+  }
+  const params = new URLSearchParams({ pa: payee.vpa, pn: payee.name, am: amountForIntent(amount), cu: "INR" });
+  const intent = "upi://pay?" + params.toString();
+  const enc = new TextEncoder().encode(intent);
+  const alloc = (n) => wasm.blood_alloc(n, 16) >>> 0;
+  const tp = alloc(enc.length);
+  const cap = wasm.upiqr_max_cells();
+  const op = alloc(cap);
+  new Uint8Array(wasm.memory.buffer).set(enc, tp);
+  const side = wasm.upiqr_encode(tp, enc.length, 1, op, cap); // ECC M
+  wasm.blood_free(tp, enc.length);
+  if (side <= 0) {
+    wasm.blood_free(op, cap);
+    canvas.classList.remove("show");
+    placeholder.classList.remove("hidden");
+    placeholder.textContent = side === -3 ? "Amount too large for the QR payload" : "Could not encode QR";
+    $("sayBtn").disabled = true;
+    return;
+  }
+  const cells = new Uint8Array(wasm.memory.buffer).slice(op, op + side * side);
+  wasm.blood_free(op, cap);
+
+  const scale = 8;
+  const margin = 4;
+  const size = (side + margin * 2) * scale;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000000";
+  for (let r = 0; r < side; r++) {
+    for (let c = 0; c < side; c++) {
+      if (cells[r * side + c] === 1) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+    }
+  }
+  canvas.classList.add("show");
+  placeholder.classList.add("hidden");
+  $("sayBtn").disabled = false;
+  updatePhrase();
+}
+
+// ---------- display ----------
+
+function updatePhrase() {
+  if (amount) {
+    $("phrase").textContent = custLang.phrase(amount);
+  } else {
+    $("phrase").textContent = custLang.phrase("—").replace("—", "…");
+  }
+}
+
+function render() {
+  const amtBtn = $("amount");
+  if (amount) {
+    amtBtn.textContent = "₹" + formatINR(amount);
+    amtBtn.classList.remove("empty");
+    const whole = Math.trunc(Number(amount));
+    $("words").textContent = amountToWords(whole);
+  } else {
+    amtBtn.textContent = "₹ —";
+    amtBtn.classList.add("empty");
+    $("words").textContent = "Speak the amount or tap to type";
+  }
+  updateQR();
+}
+
+function setHeard(text, cls) {
+  const el = $("heard");
+  el.textContent = text || "";
+  el.className = "heard" + (cls ? " " + cls : "");
+}
+
+function setAmount(next, opts = {}) {
+  amount = next;
+  if (amount) setHeard("", "");
+  render();
+  if (opts.speak && amount) speak();
+}
+
+// ---------- speech synthesis (customer language) ----------
+
+function speak() {
+  if (!amount || !announce) return;
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const text = custLang.phrase(amount);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = custLang.code;
+    const want = custLang.code.toLowerCase();
+    const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+    let v = voices.find((x) => x.lang && x.lang.replace("_", "-").toLowerCase() === want);
+    if (!v) v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(want.slice(0, 2)));
+    if (v) u.voice = v;
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
+// ---------- speech recognition (seller language) ----------
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+let listening = false;
+let lastInterim = "";
+
+function setListening(on) {
+  listening = on;
+  $("mic").classList.toggle("listening", on);
+  $("micLabel").textContent = on ? "Listening… tap to stop" : "Tap & speak the amount";
+}
+
+function startListening() {
+  if (!SR) {
+    setHeard("Voice input isn't available in this browser — type the amount.", "err");
+    openKeypad();
+    return;
+  }
+  if (listening && rec) { try { rec.stop(); } catch {} return; }
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch {} }
+  lastInterim = "";
+  rec = new SR();
+  rec.lang = inputLang.code;
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 3;
+  let gotFinal = false;
+  rec.onresult = (e) => {
+    let interim = "";
+    let alts = [];
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      for (let a = 0; a < Math.min(res.length, 3); a++) alts.push(res[a].transcript);
+      if (res.isFinal) gotFinal = true; else interim += res[0].transcript;
+    }
+    if (interim) {
+      lastInterim = interim;
+      setHeard(`“${interim.trim()}”`, "");
+    }
+    if (gotFinal) {
+      const parsed = parseBest(alts);
+      if (parsed) acceptTranscript(parsed);
+      else rejectTranscript(alts[0] || interim);
+    }
+  };
+  rec.onerror = (e) => {
+    setListening(false);
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") setHeard("Microphone permission denied — tap the amount to type.", "err");
+    else if (e.error !== "aborted" && e.error !== "no-speech") setHeard(`Voice input error: ${e.error} — tap the amount to type.`, "err");
+  };
+  rec.onend = () => {
+    setListening(false);
+    if (!gotFinal && lastInterim) {
+      const parsed = parseBest([lastInterim]);
+      if (parsed) acceptTranscript(parsed);
+      else rejectTranscript(lastInterim);
+    }
+  };
+  try { rec.start(); setListening(true); setHeard("", ""); }
+  catch { setListening(false); }
+}
+
+function parseBest(alts) {
+  for (const t of alts) {
+    const r = parseAmount(t, inputLang.code);
+    if (r) return { ...r, transcript: t };
+  }
+  return null;
+}
+
+function acceptTranscript(parsed) {
+  lastTranscript = parsed.transcript;
+  setAmount(parsed.amount, { speak: true });
+  setHeard(`“${parsed.transcript.trim()}” → ₹${formatINR(parsed.amount)}`, "ok");
+}
+
+function rejectTranscript(text) {
+  lastTranscript = text || "";
+  setHeard(`Heard “${String(text).trim()}” — couldn't read an amount. Tap the amount to type.`, "err");
+  openKeypad();
+}
+
+// ---------- keypad ----------
+
+function openKeypad() {
+  keypadValue = amount && !/\./.test(amount) ? amount : "";
+  $("keypadDisplay").textContent = "₹" + (keypadValue || "0");
+  $("keypad").classList.remove("hidden");
+}
+
+function closeKeypad(apply) {
+  $("keypad").classList.add("hidden");
+  if (apply) {
+    if (keypadValue && Number(keypadValue) > 0) setAmount(keypadValue, { speak: true });
+    else if (!keypadValue) setAmount(null);
+  }
+}
+
+function buildKeys() {
+  const keys = $("keys");
+  const layout = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
+  for (const k of layout) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = k;
+    if (k === "C" || k === "⌫") b.className = "alt";
+    b.addEventListener("click", () => pressKey(k));
+    keys.appendChild(b);
+  }
+}
+
+function pressKey(k) {
+  if (k === "C") keypadValue = "";
+  else if (k === "⌫") keypadValue = keypadValue.slice(0, -1);
+  else {
+    if (keypadValue.length >= 8) return;
+    if (keypadValue === "" && k === "0") return;
+    keypadValue += k;
+  }
+  $("keypadDisplay").textContent = "₹" + (keypadValue || "0");
+  if (keypadValue) setAmount(keypadValue); else setAmount(null);
+}
+
+// ---------- payee sheet ----------
+
+function openPayee() {
+  $("vpaInput").value = payee.vpa || "";
+  $("nameInput").value = payee.name || "";
+  $("payeeErr").textContent = "";
+  $("payeeSheet").classList.remove("hidden");
+}
+
+function savePayee() {
+  const vpa = $("vpaInput").value.trim();
+  const name = $("nameInput").value.trim();
+  if (!vpa || !name) { $("payeeErr").textContent = "Virtual payee's address/name is compulsory"; return; }
+  if (vpa.length < 5 || !vpa.includes("@")) { $("payeeErr").textContent = "Enter a valid UPI ID like name@bank"; return; }
+  if (name.length < 4) { $("payeeErr").textContent = "Payee name is too short (min 4 characters)"; return; }
+  payee = { vpa, name };
+  store.set("payee", payee);
+  $("payeeSheet").classList.add("hidden");
+  $("setupBanner").classList.add("hidden");
+  if (amount) speak();
+  updateQR();
+}
+
+// ---------- language chips ----------
+
+function buildChips() {
+  const wrap = $("custChips");
+  for (const l of CUSTOMER_LANGS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = l.native;
+    b.dataset.code = l.code;
+    b.setAttribute("aria-pressed", String(l.code === custLang.code));
+    b.addEventListener("click", () => {
+      custLang = l;
+      store.set("custLang", l.code);
+      for (const c of wrap.children) c.setAttribute("aria-pressed", String(c.dataset.code === l.code));
+      updatePhrase();
+      if (amount) speak();
+    });
+    wrap.appendChild(b);
+  }
+}
+
+function buildInputLangs() {
+  const sel = $("inputLang");
+  for (const l of INPUT_LANGS) {
+    const o = document.createElement("option");
+    o.value = l.code;
+    o.textContent = `${l.native}${l.words ? "" : " (digits)"}`;
+    sel.appendChild(o);
+  }
+  sel.value = inputLang.code;
+  sel.addEventListener("change", () => {
+    inputLang = INPUT_LANGS.find((l) => l.code === sel.value) || INPUT_LANGS[0];
+    store.set("inputLang", inputLang.code);
+  });
+}
+
+// ---------- wiring ----------
+
+$("mic").addEventListener("click", startListening);
+$("amount").addEventListener("click", openKeypad);
+$("keypadClose").addEventListener("click", () => closeKeypad(true));
+$("keypad").addEventListener("click", (e) => { if (e.target === $("keypad")) closeKeypad(true); });
+$("payeeBtn").addEventListener("click", openPayee);
+$("setupOpen").addEventListener("click", openPayee);
+$("payeeClose").addEventListener("click", () => $("payeeSheet").classList.add("hidden"));
+$("payeeSave").addEventListener("click", savePayee);
+$("sayBtn").addEventListener("click", speak);
+$("announce").checked = announce;
+$("announce").addEventListener("change", () => {
+  announce = $("announce").checked;
+  store.set("announce", announce);
+  if (announce && amount) speak();
+});
+$("vpaInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("nameInput").focus(); });
+$("nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") savePayee(); });
+
+// physical keyboard digits while keypad is open
+document.addEventListener("keydown", (e) => {
+  if ($("keypad").classList.contains("hidden")) return;
+  if (e.key >= "0" && e.key <= "9") pressKey(e.key);
+  else if (e.key === "Backspace") pressKey("⌫");
+  else if (e.key === "Escape" || e.key === "Enter") closeKeypad(true);
+});
+
+buildKeys();
+buildChips();
+buildInputLangs();
+updatePhrase();
+if (!payee.vpa || !payee.name) $("setupBanner").classList.remove("hidden");
+render();
+initWasm();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

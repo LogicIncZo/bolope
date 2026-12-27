@@ -1,0 +1,68 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseAmount, extractDigits, amountToWords, formatINR, CUSTOMER_LANGS, INPUT_LANGS, normalizeDigits } from "../docs/pay-parse.js";
+
+const cases = [
+  // digits
+  ["247", "en-IN", "247"], ["₹247 रुपये", "hi-IN", "247"], ["२४७", "hi-IN", "247"], ["₹1,50,000", "en-IN", "150000"],
+  ["247.50", "en-IN", "247.5"], ["rs 12,500 only", "en-IN", "12500"], ["௨௪௭", "ta-IN", "247"], ["247.00", "en-IN", "247"],
+  // English words
+  ["two hundred forty seven rupees", "en-IN", "247"], ["forty-seven", "en-IN", "47"], ["one lakh twenty five thousand", "en-IN", "125000"],
+  ["fifty lakh only", "en-IN", "5000000"], ["twelve", "en-IN", "12"], ["a thousand", "en-IN", "1000"], ["three hundred and sixty five", "en-IN", "365"],
+  // Hindi Devanagari
+  ["दो सौ सैंतालीस रुपये", "hi-IN", "247"], ["सैंतालीस", "hi-IN", "47"], ["एक हज़ार पाँच सौ", "hi-IN", "1500"],
+  ["तीन लाख", "hi-IN", "300000"], ["पंद्रह सौ", "hi-IN", "1500"], ["नौ सौ निन्यानवे रुपये", "hi-IN", "999"], ["पैंतालीस हज़ार", "hi-IN", "45000"],
+  // Hinglish (romanised Hindi, e.g. en-IN recogniser)
+  ["do sau saintalis rupaye", "hi-IN", "247"], ["do sau saintalis", "en-IN", "247"], ["paanch sau", "en-IN", "500"],
+  ["ek lakh pachees hazar", "en-IN", "125000"], ["char sau chhihattar", "en-IN", "476"],
+  // Tamil literary
+  ["இருநூற்று நாற்பத்தேழு ரூபாய்", "ta-IN", "247"], ["இருபத்துமூன்று", "ta-IN", "23"], ["தொண்ணூற்றொன்பது", "ta-IN", "99"],
+  ["ஆயிரம்", "ta-IN", "1000"], ["இரண்டாயிரம் ஐந்நூறு", "ta-IN", "2500"], ["நூற்று இருபத்தைந்து", "ta-IN", "125"],
+  ["இரண்டு லட்சம்", "ta-IN", "200000"], ["ஐம்பது ஆயிரம்", "ta-IN", "50000"], ["பதினொன்று", "ta-IN", "11"], ["எழுபத்தைந்து", "ta-IN", "75"],
+  // Tamil colloquial
+  ["ரெண்டு நூத்து நாப்பத்தி ஏழு", "ta-IN", "247"], ["அஞ்சு நூறு", "ta-IN", "500"], ["மூணு ஆயிரம்", "ta-IN", "3000"],
+  // Tamil two-token compounds
+  ["இருபத்து மூன்று", "ta-IN", "23"], ["நூறு இருபத்தைந்து", "ta-IN", "125"],
+  // other script language with digits
+  ["500", "te-IN", "500"],
+  // failures
+  ["", "en-IN", null], ["hello there", "en-IN", null], ["0", "en-IN", null], ["10000001", "en-IN", null],
+];
+
+for (const [text, lang, expected] of cases) {
+  test(`parse ${JSON.stringify(text)} [${lang}] -> ${expected}`, () => {
+    const r = parseAmount(text, lang);
+    assert.equal(r ? r.amount : null, expected);
+  });
+}
+
+test("amountToWords", () => {
+  assert.equal(amountToWords(247), "two hundred forty-seven");
+  assert.equal(amountToWords(125000), "one lakh twenty-five thousand");
+  assert.equal(amountToWords(10000000), "one crore");
+  assert.equal(amountToWords(15), "fifteen");
+});
+
+test("formatINR uses Indian grouping", () => {
+  assert.equal(formatINR("247"), "247");
+  assert.equal(formatINR("150000"), "1,50,000");
+  assert.equal(formatINR("247.5"), "247.5");
+  assert.equal(formatINR("12345678"), "1,23,45,678");
+});
+
+test("normalizeDigits covers Indic scripts", () => {
+  assert.equal(normalizeDigits("०१२३४५६७८९"), "0123456789");
+  assert.equal(normalizeDigits("೦೧೨೩೪೫೬೭೮೯"), "0123456789");
+  assert.equal(normalizeDigits("୦୧୨୩୪୫୬୭୮୯"), "0123456789");
+});
+
+test("language tables", () => {
+  assert.equal(CUSTOMER_LANGS.length, 11);
+  for (const l of CUSTOMER_LANGS) {
+    const p = l.phrase("247");
+    assert.ok(p.includes("247"), l.code);
+  }
+  assert.equal(CUSTOMER_LANGS[1].phrase("247"), "कृपया 247 रुपये का भुगतान करने के लिए स्कैन करें");
+  assert.equal(CUSTOMER_LANGS[2].phrase("247"), "தயவுசெய்து 247 ரூபாய் செலுத்த ஸ்கேன் செய்யுங்கள்");
+  assert.equal(INPUT_LANGS.length, 11);
+});
